@@ -102,6 +102,11 @@ details.d.tkd summary .ds{color:var(--or-fg)}
 .two .lb{display:block;font-size:.64rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;opacity:.8;margin-bottom:2px}
 .two .v{font-family:var(--mono);font-weight:700}
 .two small{display:block;font-size:.72rem;opacity:.85}
+.two.three{grid-template-columns:1fr 1fr 1fr;gap:6px}
+.two.three>div{font-size:.8rem;padding:6px 7px}
+.two>div.n{background:var(--mint);color:var(--mint-fg)}
+.two>div.n.dif{background:var(--or);color:var(--or-fg)}
+.badge.sm{font-size:.6rem;padding:0 5px;margin-left:4px;vertical-align:1px}
 .chk{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:.84rem;color:var(--fg)}
 .chk input{width:auto}
 .tkmeta{font-size:.74rem;color:var(--muted)}
@@ -168,7 +173,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   </section>
 
   <section class="card tk" id="s-cmp" hidden>
-    <h2>Comparación Garrahan 2026 vs Taketomo 2011</h2>
+    <h2>Comparación Garrahan 2026 vs Taketomo 2011 y NeoFax 2026</h2>
     <div class="tkban" id="cmpBanner"><span class="ic">⚠</span><div><b>Taketomo 18.ª ed. (2011) – referencia histórica, puede estar desactualizada</b>Manual de prescripción pediátrica y neonatal, edición en español con contenido cerrado hacia enero de 2011. La fuente principal de la app es Garrahan 2026. Dosis resumidas y transcriptas desde el libro: verificá en la página indicada.</div></div>
     <div class="hint">Se compara la dosis por toma y el intervalo para el paciente cargado. <span class="badge eq">Coinciden</span> rangos superpuestos · <span class="badge dif">Difiere</span> dosis o intervalo distinto · <span class="badge man">A mano</span> sin dato comparable.</div>
     <label class="chk"><input type="checkbox" id="onlyDif"> Mostrar solo los que difieren</label>
@@ -194,7 +199,8 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   </footer>
 </div>
 
-<script src="taketomo.js?v=v126"></script>
+<script src="taketomo.js?v=v127"></script>
+<script src="neofax-atb-2026.js?v=v127"></script>
 <script>
 // Tabla de dosis de antimicrobianos en neonatología – Versión 2026 (octubre) (Hospital de Pediatría J. P. Garrahan).
 // Columnas: c0 <1200 g 0–4 sem · c1 1200–2000 g 0–7 d · c2 1200–2000 g >7 d · c3 >2000 g 0–7 d · c4 >2000 g >7 d · c5 RNPT >45 sem EG o RNT >1 mes
@@ -465,7 +471,7 @@ function render(){
     const vars = a.rows.map(r => { const t = doseText(cellFor(r, a, P), a, P); return `<div class="var">${r.v ? `<div class="vn">${r.v}</div>` : ''}<div>${P.col === null && !r.all && !(r.sel && cellFor(r, a, P)) ? 'Cargá el paciente.' : (r.sel && !cellFor(r, a, P) ? 'Cargá EG y días de vida (la tabla define grupos por EG/EPM).' : t.long)}${r.dur ? ' ' + r.dur : ''}</div>${rowTable(r, P)}</div>`; }).join('');
     const load = a.load && isFinite(P.w) ? `<div class="pill info">Dosis de carga: ${a.load} mg/kg = <b>${f(a.load * P.w / 1000, 2)} mg</b>.</div>` : '';
     const flu = a.id === 'fluco' && isFinite(P.w) ? `<div class="pill info">Carga si no recibió anfotericina: 25 mg/kg = <b>${f(25 * P.w / 1000, 2)} mg</b>.</div>` : '';
-    return `<details class="d" data-id="${a.id}"${open.has(a.id) ? ' open' : ''}><summary><span class="nm">${a.n}</span>${sumTxt}<span class="vi">${a.via || 'Vía no especificada'}</span></summary><div class="db">${vars}${load}${flu}${a.dosar ? `<div class="pill warn">${a.dosar}</div>` : ''}${a.obs.length ? `<ul class="obs">${a.obs.map(o => `<li>${o}</li>`).join('')}</ul>` : ''}</div></details>`;
+    return `<details class="d" data-id="${a.id}"${open.has(a.id) ? ' open' : ''}><summary><span class="nm">${a.n}</span>${sumTxt}<span class="vi">${a.via || 'Vía no especificada'}</span></summary><div class="db">${vars}${load}${flu}${a.dosar ? `<div class="pill warn">${a.dosar}</div>` : ''}${(window.NFX_ATB || {})[a.id] && NFX_ATB[a.id].dif ? `<div class="pill info"><b>Diferencia con NeoFax 2026</b> (pág. ${NFX_ATB[a.id].pag}): ${NFX_ATB[a.id].dif}</div>` : ''}${a.obs.length ? `<ul class="obs">${a.obs.map(o => `<li>${o}</li>`).join('')}</ul>` : ''}</div></details>`;
   });
   items.push(...special(P, q));
   $('list').innerHTML = items.join('') || '<div class="hint">Sin resultados.</div>';
@@ -565,7 +571,8 @@ function garRows(id, P){
 }
 function cmpItem(t, P){
   const G = garRows(t.gar, P), a = ATB.find(x => x.id === t.gar) || { u: t.u };
-  let status = 'man';
+  const N = (window.NFX_ATB || {})[t.gar];
+  let status = 'man', nstatus = 'man';
   const rows = G.map(gr => {
     const cand = (t.s || []).filter(s => s.k === gr.k).map(s => ({ s, r: tkCell(t, s, P) })).filter(x => x.r.cell && x.r.cell !== '-');
     let st = 'man';
@@ -577,16 +584,30 @@ function cmpItem(t, P){
     const gd = gr.cell ? doseText(gr.cell, a, P) : null;
     const tTxt = cand.length ? cand.map(x => { const d = doseText(x.r.cell, { u: t.u }, P); return `${cand.length > 1 || (t.s || []).length > 1 ? `<small>${x.s.t}</small>` : ''}<span class="v">${d.short}</span>${d.sub ? `<small>${d.sub}</small>` : ''}`; }).join('') :
       `<span class="hint">${gr.k === 'men' && (t.s || []).length ? 'Sin fila específica de meningitis' : (t.s && t.s[0] ? (tkCell(t, t.s[0], P).why || 'Sin dato estructurado') : 'Solo texto: ver detalle')}</span>`;
-    const badge = st === 'dif' ? '<span class="badge dif">Difiere</span>' : st === 'eq' ? '<span class="badge eq">Coinciden</span>' : '<span class="badge man">A mano</span>';
+    const TK_ = N ? 'Taketomo ' : '';
+    const badge = st === 'dif' ? `<span class="badge dif">${TK_}${N ? 'difiere' : 'Difiere'}</span>` : st === 'eq' ? `<span class="badge eq">${TK_}${N ? 'coincide' : 'Coinciden'}</span>` : '<span class="badge man">A mano</span>';
+    // NeoFax 2026 (si hay datos para este fármaco)
+    let nfCol = '';
+    if (N) {
+      const nc = (N.s || []).filter(s => s.v ? new RegExp(s.v, 'i').test(gr.v || '') : s.k === gr.k).map(s => ({ s, r: tkCell({}, s, P) })).filter(x => x.r.cell && x.r.cell !== '-');
+      let ns = 'man';
+      if (gr.cell && gr.cell !== '-' && nc.length) { const res = nc.map(x => overlap(gr.cell, x.r.cell)); ns = res.some(v => v === true) ? 'eq' : res.every(v => v === false) ? 'dif' : 'man'; }
+      if (ns === 'dif') nstatus = 'dif'; else if (ns === 'eq' && nstatus !== 'dif') nstatus = 'eq';
+      const nTxt = nc.length ? nc.map(x => { const d = doseText(x.r.cell, { u: N.u || t.u }, P); return `${(N.s || []).length > 1 ? `<small>${x.s.t}</small>` : ''}<span class="v">${d.short}</span>${d.sub ? `<small>${d.sub}</small>` : ''}`; }).join('') :
+        `<span class="hint">${(N.s || []).length ? (P.col === null && !isFinite(P.d) ? 'Cargá el paciente' : 'NeoFax no define este grupo') : 'Solo texto: ver nota'}</span>`;
+      const nb = ns === 'dif' ? '<span class="badge dif sm">Difiere</span>' : ns === 'eq' ? '<span class="badge eq sm">Coincide</span>' : '';
+      nfCol = `<div class="n${ns === 'dif' ? ' dif' : ''}"><span class="lb">NeoFax 2026${nb}</span>${nTxt}</div>`;
+    }
     return `<div class="cmprow">${gr.v || G.length > 1 ? `<div class="vn">${gr.v || 'General'} ${badge}</div>` : `<div class="vn">Dosis para el paciente ${badge}</div>`}
-      <div class="two"><div class="g"><span class="lb">Garrahan 2026</span>${gd ? `<span class="v">${gd.short}</span>${gd.sub ? `<small>${gd.sub}</small>` : ''}` : `<span class="hint">${gr.why || 'Sin dato'}</span>`}</div>
-      <div class="t${st === 'eq' ? ' same' : ''}"><span class="lb">Taketomo 2011</span>${tTxt}</div></div></div>`;
+      <div class="two${N ? ' three' : ''}"><div class="g"><span class="lb">Garrahan 2026</span>${gd ? `<span class="v">${gd.short}</span>${gd.sub ? `<small>${gd.sub}</small>` : ''}` : `<span class="hint">${gr.why || 'Sin dato'}</span>`}</div>
+      <div class="t${st === 'eq' ? ' same' : ''}"><span class="lb">Taketomo 2011</span>${tTxt}</div>${nfCol}</div></div>`;
   }).join('');
-  const head = status === 'dif' ? '<span class="badge dif">Difiere</span>' : status === 'eq' ? '<span class="badge eq">Coinciden</span>' : '<span class="badge man">A mano</span>';
-  const html = `<div class="cmp${status === 'dif' ? ' isdif' : ''}"><div class="hd"><span class="nm">${t.n}</span>${head}</div>${rows}
-    ${t.dif ? `<div class="pill or">${t.dif}</div>` : ''}
+  const head = status === 'dif' ? `<span class="badge dif">${N ? 'Taketomo difiere' : 'Difiere'}</span>` : status === 'eq' ? `<span class="badge eq">${N ? 'Taketomo coincide' : 'Coinciden'}</span>` : '<span class="badge man">A mano</span>';
+  const nhead = N ? (nstatus === 'dif' ? ' <span class="badge dif sm">NeoFax difiere</span>' : nstatus === 'eq' ? ' <span class="badge eq sm">NeoFax coincide</span>' : '') : '';
+  const html = `<div class="cmp${status === 'dif' || nstatus === 'dif' ? ' isdif' : ''}"><div class="hd"><span class="nm">${t.n}</span>${head}${nhead}</div>${rows}
+    ${t.dif ? `<div class="pill or"><b>Taketomo:</b> ${t.dif}</div>` : ''}${N && N.dif ? `<div class="pill info"><b>NeoFax 2026:</b> ${N.dif}</div>` : ''}${N ? `<div class="tkmeta">NeoFax 2026, pág. ${N.pag} (resumen propio; verificar en la fuente).</div>` : ''}
     <details><summary class="tkmeta" style="cursor:pointer">Texto Taketomo (neonatos)${t.pag ? ` · pág. ${t.pag}` : ''}</summary><div style="font-size:.84rem;margin-top:4px">${t.neo}</div></details></div>`;
-  return { html, status };
+  return { html, status: status === 'dif' || nstatus === 'dif' ? 'dif' : status };
 }
 function renderCmp(P){
   const q = nf($('cq').value.trim()), only = $('onlyDif').checked;
@@ -614,6 +635,6 @@ $('onlyDif').addEventListener('change', render);
 ['pPeso','pDias','pEG'].forEach(id => $(id).addEventListener('input', () => { manualCol = null; render(); }));
 render();
 </script>
-<script src="paciente.js?v=v126"></script>
+<script src="paciente.js?v=v127"></script>
 </body>
 </html>
