@@ -325,75 +325,14 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   <button role="tab" id="tVad" aria-selected="false">Vademécum</button>
 </nav>
 
-<script src="farmacos-vasoactivos.js?v=v125"></script>
+<script src="farmacos-vasoactivos.js?v=v126"></script>
+<script src="farmacos-infusiones.js?v=v126"></script>
 <script>
 const GROUPS={ino:{name:"Inotrópicos y vasoactivos",c:"var(--ino)"},pge:{name:"Ductus",c:"var(--pge)"},arr:{name:"Antiarrítmicos",c:"var(--arr)"},sed:{name:"Sedoanalgesia",c:"var(--sed)"}};
 // conc de ampolla y maxConc en mcg/mL (o mU/mL si base:'mU'); unit: 'min' = /kg/min, 'h' = /kg/h, 'bolo' = mg/kg/dosis
 const DRUGS=[
  ...FARMACOS.vasoactivos.drugs,
- {id:"alprostadil",name:"Alprostadil (PGE1)",g:"pge",unit:"min",amtU:"mcg",range:[0.01,0.1],step:0.005,ref:0.05,start:0.05,
-  amp:{txt:"500 mcg/mL",c:500},inter:{c:50,txt:"1 mL de ampolla (500 mcg) + 9 mL de SF = 50 mcg/mL"},dil:"SG 5% o SF",titr:[0.01,0.02,0.03,0.05,0.075,0.1],
-  ind:"Mantener la permeabilidad del ductus arterioso en cardiopatías ductus-dependientes.",
-  dosis:"Inicio 0,05–0,1 mcg/kg/min; luego descender a la menor dosis eficaz (a menudo 0,01–0,03).",
-  adv:"Apnea (más frecuente en <2 kg y en las primeras horas), fiebre, rubor, hipotensión, bradicardia, diarrea. Uso prolongado: hiperostosis cortical, hipertrofia de mucosa antral.",
-  mon:"FR y apneas, SatO2 pre y posductal, TA, temperatura.",
-  notas:"Tener disponible soporte de vía aérea al iniciar. Conservar ampollas refrigeradas; renovar la dilución cada 24 h."},
- {id:"amiodarona",name:"Amiodarona",g:"arr",unit:"min",amtU:"mg",range:[5,15],step:0.5,ref:10,start:5,
-  amp:{txt:"50 mg/mL (150 mg/3 mL)",c:50000},maxC:6000,maxTxt:"6 mg/mL por vía central (2 mg/mL por vía periférica)",minC:600,minTxt:"0,6 mg/mL",periph:2000,perDay:15,
-  dil:"SG 5% (único diluyente compatible)",titr:[5,7.5,10,12.5,15],
-  load:{mgkg:5,c:2000,mins:[60,120,240],def:60,prep:"1 mL de ampolla (50 mg) + 24 mL de SG 5% = 25 mL a 2 mg/mL"},
-  ind:"Taquiarritmias graves o refractarias: taquicardia ectópica de la unión (JET) posoperatoria, taquicardias auriculares y flutter refractarios, TV. Indicar con cardiología pediátrica.",
-  dosis:"Carga 5 mg/kg IV en 60 min (puede pasarse en 1–4 h; en arritmias supraventriculares algunas guías usan 25 mcg/kg/min durante 4 h). Mantenimiento 5–15 mcg/kg/min: iniciar en 5 y titular según respuesta. En paro con FV o TV sin pulso: 5 mg/kg en bolo rápido.",
-  adv:"Hipotensión (sobre todo con carga rápida), bradicardia, bloqueo AV, prolongación del QT y torsades, flebitis y necrosis por extravasación, disfunción tiroidea (aporte de yodo), elevación de transaminasas.",
-  mon:"ECG continuo (FC, PR, QRS, QTc), TA, sitio de infusión; potasio y magnesio; función hepática y tiroidea si el tratamiento se prolonga.",
-  notas:"Diluir solo en SG 5%. Concentraciones menores de 0,6 mg/mL son inestables. Usar equipos sin DEHP: el fármaco se adsorbe al PVC y libera plastificante. Acceso central recomendado. Algunas guías fijan un máximo de 15 mg/kg/día (una infusión de 10,4 mcg/kg/min ya equivale a 15 mg/kg/día). Aumenta los niveles de digoxina."},
- {id:"adenosina",name:"Adenosina",g:"arr",unit:"bolo",amtU:"mg",bolusOnly:true,range:[0.05,0.3],step:0.05,ref:0.1,start:0.1,
-  amp:{txt:"3 mg/mL (6 mg/2 mL)",c:3000},dil:"SF",titr:[],
-  bolus:{c:0.3,prep:"1 mL de ampolla (3 mg) + 9 mL de SF = 10 mL a 0,3 mg/mL",starts:[0.05,0.1],inc:0.05,max:0.3,maxMg:12},
-  ind:"Conversión de la taquicardia supraventricular por reentrada que usa el nodo AV (AVRT, AVNRT). Diagnóstica: el bloqueo AV transitorio desenmascara flutter y taquicardias auriculares.",
-  dosis:"0,05–0,1 mg/kg en bolo IV rápido (1–2 s). Si no revierte en 1–2 min, repetir aumentando 0,05–0,1 mg/kg por dosis hasta un máximo de 0,3 mg/kg por dosis. No superar 12 mg por dosis.",
-  adv:"Bradicardia y asistolia transitorias, bloqueo AV, rubor, broncoespasmo, apnea. Puede desencadenar FA (riesgo con preexcitación) o recurrencia inmediata de la taquicardia.",
-  mon:"ECG continuo con registro durante la administración (idealmente 12 derivaciones), FC, TA. Tener atropina y equipo de reanimación a mano.",
-  notas:"Vida media menor de 10 s: administrar por el acceso venoso más cercano al corazón, con llave de 3 vías y lavado inmediato con SF. Contraindicada en BAV de 2.º o 3.º grado y en disfunción sinusal sin marcapasos. Las metilxantinas (cafeína, aminofilina) reducen su efecto. No refrigerar (cristaliza)."},
- {id:"fentanilo",name:"Fentanilo",g:"sed",unit:"h",amtU:"mcg",range:[0.5,3],step:0.1,ref:1,start:1,
-  proto:{c:250/24,base:"5 mL de ampolla pura + 19 mL SF = 24 mL",pre:null,preMl:5,range:"1–2 mcg/kg/h"},
-  amp:{txt:"50 mcg/mL",c:50},dil:"SG 5% o SF",titr:[0.5,1,1.5,2,2.5,3],
-  ind:"Analgesia y sedación en ARM y en el postoperatorio.",
-  dosis:"Protocolo UCIN: 1–2 mcg/kg/h. Referencia general 0,5–3 mcg/kg/h (en postoperatorio pueden requerirse dosis mayores).",
-  adv:"Depresión respiratoria, rigidez de la pared torácica con bolos rápidos, bradicardia, hipotensión, tolerancia, abstinencia.",
-  mon:"FR, SatO2, FC, TA, escala de dolor y sedación (p. ej. N-PASS).",
-  notas:"Tolerancia rápida. Con uso mayor a 5 días, destete gradual. Rigidez torácica: naloxona o relajante muscular."},
- {id:"morfina",name:"Morfina",g:"sed",unit:"h",amtU:"mg",range:[5,30],step:1,ref:10,start:10,
-  proto:{c:2000/24,base:"2 mL de Dilución 1 + 22 mL SF = 24 mL",pre:{txt:"Dilución 1: 1 mL de ampolla + 9 mL SF (1000 mcg/mL)",c:1000,name:"Dilución 1"},preMl:2,range:"10–30 mcg/kg/h"},
-  amp:{txt:"10 mg/mL",c:10000},dil:"SG 5% o SF",titr:[5,10,15,20,25,30],
-  ind:"Analgesia en dolor moderado a severo; sedoanalgesia en ARM.",
-  dosis:"Protocolo UCIN: 10–30 mcg/kg/h en infusión continua (habitual 10–20).",
-  adv:"Depresión respiratoria, hipotensión (liberación de histamina), retención urinaria, íleo, tolerancia, abstinencia.",
-  mon:"FR, SatO2, TA, diuresis, tránsito intestinal, escala de dolor.",
-  notas:"Metabolitos de eliminación renal: riesgo de acumulación en insuficiencia renal. Destete gradual tras uso prolongado."},
- {id:"midazolam",name:"Midazolam",g:"sed",unit:"h",amtU:"mg",range:[20,60],step:1,ref:30,start:20,
-  proto:{c:2500/24,base:"5 mL de Dilución estándar + 19 mL SF = 24 mL",pre:{txt:"Dilución estándar: 1 mL de ampolla + 9 mL SF (0,5 mg/mL)",c:500,name:"Dilución estándar"},preMl:5,range:"24–26 sem: 20–30 · 27–29 sem: 30–40 · ≥ 30 sem: 30–60 mcg/kg/h"},
-  amp:{txt:"5 mg/mL (15 mg/3 mL)",c:5000},dil:"SG 5% o SF",titr:[10,20,30,40,50,60],
-  ind:"Sedación en ARM como complemento de la analgesia.",
-  dosis:"Protocolo UCIN según EG: 24–26 sem 0,02–0,03 mg/kg/h; 27–29 sem 0,03–0,04 mg/kg/h; ≥ 30 sem 0,03–0,06 mg/kg/h (20–60 mcg/kg/h).",
-  adv:"Hipotensión (sobre todo asociado a opioides), depresión respiratoria, mioclonías y movimientos tipo convulsión en prematuros, tolerancia, abstinencia.",
-  mon:"TA, FR, SatO2, escala de sedación.",
-  notas:"No se recomienda como sedante de rutina en prematuros. Algunas presentaciones contienen alcohol bencílico."},
- {id:"dexmedetomidina",name:"Dexmedetomidina",g:"sed",unit:"h",amtU:"mcg",range:[0.1,1],step:0.05,ref:0.5,start:0.3,
-  amp:{txt:"100 mcg/mL (200 mcg/2 mL)",c:100},inter:{c:10,txt:"1 mL de ampolla (100 mcg) + 9 mL de SF = 10 mcg/mL"},dil:"SF (también SG 5%)",titr:[0.1,0.2,0.3,0.5,0.75,1],
-  ind:"Sedación con menor depresión respiratoria; adyuvante para reducir opioides y benzodiacepinas.",
-  dosis:"0,1–1 mcg/kg/h; inicio habitual 0,2–0,3 mcg/kg/h.",
-  adv:"Bradicardia, hipotensión; hipertensión transitoria con bolos.",
-  mon:"FC, TA, escala de sedación.",
-  notas:"Destete gradual tras uso prolongado por riesgo de abstinencia."},
- {id:"clonidina",name:"Clonidina",g:"sed",unit:"h",amtU:"mcg",range:[1,2],step:0.1,ref:1,start:1,
-  proto:{c:25/24,base:"2,5 mL de Dilución estándar + 21,5 mL SF = 24 mL",pre:{txt:"Dilución estándar: 1 mL de ampolla + 14 mL SF (10 mcg/mL)",c:10,name:"Dilución estándar"},preMl:2.5,range:"1–2 mcg/kg/h"},
-  amp:{txt:"0,15 mg/mL (150 mcg/mL)",c:150},dil:"SF",titr:[1,1.25,1.5,1.75,2],
-  ind:"Adyuvante de la sedoanalgesia; reduce requerimientos de opioides y benzodiacepinas; prevención y tratamiento de la abstinencia.",
-  dosis:"Protocolo UCIN: 1–2 mcg/kg/h en infusión continua. Intermitente 0,5–1 mcg/kg/dosis c/6 h.",
-  adv:"Bradicardia, hipotensión, sedación. Hipertensión de rebote si se suspende bruscamente.",
-  mon:"FC, TA, escala de sedación.",
-  notas:"No suspender en forma brusca: descenso gradual. Existe preparación VO (jarabe magistral 10 mcg/mL)."}
+ ...FARMACOS.infusiones.drugs
 ];
 
 const $=id=>document.getElementById(id);
@@ -506,7 +445,8 @@ function update(src){
   // alertas
   const A=[];
   if(!(S.w>=0.3&&S.w<=15)) A.push(["bad","Revisá el peso: está fuera del rango esperable para un neonato."]);
-  if(d.esq&&d.id!=="vasopresina"&&!(S.dose>d.range[1])){const e=esqOf(d);if(S.dose>e.max+1e-12)A.push(["",`⚠️ Dosis por encima del máximo para «${e.n}» (${fmt(e.max,dpOf(d))} ${doseU(d)}, ${e.src}). ${d.id==="noradrenalina"?"Si es un shock séptico con EG > 35 semanas, elegí esa indicación (hasta 2 mcg/kg/min según NeoFax 2026). ":""}Verificá antes de indicar.`])}
+  if(d.esq&&d.id!=="vasopresina"&&!(S.dose>d.range[1])){const e=esqOf(d);if(S.dose>e.max+1e-12)A.push(["",`⚠️ Dosis por encima del máximo para «${e.n}» (${fmt(e.max,dpOf(d))} ${doseU(d)}, ${e.src}). ${d.id==="noradrenalina"?"Si es un shock séptico con EG > 35 semanas, elegí esa indicación (hasta 2 mcg/kg/min según NeoFax 2026). ":""}${e.extra||""}Verificá antes de indicar.`])}
+  if(d.kids&&S.w<d.kids) A.push(["",`⚠️ KIDs List: usar con precaución en menores de ${fmt(d.kids*1000,0)} g (hemorragia intraventricular grave, leucomalacia periventricular, muerte). NeoFax 2026.`]);
   if(d.id==="milrinona"&&S.dose>0.75+1e-12&&!(S.dose>d.range[1])) A.push(["",`⚠️ Por encima de 0,75 mcg/kg/min, el máximo habitual de mantenimiento. En HPPN refractaria se usaron hasta 0,99 mcg/kg/min (NeoFax 2026). Vigilar TA, FC y arritmias.`]);
   if(S.dose>d.range[1]&&d.id!=="vasopresina") A.push(["bad",`⛔ Dosis por encima del máximo del rango (${fmt(d.range[1],dpOf(d))} ${doseU(d)}). Verificá antes de indicar.`]);
   else if(S.dose<d.range[0]&&!(S.dose>d.range[1])) A.push(["",`⚠️ Dosis por debajo del rango habitual (${fmt(d.range[0],dpOf(d))}–${fmt(d.range[1],dpOf(d))} ${doseU(d)}).`]);
@@ -514,7 +454,7 @@ function update(src){
   if(d.maxC&&c>d.maxC) A.push(["bad",`Concentración por encima del máximo recomendado (${d.maxTxt}). Aumentá el volumen o reducí la cantidad.`]);
   if(d.minC&&c<d.minC) A.push(["bad",`Concentración menor de ${d.minTxt}: la solución es inestable. Bajá la velocidad de referencia (p. ej. 0,5 mL/h), usá una jeringa más chica o aumentá la cantidad.`]);
   if(d.periph&&c>d.periph&&!(d.maxC&&c>d.maxC)) A.push(["",`Concentración mayor de ${cTxt(d.periph,d)}: solo por vía central.`]);
-  if(d.perDay&&S.dose*1440/1000>d.perDay) A.push(["",`Equivale a ${fmt(S.dose*1440/1000,1)} mg/kg/día: supera el máximo diario que fijan algunas guías (${d.perDay} mg/kg/día). Confirmar con cardiología.`]);
+  if(d.perDay&&S.dose*1440/1000>d.perDay) A.push(["",`Equivale a ${fmt(S.dose*1440/1000,1)} mg/kg/día: supera el máximo diario (${d.perDayTxt||d.perDay+" mg/kg/día"}). Confirmar con cardiología.`]);
   if(P) A.push(["",`Rango del protocolo UCIN: ${P.range}.`]);
   if(S.mode==="std"&&STD[d.id]){const st=STD[d.id],mU=d.base==="U",f2=v=>mU?fmt(v*1000,2)+" mU/kg/min":fmt(v,dpOf(d))+" "+doseU(d);
     if(S.dose>st.rng[1]+1e-12)A.push(["bad",`⛔ Por encima del máximo del protocolo de vasoactivos (${f2(st.rng[1])}).`]);
@@ -715,6 +655,6 @@ show(location.hash==="#vademecum"?"vademecum":"calcular");
 </script>
 
 
-<script src="paciente.js?v=v125"></script>
+<script src="paciente.js?v=v126"></script>
 </body>
 </html>
