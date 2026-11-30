@@ -67,7 +67,37 @@ function init() {
     const atr = y < 205 ? 1 : 0;
     return atr ? 0.05 + 0.25 * Math.tanh((200 - x) / 70) : 0.18 + 0.32 * Math.tanh((200 - x) / 60);
   };
-  const to3 = (x, y) => new THREE.Vector3(X(x), Y(y), Z(x, y));
+  // La pared ventricular (shell) es un elipsoide deformado: los puntos del esquema 2D que caen fuera
+  // (terminación de la rama derecha, vía accesoria lateral) se llevan hacia adentro.
+  const SH = { cx: 0.04, cy: -0.76, cz: 0.08, rx: 1.3, ry: 1.14, rz: 0.92, apex: 0.5, shift: 0.42 };
+  function inShell(v) {
+    let yy = (v.y - SH.cy) / SH.ry;
+    if (yy < -0.93) { yy = -0.93; v.y = SH.cy + yy * SH.ry; }
+    if (yy > 0.97) return v;
+    const t = yy < 0 ? -yy : 0, k = 1 - SH.apex * Math.pow(t, 1.7), r = Math.sqrt(Math.max(0, 1 - yy * yy));
+    const cx = SH.cx + SH.shift * t * t * SH.rx, hw = SH.rx * k * r * 0.84, hd = SH.rz * k * r * 0.8;
+    if (Math.abs(v.x - cx) > hw) v.x = cx + Math.sign(v.x - cx) * hw;
+    if (Math.abs(v.z - SH.cz) > hd) v.z = SH.cz + Math.sign(v.z - SH.cz) * hd;
+    return v;
+  }
+  // Aurículas: los puntos claramente de un lado (AD o AI) se llevan dentro de su aurícula;
+  // las vías que cruzan entre ambas (haz de Bachmann, nodo AV) quedan como están.
+  const RA = { cx: -0.74, cy: 0.86, cz: 0.12, rx: 0.56, ry: 0.64, rz: 0.52, s: 1.0 };
+  const LA = { cx: 0.7, cy: 0.95, cz: -0.58, rx: 0.6, ry: 0.5, rz: 0.45, s: 0.95 };
+  function inBlob(v, B) {
+    const dx = (v.x - B.cx) / B.rx, dy = (v.y - B.cy) / B.ry, d = Math.hypot(dx, dy);
+    if (d > B.s) { v.x = B.cx + dx / d * B.s * B.rx; v.y = B.cy + dy / d * B.s * B.ry; }
+    const dd = Math.min(d, B.s), hz = B.rz * Math.sqrt(Math.max(0, 1 - dd * dd)) * 0.95;
+    if (Math.abs(v.z - B.cz) > hz) v.z = B.cz + Math.sign(v.z - B.cz) * hz;
+    return v;
+  }
+  const to3 = (x, y) => {
+    const v = new THREE.Vector3(X(x), Y(y), Z(x, y));
+    if (y >= 200) return inShell(v);
+    if (x >= 235) return inBlob(v, LA);
+    if (x <= 165) return inBlob(v, RA);
+    return v;
+  };
 
   /* ---------- Cámaras ---------- */
   function blob(cx, cy, cz, rx, ry, rz, opts = {}) {
@@ -165,6 +195,18 @@ function init() {
     const m = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.min(120, n * 2), 0.014, 8, false), pathMat.clone());
     m.renderOrder = 20; m.visible = false; heart.add(m); PM[id] = m;
   }
+  // Control para las pruebas: devuelve las vías o puntos que quedaran fuera de su cámara
+  window.__h3dOut = () => {
+    const shellOK = v => { const yy = (v.y - SH.cy) / SH.ry; if (yy < -0.95 || yy > 1) return yy <= 1 ? false : true;
+      const t = yy < 0 ? -yy : 0, k = 1 - SH.apex * Math.pow(t, 1.7), r = Math.sqrt(Math.max(0, 1 - yy * yy));
+      return Math.abs(v.x - (SH.cx + SH.shift * t * t * SH.rx)) <= SH.rx * k * r * 1.001 && Math.abs(v.z - SH.cz) <= SH.rz * k * r * 1.001; };
+    const blobOK = (v, B) => Math.hypot((v.x - B.cx) / B.rx, (v.y - B.cy) / B.ry) <= 1.001;
+    const ok = v => v.y <= Y(200) + 1e-6 ? shellOK(v) : v.x >= X(235) ? blobOK(v, LA) : v.x <= X(165) ? blobOK(v, RA) : true;
+    const out = [];
+    for (const id in SAMPLES) if (SAMPLES[id].some(v => !ok(v))) out.push(id);
+    for (const id in LM) if (!ok(LM[id].position)) out.push("lm:" + id);
+    return out;
+  };
   const at = (pts, fr) => { const f = Math.max(0, Math.min(1, fr)) * (pts.length - 1), i = Math.floor(f), t = f - i; return i >= pts.length - 1 ? pts[pts.length - 1].clone() : pts[i].clone().lerp(pts[i + 1], t); };
 
   /* ---------- Sprites (brillo, etiquetas, bloqueo) ---------- */
@@ -208,7 +250,7 @@ function init() {
     g.visible = false; heart.add(g); LM[id] = g;
   }
 
-  const ANTE = glowTex("rgba(255,80,50,1)"), RETRO = glowTex("rgba(70,150,255,1)");
+  const ANTE = glowTex("rgba(255,80,50,1)"), RETRO = glowTex("rgba(70,150,255,1)"), APX = glowTex("rgba(176,96,255,1)");
   const pool = [];
   function sprite(i) {
     if (!pool[i]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ANTE, depthTest: false, transparent: true, blending: THREE.AdditiveBlending }));
@@ -296,10 +338,10 @@ function init() {
       if (t < a.t0 || t > a.t0 + a.dur + 60) continue;
       const pts = SAMPLES[a.path]; if (!pts) continue;
       const fr = Math.min(1, (t - a.t0) / a.dur), fade = t > a.t0 + a.dur ? 1 - (t - a.t0 - a.dur) / 60 : 1;
-      const tex = a.kind === "retro" ? RETRO : ANTE;
+      const tex = a.kind === "retro" ? RETRO : a.kind === "ap" ? APX : ANTE;
       for (let k = 0; k < 7; k++) {
         const s = sprite(n++), ff = fr - k * 0.045; if (ff < 0) { s.visible = false; continue; }
-        s.visible = true; s.material.map = tex; s.position.copy(at(pts, ff));
+        s.visible = true; s.material.map = tex; s.position.copy(at(pts, a.rev ? 1 - ff : ff));
         const sc = (k === 0 ? 0.55 : 0.36 - k * 0.035); s.scale.set(sc, sc, 1); s.material.opacity = fade * (k === 0 ? 1 : 0.55 - k * 0.07);
       }
     }
