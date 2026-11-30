@@ -173,10 +173,10 @@ function regHTML(R,k){
 function ficha(d,keepScroll){
   const y=window.scrollY;
   $("#main").innerHTML=`<div class="card"><button class="back" id="bk">← Lista</button>
-   <div class="dh"><h2>${esc(d.n)}</h2><div class="via">${esc(d.en)} · <span class="b">NeoFax pág. ${d.pg}</span> <span class="b">${esc(d.cat)}</span></div></div>
+   <div class="dh"><h2>${esc(d.n)}</h2><div class="via">${esc(d.en)} · <span class="b">NeoFax${d.ed?" "+d.ed:""} pág. ${d.pg}</span> <span class="b">${esc(d.cat)}</span></div></div>
    ${(d.warn||[]).map(w=>`<div class="pill crit">${esc(w)}</div>`).join("")}
    ${d.regs.map((R,i)=>regHTML(R,d.id+i)).join("")}
-   <div class="pill warn">Resumen propio de NeoFax nov. 2024. Verificá en la pág. ${d.pg} antes de indicar, y ajustá a la clínica, la función renal y los protocolos de tu servicio.</div></div>
+   <div class="pill warn">Resumen propio de NeoFax ${d.ed||"nov. 2024"}. Verificá en la pág. ${d.pg} antes de indicar, y ajustá a la clínica, la función renal y los protocolos de tu servicio.</div></div>
    ${d.adm&&d.adm.length?`<div class="card"><h2>Administración</h2><ul class="l">${d.adm.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
    ${d.prep&&d.prep.length?`<div class="card"><h2>Preparación</h2><ul class="l">${d.prep.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
    ${d.mon&&d.mon.length?`<div class="card"><h2>Controles</h2><ul class="l">${d.mon.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}`;

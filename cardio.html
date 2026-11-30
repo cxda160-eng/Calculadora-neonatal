@@ -964,7 +964,7 @@ function vis(){
   else if (hi) h += pill('crit', `<b>VIS alto (grupo ${grp}).</b> En lactantes operados, un VIS máximo ≥ 20 en las primeras 24 h se asoció a mayor morbimortalidad, más días de ventilación y de internación en la UCI. Buscar causas tratables de bajo gasto.`);
   else if (grp >= 2) h += pill('warn', `<b>Soporte moderado (grupo ${grp}).</b> Seguir la tendencia: un VIS que no desciende en las 24–48 h es peor señal que un valor aislado.`);
   else h += pill('ok', `<b>Soporte bajo (grupo 1).</b>`);
-  const vaso = v('vVaso'); if (isFinite(vaso) && vaso > 0.04) h += pill('warn', `Vasopresina de ${f(vaso, 4)} U/kg/min: ¿la cargaste en mU/kg/min? Este campo va en U/kg/min (rango 0,0001–0,02).`);
+  const vaso = v('vVaso'); if (isFinite(vaso) && vaso > 0.02) h += pill('crit', `Vasopresina de ${f(vaso, 4)} U/kg/min: supera el máximo de todas las fuentes (0,02 U/kg/min = 20 mU/kg/min). ¿La cargaste en mU/kg/min o por hora? Este campo va en U/kg/min.`); else if (isFinite(vaso) && vaso > 0.002) h += pill('warn', `Vasopresina de ${f(vaso, 4)} U/kg/min (${f(vaso * 1000, 1)} mU/kg/min): dosis alta. NeoFax 2026 la admite solo en shock vasodilatado refractario (hasta 0,02 U/kg/min). Verificá la unidad.`);
   h += `<p class="hint">Grupos de Gaies: primeras 24 h &lt; 10, 10–14, 15–19, 20–24, ≥ 25 · de 24 a 48 h &lt; 5, 5–9, 10–14, 15–19, ≥ 20. Se asigna el grupo más alto de los dos períodos.</p>`;
   $('rVIS').innerHTML = h;
 }
@@ -3105,7 +3105,7 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v120"></script>
+<script src="paciente.js?v=v121"></script>
 <script src="eco.js?v=v89"></script>
 <script src="arr.js?v=v72"></script>
 <script src="ped.js?v=v74"></script>

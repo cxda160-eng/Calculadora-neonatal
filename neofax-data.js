@@ -157,6 +157,20 @@
     prep: ["Diluida: estable 24 h. Descartar si cambia de color."],
     mon: ["FC y presión arterial invasiva idealmente; diuresis y perfusión. Vigilar extravasación."] },
 
+  { id: "vasopresina", n: "Vasopresina", en: "Vasopressin", pg: 2418, ed: "2026", cat: "Cardiovascular",
+    regs: [
+      { t: "Hipotensión", via: "IV continua", kind: "inf", u: "mU/kg/min", d: [0.17, 0.7], conc: 100, cu: "mU/mL",
+        note: "Inicio 0,17 mU/kg/min (10,2 mU/kg/h); subir 0,17 mU/kg/min cada 20 min hasta 0,7 mU/kg/min (42 mU/kg/h)." },
+      { t: "HPPN refractaria", via: "IV continua", kind: "inf", u: "mU/kg/min", d: [0.1, 1.4], conc: 100, cu: "mU/mL",
+        note: "Inicio 0,1 mU/kg/min (6 mU/kg/h); subir 0,1 mU/kg/min cada 1 h según respuesta hasta 1,4 mU/kg/min (84 mU/kg/h). Hiponatremia en hasta el 68 %." },
+      { t: "Poscirugía cardíaca con bypass", via: "IV continua", kind: "inf", u: "mU/kg/min", d: [0.08, 1.2], conc: 100, cu: "mU/mL",
+        note: "Inicio 0,3 mU/kg/min (18 mU/kg/h); en los estudios, 0,08–1,2 mU/kg/min (4,8–72 mU/kg/h)." },
+      { t: "Shock vasodilatado refractario", via: "IV continua", kind: "inf", u: "mU/kg/min", d: [1, 20], conc: 100, cu: "mU/mL",
+        note: "Inicio 1–2 mU/kg/min (60–120 mU/kg/h); ajustar según respuesta hasta 20 mU/kg/min (1200 mU/kg/h)." }],
+    adm: ["Por vía central. Concentración 0,1 o 1 U/mL (100 o 1000 mU/mL); concentraciones estándar descritas de 0,01 a 1 U/mL.", "Las unidades cambian según la indicación (mU/kg/min, mU/kg/h, U/kg/min, U/kg/h): verificar siempre."],
+    prep: ["Vial 20 U/mL (1 mL o multidosis de 10 mL). Diluida: descartar a las 18 h a temperatura ambiente o 24 h en heladera. Vial multidosis abierto: heladera y descartar a los 30 días."],
+    mon: ["Electrolitos (natremia), balance de líquidos y diuresis, también después de suspender.", "Efectos adversos: caída del gasto cardíaco, bradicardia, taquiarritmias, hiponatremia, isquemia coronaria, mesentérica, cutánea o digital.", "Evidencia de certeza muy baja (revisión sistemática 2022: mortalidad del 41 % en prematuros tratados)."] },
+
   { id: "dobutamina", n: "Dobutamina", en: "DOBUTamine", pg: 300, cat: "Cardiovascular",
     regs: [{ t: "Dosis habitual", via: "IV continua", kind: "inf", u: "mcg/kg/min", d: [2, 25], conc: 2000, cu: "mcg/mL", note: "Empezar bajo y titular." }],
     adm: ["Vena grande o IO; no en bolo. Concentración recomendada 2000 mcg/mL (máx. 4000)."],
