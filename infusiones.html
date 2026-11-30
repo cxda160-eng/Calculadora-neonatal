@@ -98,6 +98,10 @@ button,.btn{font:inherit;cursor:pointer}
 .inrow{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);overflow:hidden}
 .inrow input{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font-family:var(--font-num);font-size:1.15rem;padding:10px}
 .inrow span{padding:0 10px;color:var(--muted);font-size:.82rem;white-space:nowrap}
+.inrow.tight input{letter-spacing:-.02em}
+.inrow.tight span{display:none}
+.lu{font-weight:400;opacity:.8}
+.eq{font-size:.72rem;color:var(--muted);margin-top:4px;font-family:var(--font-num);white-space:nowrap}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .vols{display:flex;gap:6px;flex-wrap:wrap}
 .vols button{border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:6px 12px;border-radius:8px;font-family:var(--font-num);font-size:.85rem;min-height:36px}
@@ -246,8 +250,8 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
           </div>
           <div id="prepRegla" class="row2">
             <div class="field">
-              <label for="ref">Dosis deseada</label>
-              <div class="inrow"><input id="ref" inputmode="decimal" autocomplete="off"><span id="refUnit"></span></div>
+              <label for="ref">Dosis deseada<span class="lu" id="refLU"></span></label>
+              <div class="inrow"><input id="ref" inputmode="decimal" autocomplete="off"><span id="refUnit"></span></div><div class="eq" id="refEq" hidden></div>
             </div>
             <div class="field">
               <label for="refRate">a una velocidad de</label>
@@ -284,8 +288,8 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
           <div class="lbl">Dosis y velocidad</div>
           <div class="row2">
             <div class="field">
-              <label for="dose">Dosis</label>
-              <div class="inrow"><input id="dose" inputmode="decimal" autocomplete="off"><span id="doseUnit"></span></div>
+              <label for="dose">Dosis<span class="lu" id="doseLU"></span></label>
+              <div class="inrow"><input id="dose" inputmode="decimal" autocomplete="off"><span id="doseUnit"></span></div><div class="eq" id="doseEq" hidden></div>
             </div>
             <div class="field">
               <label for="rate">Velocidad</label>
@@ -500,6 +504,9 @@ function update(src){
   if(S.drug.bolusOnly){updateBolus();return}
   const d=S.drug,c=concentration(),g=GROUPS[d.g];
   $("refUnit").textContent=doseU(d);$("amtUnit").textContent=d.amtU;
+  {const t=d.base==="U";$("dose").parentElement.classList.toggle("tight",t);$("ref").parentElement.classList.toggle("tight",t);
+   $("doseEq").hidden=!t;$("refEq").hidden=!t;$("doseLU").textContent=$("refLU").textContent=t?` (${doseU(d)})`:"";
+   if(t){const m=x=>isFinite(x)?`= ${fmt(x*1000,3)} mU/kg/min`:"";$("doseEq").textContent=m(S.dose);$("refEq").textContent=m(S.ref);}}
   if(S.mode==="manual"&&src==="prep"){const r0=parse($("rate").value);if(isFinite(r0)&&r0>0)S.dose=+doseOf(r0,c).toPrecision(4);}$("doseUnit").textContent=doseU(d);
   // slider
   const sl=$("slider");sl.min=d.range[0];sl.max=d.range[1];sl.step=d.step;
@@ -756,6 +763,6 @@ show(location.hash==="#vademecum"?"vademecum":"calcular");
 </script>
 
 
-<script src="paciente.js?v=v121"></script>
+<script src="paciente.js?v=v122"></script>
 </body>
 </html>
