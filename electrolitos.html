@@ -207,7 +207,7 @@ const fmt=(n,d=1)=>isFinite(n)?n.toLocaleString("es-AR",{maximumFractionDigits:d
 const f2=n=>fmt(n,n<10?2:1);
 const ACT={rnpt:0.9,rnt:0.75,lac:0.6};
 const G={w:3,cat:"rnt",act:0.75};
-const SRC={guia:"Fuente: Medicina Interna Pediátrica. Guía Práctica, HNRG 2016.",neo:"Ajuste neonatal: referencia habitual en neonatología (no figura en la guía)."};
+const SRC={nfx:"NeoFax 2026 (dosis neonatales; revisado 01/12/2026).",guia:"Fuente: Medicina Interna Pediátrica. Guía Práctica, HNRG 2016.",neo:"Ajuste neonatal: referencia habitual en neonatología (no figura en la guía)."};
 const sel=(id,label,opts,def,show)=>({id,label,type:"sel",opts,def,show});
 const num=(id,label,unit,def,show,full)=>({id,label,unit,def,show,full});
 
@@ -307,16 +307,18 @@ const MODS=[
   const main={v:sev,u:"",l:"Hiperkalemia",txt:1,meta:[`K⁺ ${fmt(v.k,1)} mEq/L`,"En < 1 año: hiperkalemia si K⁺ > 6 mEq/L"]};
   R.push(["Gluconato de calcio 10%",`${fmt(0.5*w,1)}–${fmt(w,1)} mL`,1]);
   S.push("Suspender todo aporte de K⁺ y drogas que lo eleven.","Con K⁺ > 6–6,5 mEq/L, ECG y monitor cardíaco.",
-    "1) Estabilizar la membrana (calcio) · 2) Desplazar K⁺ a la célula (bicarbonato, insulina-glucosa) · 3) Eliminar K⁺ (furosemida, resinas, diálisis).");
+    "1) Estabilizar la membrana (calcio) · 2) Desplazar K⁺ a la célula (bicarbonato, insulina-glucosa) · 3) Eliminar K⁺ (furosemida, diálisis; las resinas están contraindicadas en el RN).");
   const T=[["Gluconato de calcio 10%","0,5–1 mL/kg",`${fmt(0.5*w,1)}–${fmt(w,1)} mL`,"EV lento en 5–10 min con monitor. Máx. 10–20 mL. Si la FC baja > 20–25%, frenar o suspender. Puede repetirse a los 5–10 min."],
-   ["Bicarbonato de sodio 1 M","1–2 mEq/kg",`${fmt(w,1)}–${fmt(2*w,1)} mL`,"EV en 5–10 min, solo si hay acidosis metabólica. En RN diluir (ver módulo de bicarbonato). No por la misma vía que el calcio."],
-   ["Insulina corriente + Dx 10%","0,1 U/kg + 5–10 mL/kg",`${fmt(0.1*w,2)} U + ${fmt(5*w,0)}–${fmt(10*w,0)} mL`,"EV en 30–60 min. Control estricto de glucemia."],
+   ["Bicarbonato de sodio 4,2 % (0,5 mEq/mL)","1 mEq/kg (2 mL/kg)",`${fmt(w,1)} mEq = ${fmt(2*w,1)} mL`,"EV lento en 10–15 min, solo si hay acidosis metabólica. Máximo 50 mEq. No por la misma vía que el calcio. (NeoFax 2026)"],
+   ["Insulina corriente en infusión + dextrosa","0,1–0,2 U/kg/h + dextrosa 0,5 g/kg/h",`${fmt(0.1*w,2)}–${fmt(0.2*w,2)} U/h + ${fmt(0.5*w,2)} g/h de dextrosa`,`Infusión continua (NeoFax 2026). La dextrosa equivale a ≈ 8,3 mg/kg/min de glucosa (con Dx 10 %: ${fmt(5*w,1)} mL/h; considerar una concentración mayor por vía central). Ajustar según glucemia y K⁺ cada 1 h.`],
    ["Furosemida","1–2 mg/kg/dosis",`${fmt(w,1)}–${fmt(2*w,1)} mg`,"EV cada 6–12 h."],
-   ["Resinas de intercambio","0,5–1 g/kg (rectal)",`${fmt(0.5*w,1)}–${fmt(w,1)} g`,"Enema en Dx 10% (3–4 mL por gramo), retener 30–60 min. Usar con precaución en prematuros."]];
+   ["Resinas de intercambio (poliestireno sulfonato)","Contraindicadas en RN","—","NeoFax 2026: la vía rectal y la oral están contraindicadas en neonatos (riesgo de perforación colónica, sobre todo en < 1500 g). Solo se usan para pretratar la leche o la fórmula (0,4–1,5 g cada 100 mL)."]];
+  A.push(["bad","Resinas de intercambio (Kayexalate) contraindicadas por vía rectal y oral en neonatos: riesgo de perforación colónica (NeoFax 2026)."]);
+  A.push(["info","Alternativa de la guía pediátrica para la insulina: bolo de 0,1 U/kg + 5–10 mL/kg de Dx 10 % en 30–60 min. En neonatos NeoFax 2026 indica la infusión continua de la tabla."]);
   if(v.k>6&&v.ecg==="si")A.push(["bad","Hiperkalemia con cambios ECG: gluconato de calcio inmediato y medidas de desplazamiento."]);
   if(v.k>=8)A.push(["bad","Hiperkalemia severa: evaluar diálisis si hay insuficiencia renal o anuria."]);
   A.push(["info","Descartá pseudohiperkalemia: hemólisis de la muestra (frecuente en punción de talón), trombocitosis o leucocitosis marcadas."]);
-  return{main,R,S,A,T:{h:["Fármaco","Dosis","Para "+fmt(w,2)+" kg","Administración"],rows:T},src:SRC.guia};
+  return{main,R,S,A,T:{h:["Fármaco","Dosis","Para "+fmt(w,2)+" kg","Administración"],rows:T},src:SRC.nfx+" Medidas generales, calcio y furosemida: "+SRC.guia.replace("Fuente: ","")};
  }},
 /* ---------------- HIPOCALCEMIA ---------------- */
 {id:"hipoca",name:"Hipocalcemia",group:"Calcio",c:"var(--ca)",
@@ -373,20 +375,23 @@ const MODS=[
   sel("tipo","Tipo de acidosis",[["gap","Anión GAP aumentado · objetivo 12"],["hcl","Hiperclorémica / pérdidas · objetivo 15"]],"hcl"),
   sel("vel","Corrección",[["rap","Rápida (0,3 × peso × Δ)"],["len","Lenta (0,6 × peso × Δ)"]],"rap"),
   num("h","Tiempo de infusión","h",1),
-  sel("dil","Dilución",[["6","1/6 M (0,166 mEq/mL) · guía"],["2","0,5 mEq/mL (1:1) · neonatal"]],"6")],
+  sel("dosis","Dosis",[["mitad","Mitad de la dosis calculada y reevaluar · NeoFax 2026"],["total","Dosis calculada completa · guía pediátrica"]],"mitad"),
+  sel("dil","Dilución",[["2","4,2 % (0,5 mEq/mL; 1 M diluido 1:1) · neonatal"],["6","1/6 M (0,166 mEq/mL) · guía pediátrica"]],"2")],
  calc(v){
   const A=[],R=[],S=[];const obj=v.tipo==="gap"?12:15, d=obj-v.hco3, fac=v.vel==="rap"?0.3:0.6;
   if(!(d>0))return{main:{v:"—",u:"",l:`HCO₃⁻ ≥ ${obj} mEq/L: sin corrección`},R,S,A,src:SRC.guia};
-  const meq=fac*G.w*d, dil=v.dil==="6"?5*meq:meq, tot=meq+dil, rate=tot/v.h, c=v.dil==="6"?0.166:0.5;
+  const meqCalc=fac*G.w*d, meq=v.dosis==="total"?meqCalc:meqCalc/2, dil=v.dil==="6"?5*meq:meq, tot=meq+dil, rate=tot/v.h, c=v.dil==="6"?0.166:0.5;
   const main={v:f2(rate),u:"mL/h",l:"Bicarbonato de sodio diluido",meta:[`${fmt(tot,1)} mL en ${fmt(v.h,1)} h`,`${fmt(meq,1)} mEq HCO₃⁻`]};
-  R.push(["Concentración final",fmt(c,3)+" mEq/mL",1],["HCO₃⁻ a infundir",fmt(meq,1)+" mEq"],["Bicarbonato de Na 1 M (1 mL = 1 mEq)",fmt(meq,1)+" mL"],["HCO₃⁻ objetivo",obj+" mEq/L"]);
+  R.push(["Concentración final",fmt(c,3)+" mEq/mL",1],["HCO₃⁻ a infundir",fmt(meq,1)+" mEq"+(v.dosis==="total"?"":` (mitad de ${fmt(meqCalc,1)} mEq calculados)`)],["Bicarbonato de Na 1 M (1 mL = 1 mEq)",fmt(meq,1)+" mL"],["HCO₃⁻ objetivo",obj+" mEq/L"]);
   S.push(`Cargar <b>${fmt(meq,1)} mL</b> de bicarbonato de sodio 1 M.`,`Diluir con <b>${fmt(dil,1)} mL</b> de agua destilada o Dx 5% (total ${fmt(tot,1)} mL).`,`Infundir a <b>${f2(rate)} mL/h</b> en ${fmt(v.h,1)} h.`,
     `Alternativa de la guía: 1–2 mL/kg de solución 1/6 M (${fmt(G.w,1)}–${fmt(2*G.w,1)} mL) en 30–60 min, que sube el HCO₃⁻ ≈ 5 mEq/L.`);
   if(v.vel==="rap"&&(v.h<1||v.h>2))A.push(["","La corrección rápida se pasa en 1–2 h."]);
   if(v.vel==="len"&&v.h<12)A.push(["","La corrección lenta se pasa en 12–24 h."]);
   if(isFinite(v.ph)&&v.ph>=7.1&&v.hco3>=10)A.push(["info","La guía indica corrección con pH < 7,10 y/o HCO₃⁻ < 10 mEq/L. Entre 7,10 y 7,20, según causa y clínica."]);
+  if(v.dosis==="mitad")A.push(["info","NeoFax 2026: administrar la mitad de la dosis calculada y reevaluar con un nuevo estado ácido-base antes de dar el resto."]);
+  if(v.dil==="6")A.push(["","La dilución 1/6 M es la de la guía pediátrica; en neonatos se usa habitualmente el bicarbonato al 4,2 % (0,5 mEq/mL)."]);
   A.push(["","En prematuros evitar infusiones rápidas e hipertónicas (riesgo de hemorragia intraventricular). Asegurar ventilación adecuada y corregir antes la hipocalcemia."]);
-  return{main,R,S,A,src:SRC.guia+" Dilución 0,5 mEq/mL: práctica neonatal habitual."};
+  return{main,R,S,A,src:SRC.nfx+" Objetivos, velocidad e indicación: "+SRC.guia.replace("Fuente: ","")};
  }},
 /* ---------------- GLUCOSA ---------------- */
 {id:"glu",name:"Glucosa · flujo e hipoglucemia",group:"Glucosa",c:"var(--glu)",
@@ -503,10 +508,11 @@ ClK 3 M: 1 mL = 3 mEq · diluir en SF 0,9%
 Concentración: periférica ≤ 40–60 mEq/L · central ≤ 120–150 mEq/L
 Flujo de un plan = mL/kg/día × [K⁺] mEq/L ÷ 1000 ÷ 24`],
  ["Hiperkalemia","var(--k)","guia",`Gluconato de Ca 10%: 0,5–1 mL/kg en 5–10 min
-Bicarbonato 1 M: 1–2 mEq/kg en 5–10 min (si acidosis)
-Insulina 0,1 U/kg + Dx 10% 5–10 mL/kg en 30–60 min
+Bicarbonato 4,2 %: 1 mEq/kg en 10–15 min, máx. 50 mEq (si acidosis) · NeoFax 2026
+Insulina 0,1–0,2 U/kg/h + dextrosa 0,5 g/kg/h en infusión · NeoFax 2026
+(guía pediátrica: 0,1 U/kg + Dx 10% 5–10 mL/kg en 30–60 min)
 Furosemida 1–2 mg/kg/dosis c/6–12 h
-Resinas: 0,5–1 g/kg rectal`],
+Resinas: contraindicadas por vía rectal y oral en RN · NeoFax 2026`],
  ["Hipocalcemia","var(--ca)","guia",`Ca corregido = Ca total + 0,8 × (4 − albúmina)
 Hipocalcemia RNT: CaT < 8 · Cai < 3,2 mg/dL (< 0,8 mmol/L)
 Hipocalcemia RNPT: CaT < 7 · Cai < 2,4 mg/dL (< 0,6 mmol/L)
@@ -522,7 +528,8 @@ Lenta: 0,6 × peso × (objetivo − real) en 12–24 h
 Objetivo: 12 (GAP aumentado) · 15 (hiperclorémica)
 Indicación: pH < 7,10 y/o HCO₃⁻ < 10
 1/6 M: 1 parte de HCO₃Na 1 M + 5 partes de agua o Dx 5%
-Alternativa: 1–2 mL/kg de 1/6 M en 30–60 min (≈ +5 mEq/L)`],
+Alternativa: 1–2 mL/kg de 1/6 M en 30–60 min (≈ +5 mEq/L)
+NeoFax 2026: HCO₃⁻ (mEq) = déficit × 0,3 × peso; dar la mitad y reevaluar · en RN, 4,2 % (0,5 mEq/mL)`],
  ["Glucosa","var(--glu)","neo",`Flujo (mg/kg/min) = % dextrosa × mL/kg/día ÷ 144
 % necesario = flujo × 144 ÷ mL/kg/día
 Bolo: Dx 10% 2 mL/kg (200 mg/kg) y luego 6–8 mg/kg/min
@@ -538,6 +545,6 @@ buildSelect();renderFields();update();
 if(location.hash==="#formulas")show("ref");
 </script>
 
-<script src="paciente.js?v=v127"></script>
+<script src="paciente.js?v=v128"></script>
 </body>
 </html>
