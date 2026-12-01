@@ -71,7 +71,8 @@
     var n = num(el.value), p = read();
     if (f[1] === "peso") {
       var u = f[2] === "nut" ? nutUnit() : f[2];
-      p.kg = isFinite(n) && n > 0 ? (u === "g" ? n / 1000 : n) : null;
+      // en los campos en gramos, menos de 100 se toma como kilos (13 = 13 kg)
+      p.kg = isFinite(n) && n > 0 ? (u === "g" ? (n < 100 ? n : n / 1000) : n) : null;
     } else if (f[1] === "eg") p.eg = isFinite(n) ? n : null;
     else if (f[1] === "dias") { p.dias = isFinite(n) ? n : null; delete p.nac; }
     else if (f[1] === "horas") { p.dias = isFinite(n) ? n / 24 : null; delete p.nac; }
@@ -84,23 +85,28 @@
     else apply(p);
   }
 
-  // Aviso si parece que se cargó el peso en kg (todo el peso de la app va en gramos)
+  // Peso escrito en kilos en un campo en gramos: se avisa y, al salir del campo, se pasa a gramos
   function gWarn(el) {
     var n = num(el.value), id = "gw-" + el.id, w = document.getElementById(id);
-    var bad = isFinite(n) && n > 0 && n < 100;
-    if (!bad) { if (w) w.remove(); return; }
+    var kg = isFinite(n) && n > 0 && n < 100;
+    if (!kg) { if (w) w.remove(); return; }
     if (!w) {
-      w = document.createElement("div"); w.id = id; w.setAttribute("role", "alert");
-      w.style.cssText = "margin-top:4px;padding:6px 9px;border-radius:9px;font:600 .78rem/1.3 'Public Sans',system-ui,sans-serif;background:#ffe3e8;color:#a12d40";
+      w = document.createElement("div"); w.id = id; w.setAttribute("role", "status");
+      w.style.cssText = "margin-top:4px;padding:6px 9px;border-radius:9px;font:600 .78rem/1.3 'Public Sans',system-ui,sans-serif;background:#e4f1fb;color:#1d5a85";
       var host = el.closest("label") || el.parentNode; host.parentNode.insertBefore(w, host.nextSibling);
     }
-    w.textContent = "⚠ El peso va en gramos: " + String(el.value).trim() + " g. Si quisiste poner " + String(el.value).trim() + " kg, escribí " + Math.round(n * 1000) + ".";
+    w.textContent = "Se toma como " + String(el.value).trim() + " kg (" + Math.round(n * 1000) + " g).";
+  }
+  function toGrams(el) {
+    var n = num(el.value);
+    if (isFinite(n) && n > 0 && n < 100) { el.value = String(Math.round(n * 1000)); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); }
   }
   function hook() {
     var list = FIELDS[page]; if (!list) return;
     list.forEach(function (f) {
       var el = document.querySelector(f[0]); if (!el) return;
       el.addEventListener("input", function () { if (!applying) fromField(f, el); if (f[1] === "peso") gWarn(el); });
+      if (f[1] === "peso" && f[2] === "g") el.addEventListener("blur", function () { toGrams(el); });
       if (f[1] === "peso") gWarn(el);
     });
     // Botones +/− de peso (Infusiones y Electrolitos) y cambio g/kg en Nutrición

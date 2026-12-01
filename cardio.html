@@ -812,7 +812,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 <script>
 const $ = id => document.getElementById(id);
 const v = id => { const s = String($(id).value).trim(); if (s === '') return NaN; const n = parseFloat(s.replace(',', '.')); return isFinite(n) ? n : NaN; };
-const vg = id => v(id) / 1000; // peso cargado en gramos → kg
+const vg = id => { const n = v(id); return n > 0 && n < 100 ? n : n / 1000; }; // gramos → kg (menos de 100 = ya en kg)
 const f = (n, d=0) => isFinite(n) ? n.toLocaleString('es-AR', {maximumFractionDigits:d, minimumFractionDigits:0}) : '–';
 const tile = (k, val, s, main) => `<div class="tile${main?' main':''}"><span class="k">${k}</span><span class="v">${val}</span>${s?`<span class="s">${s}</span>`:''}</div>`;
 const pill = (cls, t) => `<div class="pill ${cls}"><span>${t}</span></div>`;
@@ -3120,12 +3120,12 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v129"></script>
-<script src="farmacos-vasoactivos.js?v=v129"></script>
-<script src="eco.js?v=v129"></script>
-<script src="arr.js?v=v129"></script>
-<script src="ped.js?v=v129"></script>
-<script type="module" src="sim3d.js?v=v129"></script>
+<script src="paciente.js?v=v130"></script>
+<script src="farmacos-vasoactivos.js?v=v130"></script>
+<script src="eco.js?v=v130"></script>
+<script src="arr.js?v=v130"></script>
+<script src="ped.js?v=v130"></script>
+<script type="module" src="sim3d.js?v=v130"></script>
 <script>
 /* ---------- Datos compartidos: una sola carga para todo Cardiología ---------- */
 (() => {
@@ -3137,8 +3137,9 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
   if (enApp) Object.entries(PAC).forEach(([id, [n, u]]) => {
     const inp = $(id), lab = inp && inp.closest('label'); if (!lab) return;
     const chip = document.createElement('div'); chip.className = 'pchip'; lab.after(chip); lab.hidden = true;
-    const upd = () => { const val = String(inp.value).trim(); chip.classList.toggle('falta', !val);
-      chip.innerHTML = val ? `<span>${n}</span><b>${val.replace('.', ',')} ${u}</b><small>del paciente</small>` : `<span>${n}</span><b>Falta</b><small>cargalo en la barra de arriba ↑</small>`; };
+    const upd = () => { let val = String(inp.value).trim(), uu = u; chip.classList.toggle('falta', !val);
+      if (val && u === 'g') { const g = parseFloat(val.replace(',', '.')), gg = g < 100 ? g * 1000 : g; if (gg >= 10000) { val = String(+(gg / 1000).toFixed(1)).replace('.', ','); uu = 'kg'; } else { val = String(Math.round(gg)); } }
+      chip.innerHTML = val ? `<span>${n}</span><b>${val.replace('.', ',')} ${uu}</b><small>del paciente</small>` : `<span>${n}</span><b>Falta</b><small>cargalo en la barra de arriba ↑</small>`; };
     inp.addEventListener('input', upd); upd();
   });
 
