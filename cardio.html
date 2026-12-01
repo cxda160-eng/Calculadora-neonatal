@@ -145,6 +145,8 @@ a.ego{color:var(--accent)}
 #tqP button,#tqAde button{flex:1 1 30%;font-size:.8rem}
 footer{font-size:.75rem;color:var(--muted)}
 footer a{color:var(--accent)}
+.zv.nw{color:var(--sem-a-tx,#9a5b00);font-size:.72rem;font-weight:600;white-space:nowrap}
+.zgo{margin-left:6px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:2px 8px;font:inherit;font-weight:600;cursor:pointer}
 </style>
 <style id="tema-vivo">
 :root{--bg:#fdf3f3;--sunk:#fbe7e7;--line:#f3d3d3;--accent:#b52a39;--accent-soft:#ffd3d6;--mint:#c9efe2;--mint-fg:#0d6b5a;--peach:#ffecb8;--sky:#d6e6fb;--glow:#ffdede;}
@@ -226,6 +228,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   <nav class="jump" aria-label="Ir a sección">
     <a href="#s-vis">VIS</a><a href="#s-ta">TA</a><a href="#s-z">Z-scores</a><a href="#s-cor">Coronarias</a><a href="#s-qp">Qp:Qs</a><a href="#s-ac">Anticoagulación</a><a href="#s-dop">Doppler</a>
   </nav>
+  <p class="hint">Peso, EG y días de vida salen de la barra del paciente. Las medidas con 🔗 se cargan una sola vez y se completan solas en las demás tarjetas que las usan (también en Eco).</p>
 
   <!-- VIS -->
   <section class="card" id="s-vis">
@@ -278,6 +281,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     </div>
     <p class="hint" id="zModelTxt"></p>
     <p class="hint">Medidas lineales en mm (la app convierte). Sin medida, cada fila muestra el valor esperado y el rango de z −2 a +2.</p>
+    <div class="res" id="rZw"></div>
     <div class="tablewrap" style="overflow-x:auto"><table class="zt" id="zTable"></table></div>
     <div class="res" id="rZ"></div>
     <p class="hint">Ambos modelos se derivaron de niños sanos de 0 a 18 años. Pueden diferir hasta en 1 DE para la misma medida: en el seguimiento de un paciente usá siempre el mismo modelo. Las coronarias con PHN alimentan la clasificación AHA de abajo.</p>
@@ -1119,8 +1123,10 @@ function zcalc(){
   const w = vg('zPeso'), h = v('zTalla'), hasH = h > 0, rows = zRows().filter(d => !d.g);
   if (!(w > 0)) {
     $('rBSA').innerHTML = '<div class="empty">Falta el peso (la talla es opcional).</div>';
-    rows.forEach(d => { $('zv_' + d.id).textContent = '–'; $('zv_' + d.id).className = 'zv'; $('ze_' + d.id).textContent = '–'; $('zr_' + d.id).textContent = ''; });
-    $('rZ').innerHTML = ''; return;
+    let any = false;
+    rows.forEach(d => { const has = v('z_' + d.id) > 0; any = any || has; $('zv_' + d.id).textContent = has ? 'falta peso' : '–'; $('zv_' + d.id).className = 'zv' + (has ? ' nw' : ''); $('ze_' + d.id).textContent = '–'; $('zr_' + d.id).textContent = ''; });
+    $('rZ').innerHTML = '';
+    $('rZw').innerHTML = pill('warn', '<b>Sin peso no se pueden calcular los z-scores</b> (hace falta para la superficie corporal). Cargalo en la barra de arriba o en el campo Peso de esta tarjeta. <button type="button" class="zgo" onclick="const e=document.getElementById(\'zPeso\');e.scrollIntoView({block:\'center\',behavior:\'smooth\'});setTimeout(()=>e.focus(),400)">Ir al peso ↑</button>'); return;
   }
   const cos = (4 * w + 7) / (w + 90);
   let sc, hb;
@@ -1136,7 +1142,7 @@ function zcalc(){
     if (w < 0.4 || w > 150) hb += pill('crit', 'Revisá el peso: está fuera de lo esperable.');
   }
   if (zModel === 'det' && (sc < 0.2 || sc > 2)) hb += pill('warn', `SC de ${f(sc, 2)} m²: fuera del rango con mejor respaldo del modelo de Detroit (0,2–2 m²). Interpretá los z-scores con cautela.`);
-  $('rBSA').innerHTML = hb;
+  $('rBSA').innerHTML = hb; $('rZw').innerHTML = '';
   const flag = [];
   rows.forEach(d => {
     const val = v('z_' + d.id), el = $('zv_' + d.id);
@@ -3114,11 +3120,81 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v128"></script>
-<script src="farmacos-vasoactivos.js?v=v128"></script>
-<script src="eco.js?v=v128"></script>
-<script src="arr.js?v=v128"></script>
-<script src="ped.js?v=v128"></script>
-<script type="module" src="sim3d.js?v=v128"></script>
+<script src="paciente.js?v=v129"></script>
+<script src="farmacos-vasoactivos.js?v=v129"></script>
+<script src="eco.js?v=v129"></script>
+<script src="arr.js?v=v129"></script>
+<script src="ped.js?v=v129"></script>
+<script type="module" src="sim3d.js?v=v129"></script>
+<script>
+/* ---------- Datos compartidos: una sola carga para todo Cardiología ---------- */
+(() => {
+  const $ = id => document.getElementById(id), enApp = window.parent !== window;
+  const fire = el => { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+
+  // 1) Peso, EG y días de vida: dentro de la app salen de la barra del paciente (sin campos repetidos)
+  const PAC = { zPeso: ['Peso', 'g'], dPeso: ['Peso', 'g'], aPeso: ['Peso', 'g'], pdaPeso: ['Peso', 'g'], taEG: ['EG al nacer', 'sem'], taDias: ['Días de vida', 'd'], pdaDias: ['Días de vida', 'd'] };
+  if (enApp) Object.entries(PAC).forEach(([id, [n, u]]) => {
+    const inp = $(id), lab = inp && inp.closest('label'); if (!lab) return;
+    const chip = document.createElement('div'); chip.className = 'pchip'; lab.after(chip); lab.hidden = true;
+    const upd = () => { const val = String(inp.value).trim(); chip.classList.toggle('falta', !val);
+      chip.innerHTML = val ? `<span>${n}</span><b>${val.replace('.', ',')} ${u}</b><small>del paciente</small>` : `<span>${n}</span><b>Falta</b><small>cargalo en la barra de arriba ↑</small>`; };
+    inp.addEventListener('input', upd); upd();
+  });
+
+  // 2) Medidas que se repiten en varias tarjetas: se cargan una vez y se completan en las demás
+  const LINKS = [
+    ['daD', 'cLvot', 'eTs', 'z_p_ann'],      // anillo aórtico / TSVI (mm)
+    ['daV', 'cVtiL', 'eIvt'],                // VTI aórtico (cm)
+    ['dFC', 'eFc'],                          // FC del eco
+    ['eDd', 'z_p_lvedd'],                    // DdVI (mm)
+    ['dTA', 'taS'],                          // TA sistólica
+    ['dPAD', 'ePvc'],                        // presión de AD / PVC
+    ['eAge', 'nAge']                         // grupo de edad del ECG (Davignon)
+  ];
+  let busy = false;
+  LINKS.forEach(g => {
+    const els = g.map($).filter(Boolean); if (els.length < 2) return;
+    els.forEach(el => {
+      const lab = el.closest('label'); if (lab) { lab.classList.add('lnk'); lab.title = 'Medida compartida: se completa sola en las otras tarjetas que la usan'; }
+      else el.closest('tr') && el.closest('tr').classList.add('lnk');
+      const ev = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(ev, () => { if (busy) return; busy = true;
+        try { els.forEach(o => { if (o !== el && o.value !== el.value) { o.value = el.value; fire(o); } }); } finally { busy = false; } });
+    });
+  });
+
+  // 3) Grupo de edad del ECG, del enfoque de taquicardia y del QTc según los días de vida del paciente
+  let manual = false;
+  ['eAge', 'nAge', 'tqEdad'].forEach(id => $(id) && $(id).addEventListener('change', e => { if (e.isTrusted) manual = true; }));
+  document.querySelectorAll('#sAge button').forEach(b => b.addEventListener('click', e => { if (e.isTrusted) manual = true; }));
+  function edad() {
+    if (manual) return; const d = parseFloat(String(($('taDias') || {}).value || '').replace(',', '.')); if (!isFinite(d) || d < 0) return;
+    const dav = d < 1 ? 0 : d < 3 ? 1 : d < 7 ? 2 : d < 30 ? 3 : d < 90 ? 4 : d < 180 ? 5 : d < 365 ? 6 : d < 1095 ? 7 : d < 1826 ? 8 : d < 2922 ? 9 : d < 4383 ? 10 : 11;
+    const tq = d < 7 ? 0 : d < 365 ? 1 : d < 1095 ? 2 : d < 2922 ? 3 : d < 4018 ? 4 : 5;
+    busy = true;
+    try {
+      ['eAge', 'nAge'].forEach(id => { const el = $(id); if (el && el.value !== String(dav)) { el.value = String(dav); fire(el); } });
+      const t = $('tqEdad'); if (t && t.value !== String(tq)) { t.value = String(tq); fire(t); }
+    } finally { busy = false; }
+    const want = d < 28 ? 'neo' : 'nino', b = document.querySelector(`#sAge button[data-v="${want}"]`);
+    if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+  }
+  $('taDias') && $('taDias').addEventListener('input', edad); edad();
+
+  // 4) El eje calculado pasa al ECG normal por edad si ese casillero está vacío
+  const ax = $('n_ax');
+  if (ax) { let auto = false; ax.addEventListener('input', e => { if (e.isTrusted) auto = false; });
+    const pick = () => { const m = (($('rEje') || {}).textContent || '').match(/Eje del QRS\s*([+−-]?\d+)°/); if (!m) return;
+      if (ax.value === '' || auto) { auto = true; const val = m[1].replace('−', '-').replace('+', ''); if (ax.value !== val) { ax.value = val; fire(ax); } } };
+    ['eI', 'eF', 'eAge'].forEach(id => $(id) && $(id).addEventListener(id === 'eAge' ? 'change' : 'input', () => setTimeout(pick, 0))); }
+})();
+</script>
+<style>
+.pchip{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:8px 12px;border-radius:12px;background:var(--sem-v-bg,#e7f7ef);border:1px solid var(--sem-v-bd,#9fd9bd);font-size:.8rem;line-height:1.25;min-width:0}
+.pchip span{color:var(--muted,#667);font-size:.72rem}.pchip b{font-size:1rem}.pchip small{color:var(--muted,#667);font-size:.68rem}
+.pchip.falta{background:var(--sem-a-bg,#fff5dc);border-color:var(--sem-a-bd,#e8c56a)}.pchip.falta b{color:var(--sem-a-tx,#9a5b00)}
+label.lnk>.u::after,tr.lnk td:first-child::after{content:" 🔗";font-size:.8em}
+</style>
 </body>
 </html>
