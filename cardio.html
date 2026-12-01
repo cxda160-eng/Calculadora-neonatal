@@ -226,7 +226,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   </div>
   <div id="viewTools" class="view">
   <nav class="jump" aria-label="Ir a sección">
-    <a href="#s-vis">VIS</a><a href="#s-ta">TA</a><a href="#s-z">Z-scores</a><a href="#s-cor">Coronarias</a><a href="#s-qp">Qp:Qs</a><a href="#s-ac">Anticoagulación</a><a href="#s-dop">Doppler</a>
+    <a href="#s-vis">VIS</a><a href="#s-ta">TA neo</a><a href="#s-tap">TA ped</a><a href="#s-z">Z-scores</a><a href="#s-cor">Coronarias</a><a href="#s-qp">Qp:Qs</a><a href="#s-ac">Anticoagulación</a><a href="#s-dop">Doppler</a>
   </nav>
   <p class="hint">Peso, EG y edad salen de la barra del paciente. Las medidas con 🔗 se cargan una sola vez y se completan solas en las demás tarjetas que las usan (también en Eco).</p>
 
@@ -265,6 +265,21 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     </div>
     <div class="res" id="rTA"></div>
     <p class="hint">Medir con manguito de ancho ≈ 40–50 % de la circunferencia del brazo (relación ancho/circunferencia ≈ 0,45), brazo derecho, en decúbito, 1,5 h después de la toma o de un procedimiento, dormido o tranquilo; tomar 3 mediciones con 2 min de intervalo y usar el promedio. Dormido, la sistólica puede ser ~5 mmHg menor. Para descartar coartación, comparar brazo derecho y pierna.</p>
+  </section>
+
+
+  <!-- TA PEDIÁTRICA -->
+  <section class="card" id="s-tap">
+    <h2>Tensión arterial pediátrica</h2>
+    <p class="hint">Percentiles por edad, sexo y talla y estadio (AAP 2017, Flynn y col., niños de 1 a 17 años; desde los 13 años, valores fijos). Lactantes de 1 a 11 meses: referencia de Gemelli 1990. La edad sale de la barra del paciente.</p>
+    <div class="seg" id="tpSex" role="group" aria-label="Sexo"><button data-v="m" aria-pressed="true">Varón</button><button data-v="f" aria-pressed="false">Mujer</button></div>
+    <div class="grid">
+      <label for="tpT">Talla <span class="u">cm · opc.</span><input id="tpT" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="tpS">Sistólica <span class="u">mmHg</span><input id="tpS" inputmode="numeric" autocomplete="off" placeholder="—"></label>
+      <label for="tpD">Diastólica <span class="u">mmHg</span><input id="tpD" inputmode="numeric" autocomplete="off" placeholder="—"></label>
+    </div>
+    <div class="res" id="rTAP"></div>
+    <p class="hint">Medir con manguito adecuado (bolsa de ancho ≈ 40 % y largo 80–100 % de la circunferencia del brazo), brazo derecho, sentado y tranquilo 3–5 min. Si la oscilométrica da ≥ p90, repetir dos veces y promediar; confirmar con auscultación. El diagnóstico de HTA requiere valores elevados en 3 visitas.</p>
   </section>
 
   <!-- SUPERFICIE CORPORAL Y Z-SCORES -->
@@ -991,7 +1006,7 @@ function taRef(epm){
 function ta(){
   const eg = v('taEG'), d = v('taDias'), S = v('taS'), D = v('taD'); let M = v('taM'); const mCalc = !isFinite(M) && isFinite(S) && isFinite(D);
   if (mCalc) M = (S + 2 * D) / 3;
-  if (isFinite(d) && d >= 120 && !(isFinite(eg) && eg + d / 7 <= 44)) { $('rTA').innerHTML = pill('info', '<b>Esta tarjeta es para neonatos</b> (hasta 44 semanas de edad posmenstrual). En lactantes mayores y niños, la TA se interpreta con las tablas por edad, sexo y talla (AAP 2017).'); return; }
+  if (isFinite(d) && d >= 120 && !(isFinite(eg) && eg + d / 7 <= 44)) { $('rTA').innerHTML = pill('info', '<b>Esta tarjeta es para neonatos</b> (hasta 44 semanas de edad posmenstrual). Para lactantes mayores y niños usá <a href="#s-tap">TA pediátrica ↓</a> (percentiles por edad, sexo y talla, AAP 2017).'); return; }
   if (!isFinite(eg)) { $('rTA').innerHTML = '<div class="empty">Cargá la EG al nacer y los días de vida (se toman de la barra del paciente).</div>'; return; }
   const dias = isFinite(d) ? d : 0, epm = eg + dias / 7, R = taRef(epm);
   const out = epm < 26 || epm > 44;
@@ -3121,12 +3136,78 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v131"></script>
-<script src="farmacos-vasoactivos.js?v=v131"></script>
-<script src="eco.js?v=v131"></script>
-<script src="arr.js?v=v131"></script>
-<script src="ped.js?v=v131"></script>
-<script type="module" src="sim3d.js?v=v131"></script>
+<script src="paciente.js?v=v132"></script>
+<script src="farmacos-vasoactivos.js?v=v132"></script>
+<script src="ta-ped.js?v=v132"></script>
+<script src="eco.js?v=v132"></script>
+<script src="arr.js?v=v132"></script>
+<script src="ped.js?v=v132"></script>
+<script type="module" src="sim3d.js?v=v132"></script>
+<script>
+/* ---------- TA pediátrica (AAP 2017 / Gemelli 1990) ---------- */
+(() => {
+  const $ = id => document.getElementById(id), T = window.TAPED; if (!T || !$('rTAP')) return;
+  const num = id => { const x = parseFloat(String(($(id) || {}).value || '').replace(',', '.')); return isFinite(x) ? x : NaN; };
+  const F = (n, d = 0) => isFinite(n) ? n.toLocaleString('es-AR', { maximumFractionDigits: d }) : '–';
+  const tl = (k, v, s, m) => `<div class="tile${m ? ' main' : ''}"><span class="k">${k}</span><span class="v">${v}</span>${s ? `<span class="s">${s}</span>` : ''}</div>`;
+  const pl = (c, t) => `<div class="pill ${c}"><span>${t}</span></div>`;
+  const Phi = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2), p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+  const pctTxt = z => { const p = Phi(z) * 100; return p < 1 ? '< p1' : p > 99 ? '> p99' : 'p' + Math.round(p); };
+  let sex = 'm';
+  try { sex = localStorage.getItem('tpSex') === 'f' ? 'f' : 'm'; } catch (e) {}
+  document.querySelectorAll('#tpSex button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === sex); b.onclick = () => { sex = b.dataset.v; try { localStorage.setItem('tpSex', sex); } catch (e) {} document.querySelectorAll('#tpSex button').forEach(x => x.setAttribute('aria-pressed', x === b)); calc(); }; });
+  function lmsAt(tab, mo) { let a = tab[0], b = tab[tab.length - 1]; if (mo <= a[0]) return a; if (mo >= b[0]) return b;
+    for (let i = 1; i < tab.length; i++) if (tab[i][0] >= mo) { a = tab[i - 1]; b = tab[i]; break; }
+    const k = (mo - a[0]) / (b[0] - a[0]); return [mo, a[1] + k * (b[1] - a[1]), a[2] + k * (b[2] - a[2]), a[3] + k * (b[3] - a[3])]; }
+  function hPct(cm, mo) { const [, L, M, S] = lmsAt(mo < 24 ? T.LEN[sex] : T.STA[sex], mo); const z = L ? (Math.pow(cm / M, L) - 1) / (L * S) : Math.log(cm / M) / S; return { z, p: Phi(z) * 100, M }; }
+  const HP = [5, 10, 25, 50, 75, 90, 95];
+  const atH = (arr, p) => { if (p <= 5) return arr[0]; if (p >= 95) return arr[6]; for (let i = 1; i < 7; i++) if (HP[i] >= p) { const k = (p - HP[i - 1]) / (HP[i] - HP[i - 1]); return arr[i - 1] + k * (arr[i] - arr[i - 1]); } return arr[3]; };
+  const ord = ['Normal', 'TA elevada', 'HTA estadio 1', 'HTA estadio 2'], cls = ['ok', 'warn', 'crit', 'crit'];
+  function calc() {
+    const d = num('taDias'), S = num('tpS'), D = num('tpD'), H = num('tpT'), out = $('rTAP');
+    if (!isFinite(d)) { out.innerHTML = '<div class="empty">Cargá la edad del paciente en la barra de arriba.</div>'; return; }
+    const mo = d / 30.4375, y = Math.floor(d / 365.25 + 0.01);
+    if (d < 30) { out.innerHTML = pl('info', 'Menos de 1 mes: usá <a href="#s-ta">TA neonatal ↑</a> (por edad posmenstrual).'); return; }
+    let h = '';
+    if (y < 1) { // Gemelli 1990
+      const G = T.GEM[sex]; let a = G[0], b = G[G.length - 1];
+      if (mo <= a[0]) b = a; else if (mo >= b[0]) a = b; else for (let i = 1; i < G.length; i++) if (G[i][0] >= mo) { a = G[i - 1]; b = G[i]; break; }
+      const k = b[0] === a[0] ? 0 : (mo - a[0]) / (b[0] - a[0]), ms = a[1] + k * (b[1] - a[1]), ss = a[2] + k * (b[2] - a[2]), md = a[3] + k * (b[3] - a[3]), sd = a[4] + k * (b[4] - a[4]);
+      h += `<div class="tiles">${tl('PAS p50 · p95', `${F(ms)} · ${F(ms + 1.645 * ss)}`, 'mmHg')}${tl('PAD p50 · p95', `${F(md)} · ${F(md + 1.645 * sd)}`, 'mmHg')}</div>`;
+      if (isFinite(S) || isFinite(D)) {
+        const zs = (S - ms) / ss, zd = (D - md) / sd, hi = (isFinite(zs) && zs >= 1.645) || (isFinite(zd) && zd >= 1.645);
+        h += `<div class="tiles">${tl('PAS', isFinite(S) ? `${F(S)} <small>${pctTxt(zs)}</small>` : '–', '', true)}${tl('PAD', isFinite(D) ? `${F(D)} <small>${pctTxt(zd)}</small>` : '–', '', true)}</div>`;
+        h += hi ? pl('crit', '<b>TA ≥ p95 para la edad.</b> Repetir con manguito adecuado y en calma; si persiste, evaluar.') : pl('ok', 'TA por debajo del p95 para la edad.');
+      }
+      h += `<p class="hint">Lactantes de ${F(Math.max(1, mo), 0)} meses: referencia de Gemelli 1990 (media y DE por edad, sin talla); la AAP 2017 no tiene tablas para menores de 1 año. Orientativo.</p>`;
+      out.innerHTML = h; return;
+    }
+    const age = Math.min(17, y), R = T.FLYNN[sex][age]; let hp = 50, hTxt = 'sin talla: se usa el p50 de talla';
+    if (isFinite(H) && H > 40 && H < 220) { const q = hPct(H, Math.min(240, d / 30.4375)); hp = q.p; hTxt = `talla ${F(H, 1)} cm = p${q.p < 1 ? '<1' : q.p > 99 ? '>99' : Math.round(q.p)} (CDC)`; }
+    const v = R.map(r => atH(r, hp)), [s50, s90, s95, d50, d90, d95] = v;
+    const adult = y >= 13;
+    h += `<div class="tiles">${tl('PAS p50 · p90 · p95', `${F(s50)} · ${F(s90)} · ${F(s95)}`, `p95 + 12 = ${F(s95 + 12)}`)}${tl('PAD p50 · p90 · p95', `${F(d50)} · ${F(d90)} · ${F(d95)}`, `p95 + 12 = ${F(d95 + 12)}`)}</div>`;
+    h += `<p class="hint">${sex === 'm' ? 'Varón' : 'Mujer'} de ${age}${y > 17 ? '+' : ''} años · ${hTxt}${isFinite(H) ? ' (interpolado entre columnas)' : ''}.</p>`;
+    if (!isFinite(H)) h += pl('info', 'Cargá la talla para ajustar los percentiles (en chicos altos o bajos cambian varios mmHg).');
+    if (isFinite(S) || isFinite(D)) {
+      const cat = (x, p90, p95, f) => { if (!isFinite(x)) return -1;
+        if (adult) return f === 's' ? (x >= 140 ? 3 : x >= 130 ? 2 : x >= 120 ? 1 : 0) : (x >= 90 ? 3 : x >= 80 ? 2 : 0);
+        const e = Math.min(p90, f === 's' ? 120 : 80), s1 = Math.min(p95, f === 's' ? 130 : 80), s2 = Math.min(p95 + 12, f === 's' ? 140 : 90);
+        return x >= s2 ? 3 : x >= s1 ? 2 : x >= e ? 1 : 0; };
+      const cs = cat(S, s90, s95, 's'), cd = cat(D, d90, d95, 'd'), c = Math.max(cs, cd);
+      const zs = (S - s50) / ((s95 - s50) / 1.645), zd = (D - d50) / ((d95 - d50) / 1.645);
+      h += `<div class="tiles">${tl('PAS', isFinite(S) ? `${F(S)} <small>≈ ${pctTxt(zs)}</small>` : '–', cs >= 0 ? ord[cs] : '', true)}${tl('PAD', isFinite(D) ? `${F(D)} <small>≈ ${pctTxt(zd)}</small>` : '–', cd >= 0 ? ord[cd] : '', true)}</div>`;
+      const txt = { 0: '<b>Normal.</b>', 1: '<b>TA elevada.</b> Medidas de estilo de vida y control en 6 meses (AAP 2017).', 2: '<b>HTA estadio 1.</b> Repetir en 1–2 semanas; si se confirma en 3 visitas, evaluar y tratar según la guía.', 3: '<b>HTA estadio 2.</b> Evaluar dentro de la semana (o de inmediato si hay síntomas); TA > p95 + 30 mmHg o > 180/120 en adolescentes con síntomas = urgencia.' }[c];
+      if (c >= 0) h += pl(cls[c], txt);
+    }
+    h += `<p class="hint">${adult ? 'Desde los 13 años: normal < 120/80; elevada 120–129/< 80; estadio 1: 130/80–139/89; estadio 2: ≥ 140/90.' : 'Menores de 13 años: elevada ≥ p90 (o ≥ 120/80, lo que sea menor); estadio 1 ≥ p95 (o 130/80); estadio 2 ≥ p95 + 12 mmHg (o 140/90). Manda el peor de PAS y PAD.'} Percentil aproximado a partir de p50 y p95.</p>`;
+    out.innerHTML = h;
+  }
+  ['taDias', 'tpS', 'tpD', 'tpT'].forEach(id => $(id) && $(id).addEventListener('input', calc));
+  calc();
+  window.taPedCalc = calc;
+})();
+</script>
 <script>
 /* ---------- Datos compartidos: una sola carga para todo Cardiología ---------- */
 (() => {
@@ -3140,7 +3221,7 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
     const chip = document.createElement('div'); chip.className = 'pchip'; lab.after(chip); lab.hidden = true;
     const upd = () => { let val = String(inp.value).trim(), uu = u; chip.classList.toggle('falta', !val);
       if (!val && id === 'taEG') { const dd = parseFloat(String(($('taDias') || {}).value || '').replace(',', '.')); if (dd >= 120) { chip.classList.remove('falta'); chip.innerHTML = `<span>${n}</span><b>—</b><small>no hace falta a esta edad</small>`; return; } }
-      if (val && u === 'd') { const dd = parseFloat(val.replace(',', '.')); if (dd >= 60) { const y = Math.floor(dd / 365.25), mo = Math.floor(dd / 30.4375); val = dd < 730 ? mo + ' meses' : y + ' años'; uu = ''; } }
+      if (val && u === 'd') { const dd = parseFloat(val.replace(',', '.')); if (dd >= 60) { const y = Math.floor(dd / 365.25 + 0.01), mo = Math.floor(dd / 30.4375 + 0.01); val = dd < 730 ? mo + ' meses' : y + ' años'; uu = ''; } }
       if (val && u === 'g') { const g = parseFloat(val.replace(',', '.')), gg = g < 100 ? g * 1000 : g; if (gg >= 10000) { val = String(+(gg / 1000).toFixed(1)).replace('.', ','); uu = 'kg'; } else { val = String(Math.round(gg)); } }
       chip.innerHTML = val ? `<span>${uu === '' ? 'Edad' : n}</span><b>${val.replace('.', ',')}${uu ? ' ' + uu : ''}</b><small>del paciente</small>` : `<span>${n}</span><b>Falta</b><small>cargalo en la barra de arriba ↑</small>`; };
     inp.addEventListener('input', upd); if (id === 'taEG') $('taDias').addEventListener('input', upd); upd();
@@ -3152,7 +3233,9 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
     ['daV', 'cVtiL', 'eIvt'],                // VTI aórtico (cm)
     ['dFC', 'eFc'],                          // FC del eco
     ['eDd', 'z_p_lvedd'],                    // DdVI (mm)
-    ['dTA', 'taS'],                          // TA sistólica
+    ['dTA', 'taS', 'tpS'],                   // TA sistólica
+    ['taD', 'tpD'],                          // TA diastólica
+    ['zTalla', 'tpT'],                       // talla
     ['dPAD', 'ePvc'],                        // presión de AD / PVC
     ['eAge', 'nAge']                         // grupo de edad del ECG (Davignon)
   ];
