@@ -55,6 +55,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);
 .pac .u button{font:600 .8rem/1 "Public Sans",system-ui,sans-serif;border:0;background:transparent;color:var(--muted);padding:7px 8px;min-height:34px;min-width:30px;cursor:pointer}
 .pac .u button[aria-pressed="true"]{background:var(--fg);color:var(--surface)}
 .pac .clr .x{display:none}
+.pac .vu{font:600 .74rem/1 "Public Sans",system-ui,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:9px;padding:0 7px;min-height:34px;min-width:40px;margin-left:-3px;cursor:pointer}
 .pac .clr{font:600 .76rem/1 "Public Sans",system-ui,sans-serif;border:1.5px solid var(--line);background:transparent;color:var(--muted);border-radius:9px;padding:8px 9px;cursor:pointer;margin-left:auto}
 @media (max-width:640px){.pac b{display:none}.pac input{width:58px;padding:7px 4px}.pac .in{gap:6px}.pac label{gap:3px;font-size:.74rem}}
 @media (max-width:420px){.pac input{width:52px}.pac .clr{padding:8px 9px}.pac .clr .t{display:none}.pac .clr .x{display:inline}.pac .in{gap:5px;flex-wrap:nowrap}.pac .u button{padding:7px 4px;min-width:24px}.pac label{gap:2px}.pac input{width:50px}}
@@ -207,7 +208,8 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     <label for="gPeso">Peso <input id="gPeso" inputmode="decimal" autocomplete="off" placeholder="—"></label>
     <span class="u" id="gU"><span class="gfix">g</span></span>
     <label for="gEG">EG <input id="gEG" inputmode="decimal" autocomplete="off" placeholder="sem"></label>
-    <label for="gDias">Vida <input id="gDias" inputmode="numeric" autocomplete="off" placeholder="días"></label>
+    <label for="gDias">Vida <input id="gDias" inputmode="decimal" autocomplete="off" placeholder="días"></label>
+    <button type="button" class="vu" id="gVU" title="Unidad de la edad: días, meses o años (tocá para cambiar)" aria-label="Unidad de la edad">días</button>
     <span class="egcl" id="gEGc"></span>
     <button type="button" class="nacb" id="gNac" title="Fecha y hora de nacimiento" aria-label="Fecha y hora de nacimiento">🕐</button>
     <button type="button" class="clr" id="gClr" title="Nuevo paciente: borrar peso, EG y días" aria-label="Nuevo paciente"><span class="t">Nuevo</span><span class="x">✕</span></button>
@@ -353,6 +355,16 @@ for(const k in TABS)document.getElementById(TABS[k][1]).addEventListener("click"
   const unit="g"; // v35: el peso se guarda en kg; en la barra se escribe en gramos o en kilos
   // v130: menos de 100 = kilos (ningún paciente pesa menos de 100 g); 100 o más = gramos
   const wKg=w=>w>0?(w<100?w:w/1000):null;
+  // edad: en días, meses o años (lo práctico en lactantes y chicos grandes); se guarda siempre en días
+  const VU={d:[1,"días"],m:[30.4375,"meses"],a:[365.25,"años"]};
+  let vuTyping=null; // unidad fija mientras se escribe
+  const vuAuto=d=>d==null||!isFinite(d)?"d":d<60?"d":d<730?"m":"a";
+  const vuOf=p=>vuTyping||(VU[p.vu]?p.vu:vuAuto(live(p).dias));
+  function parseVida(str,u){const t=String(str).toLowerCase().replace(/,/g,".");
+    const a=t.match(/(\d+(?:\.\d+)?)\s*a/),m=t.match(/(\d+(?:\.\d+)?)\s*m/),dd=t.match(/(\d+(?:\.\d+)?)\s*d/);
+    if(a||m||dd)return (a?+a[1]*365.25:0)+(m?+m[1]*30.4375:0)+(dd?+dd[1]:0);
+    const n=parseFloat(t);return isFinite(n)?n*VU[u][0]:NaN}
+  const vidaTxt=(d,u)=>u==="d"?fmt(Math.floor(d+1e-9),0):fmt(d/VU[u][0],1);
   const wShow=kg=>kg>=10?{v:fmt(kg,kg<100?1:0),u:"kg"}:{v:fmt(kg*1000,0),u:"g"};
   const read=()=>{try{return JSON.parse(localStorage.getItem("pac")||"{}")||{}}catch(e){return{}}};
   const write=p=>{try{localStorage.setItem("pac",JSON.stringify(p))}catch(e){}};
@@ -360,7 +372,8 @@ for(const k in TABS)document.getElementById(TABS[k][1]).addEventListener("click"
     if(document.activeElement!==$("gPeso")){$("gPeso").value=p.kg>0?wShow(p.kg).v:"";$("gU").querySelector(".gfix").textContent=p.kg>0?wShow(p.kg).u:"g/kg"}
     if(document.activeElement!==$("gEG"))$("gEG").value=p.eg>0?fmt(p.eg,1):"";
     const lv=live(p);
-    if(document.activeElement!==$("gDias"))$("gDias").value=(lv.dias!=null&&isFinite(lv.dias))?fmt(Math.floor(lv.dias+1e-9),0):"";
+    const vu=vuOf(p);$("gVU").textContent=VU[vu][1];$("gDias").placeholder=VU[vu][1];
+    if(document.activeElement!==$("gDias"))$("gDias").value=(lv.dias!=null&&isFinite(lv.dias))?vidaTxt(lv.dias,vu):"";
     const nb=$("gNac");nb.classList.toggle("on",!!p.nac);nb.textContent=p.nac?(lv.h<168?Math.floor(lv.h)+" h":Math.floor(lv.h/24)+" d"):"🕐";
     nb.title=p.nac?"Nació: "+new Date(p.nac).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Fecha y hora de nacimiento";
     $("gPeso").classList.toggle("empty",!(p.kg>0));
@@ -371,13 +384,19 @@ for(const k in TABS)document.getElementById(TABS[k][1]).addEventListener("click"
   window.addEventListener("message",e=>{if(e.data&&e.data.type==="fs3")document.body.classList.toggle("fsx",!!e.data.on)});
   function broadcast(p,except){document.querySelectorAll(".views iframe").forEach(f=>{if(f.contentWindow&&f.contentWindow!==except)f.contentWindow.postMessage({type:"pac",pac:p},"*")});}
   function fromBar(){
-    const p=read(),w=num($("gPeso").value),eg=num($("gEG").value),d=num($("gDias").value);
+    const p=read(),w=num($("gPeso").value),eg=num($("gEG").value),d=parseVida($("gDias").value,vuOf(p));
     p.kg=wKg(w); p.eg=eg>0?eg:null;
     if(document.activeElement===$("gDias")){p.dias=isFinite(d)&&d>=0?d:null;if(p.nac){delete p.nac;paint(p)}}
     write(p);$("gPeso").classList.toggle("empty",!(p.kg>0));$("gU").querySelector(".gfix").textContent=w>0?(w<100?"kg":"g"):"g/kg";broadcast(p);
   }
   ["gPeso","gEG","gDias"].forEach(id=>$(id).addEventListener("input",fromBar));
   $("gPeso").addEventListener("blur",()=>setTimeout(()=>paint(read()),0));
+  $("gDias").addEventListener("focus",()=>{vuTyping=vuOf(read())});
+  $("gDias").addEventListener("blur",()=>{const p=read(),t=String($("gDias").value).toLowerCase();if(/\d\s*[am]/.test(t)&&p.dias!=null){p.vu=/\d\s*a/.test(t)?"a":"m";write(p);broadcast(p)}else if(vuTyping&&!VU[p.vu]&&p.dias!=null){p.vu=vuTyping;write(p)}vuTyping=null;setTimeout(()=>paint(read()),0)});
+  // tocar la unidad: días → meses → años; el valor se convierte, la edad no cambia
+  $("gVU").addEventListener("mousedown",e=>e.preventDefault());
+  $("gVU").onclick=()=>{const p=read(),cur=vuOf(p),nx={d:"m",m:"a",a:"d"}[cur];p.vu=nx;if(vuTyping)vuTyping=nx;write(p);
+    if(document.activeElement===$("gDias")){$("gDias").placeholder=VU[nx][1];$("gVU").textContent=VU[nx][1];const lv=live(p);if(lv.dias!=null&&isFinite(lv.dias))$("gDias").value=vidaTxt(lv.dias,nx)}else paint(p);broadcast(p)};
   
   $("gClr").onclick=()=>{const p={};write(p);paint(p);broadcast(p);$("gPeso").focus();};
   window.addEventListener("message",e=>{if(e.data&&e.data.type==="pac-set"){write(e.data.pac);paint(e.data.pac);broadcast(e.data.pac,e.source);}});
@@ -423,10 +442,12 @@ for(const k in TABS)document.getElementById(TABS[k][1]).addEventListener("click"
   $("nhBus").onclick=()=>$("bBus").click();
   /* resumen del paciente */
   const fmt=(n,d)=>String(+n.toFixed(d)).replace(".",",");
+  // edad legible: días hasta 2 meses, luego meses, desde los 2 años años (y meses hasta los 5)
+  function edadTxt(d){if(d<60)return Math.floor(d+1e-9)+(Math.floor(d+1e-9)===1?" día":" días");const mo=Math.floor(d/30.4375+1e-9);if(d<730)return mo+" meses";const y=Math.floor(d/365.25+1e-9),r=Math.floor((d-y*365.25)/30.4375+1e-9);return y+" años"+(y<5&&r>0?" "+r+" m":"")}
   function sum(){let p={};try{p=JSON.parse(localStorage.getItem("pac")||"{}")||{}}catch(e){}
     let h=null,d=p.dias;if(p.nac){h=(Date.now()-Date.parse(p.nac))/36e5;if(h>=0)d=h/24}
-    const a=[];if(p.kg){const W=p.kg>=10?fmt(p.kg,p.kg<100?1:0)+" kg":fmt(p.kg*1000,0)+" g";a.push(`<b>${W}</b>`)}if(p.eg)a.push(`<span>${fmt(p.eg,1)} sem</span>`);if(d!=null&&isFinite(d))a.push(`<span>${Math.floor(d+1e-9)} días</span>`);if(p.eg&&d!=null&&isFinite(d)){const c=p.eg+d/7,w=Math.floor(c+1e-9),dd=Math.round((c-w)*7);a.push(`<span class="egc">EGc ${dd===7?w+1:w}+${dd===7?0:dd}</span>`);$("gEGc").textContent=`EG corregida: ${dd===7?w+1:w}+${dd===7?0:dd} sem`}else $("gEGc").textContent="";if(h!=null&&h>=0)a.push(`<span>${Math.floor(h)} h</span>`);
-    $("pSum").innerHTML=a.length?a.join(""):"Cargar peso, EG y días de vida";$("pChip").classList.toggle("empty",!p.kg)}
+    const a=[];if(p.kg){const W=p.kg>=10?fmt(p.kg,p.kg<100?1:0)+" kg":fmt(p.kg*1000,0)+" g";a.push(`<b>${W}</b>`)}if(p.eg)a.push(`<span>${fmt(p.eg,1)} sem</span>`);if(d!=null&&isFinite(d))a.push(`<span>${edadTxt(d)}</span>`);if(p.eg&&d!=null&&isFinite(d)&&d<730){const c=p.eg+d/7,w=Math.floor(c+1e-9),dd=Math.round((c-w)*7);a.push(`<span class="egc">EGc ${dd===7?w+1:w}+${dd===7?0:dd}</span>`);$("gEGc").textContent=`EG corregida: ${dd===7?w+1:w}+${dd===7?0:dd} sem`}else $("gEGc").textContent="";if(h!=null&&h>=0)a.push(`<span>${Math.floor(h)} h</span>`);
+    $("pSum").innerHTML=a.length?a.join(""):"Cargar peso, EG y edad";$("pChip").classList.toggle("empty",!p.kg)}
   function togglePac(open){const r=$("pacRow"),o=open!=null?open:r.hidden;r.hidden=!o;$("pChip").setAttribute("aria-expanded",o);$("pChipL").textContent=o?"Listo":"Editar";if(o)setTimeout(()=>{const g=$("gPeso");if(!g.value)g.focus()},30);sum()}
   $("pChip").onclick=()=>togglePac();
   window.addEventListener("message",e=>{if(e.data&&e.data.type==="pac-edit")togglePac(true);if(e.data&&e.data.type==="pac-set")setTimeout(sum,0)});

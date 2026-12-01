@@ -228,7 +228,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   <nav class="jump" aria-label="Ir a sección">
     <a href="#s-vis">VIS</a><a href="#s-ta">TA</a><a href="#s-z">Z-scores</a><a href="#s-cor">Coronarias</a><a href="#s-qp">Qp:Qs</a><a href="#s-ac">Anticoagulación</a><a href="#s-dop">Doppler</a>
   </nav>
-  <p class="hint">Peso, EG y días de vida salen de la barra del paciente. Las medidas con 🔗 se cargan una sola vez y se completan solas en las demás tarjetas que las usan (también en Eco).</p>
+  <p class="hint">Peso, EG y edad salen de la barra del paciente. Las medidas con 🔗 se cargan una sola vez y se completan solas en las demás tarjetas que las usan (también en Eco).</p>
 
   <!-- VIS -->
   <section class="card" id="s-vis">
@@ -991,6 +991,7 @@ function taRef(epm){
 function ta(){
   const eg = v('taEG'), d = v('taDias'), S = v('taS'), D = v('taD'); let M = v('taM'); const mCalc = !isFinite(M) && isFinite(S) && isFinite(D);
   if (mCalc) M = (S + 2 * D) / 3;
+  if (isFinite(d) && d >= 120 && !(isFinite(eg) && eg + d / 7 <= 44)) { $('rTA').innerHTML = pill('info', '<b>Esta tarjeta es para neonatos</b> (hasta 44 semanas de edad posmenstrual). En lactantes mayores y niños, la TA se interpreta con las tablas por edad, sexo y talla (AAP 2017).'); return; }
   if (!isFinite(eg)) { $('rTA').innerHTML = '<div class="empty">Cargá la EG al nacer y los días de vida (se toman de la barra del paciente).</div>'; return; }
   const dias = isFinite(d) ? d : 0, epm = eg + dias / 7, R = taRef(epm);
   const out = epm < 26 || epm > 44;
@@ -3120,12 +3121,12 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v130"></script>
-<script src="farmacos-vasoactivos.js?v=v130"></script>
-<script src="eco.js?v=v130"></script>
-<script src="arr.js?v=v130"></script>
-<script src="ped.js?v=v130"></script>
-<script type="module" src="sim3d.js?v=v130"></script>
+<script src="paciente.js?v=v131"></script>
+<script src="farmacos-vasoactivos.js?v=v131"></script>
+<script src="eco.js?v=v131"></script>
+<script src="arr.js?v=v131"></script>
+<script src="ped.js?v=v131"></script>
+<script type="module" src="sim3d.js?v=v131"></script>
 <script>
 /* ---------- Datos compartidos: una sola carga para todo Cardiología ---------- */
 (() => {
@@ -3138,9 +3139,11 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
     const inp = $(id), lab = inp && inp.closest('label'); if (!lab) return;
     const chip = document.createElement('div'); chip.className = 'pchip'; lab.after(chip); lab.hidden = true;
     const upd = () => { let val = String(inp.value).trim(), uu = u; chip.classList.toggle('falta', !val);
+      if (!val && id === 'taEG') { const dd = parseFloat(String(($('taDias') || {}).value || '').replace(',', '.')); if (dd >= 120) { chip.classList.remove('falta'); chip.innerHTML = `<span>${n}</span><b>—</b><small>no hace falta a esta edad</small>`; return; } }
+      if (val && u === 'd') { const dd = parseFloat(val.replace(',', '.')); if (dd >= 60) { const y = Math.floor(dd / 365.25), mo = Math.floor(dd / 30.4375); val = dd < 730 ? mo + ' meses' : y + ' años'; uu = ''; } }
       if (val && u === 'g') { const g = parseFloat(val.replace(',', '.')), gg = g < 100 ? g * 1000 : g; if (gg >= 10000) { val = String(+(gg / 1000).toFixed(1)).replace('.', ','); uu = 'kg'; } else { val = String(Math.round(gg)); } }
-      chip.innerHTML = val ? `<span>${n}</span><b>${val.replace('.', ',')} ${uu}</b><small>del paciente</small>` : `<span>${n}</span><b>Falta</b><small>cargalo en la barra de arriba ↑</small>`; };
-    inp.addEventListener('input', upd); upd();
+      chip.innerHTML = val ? `<span>${uu === '' ? 'Edad' : n}</span><b>${val.replace('.', ',')}${uu ? ' ' + uu : ''}</b><small>del paciente</small>` : `<span>${n}</span><b>Falta</b><small>cargalo en la barra de arriba ↑</small>`; };
+    inp.addEventListener('input', upd); if (id === 'taEG') $('taDias').addEventListener('input', upd); upd();
   });
 
   // 2) Medidas que se repiten en varias tarjetas: se cargan una vez y se completan en las demás
