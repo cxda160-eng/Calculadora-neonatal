@@ -30,7 +30,7 @@ function pac(){
 const VW = [
   {id:'pel', n:'Paraesternal eje largo (PEL)', sonda:'Borde esternal izquierdo, 2.º–4.º espacio intercostal. Marca hacia el hombro derecho.',
    ve:['VD (anterior)','Septo interventricular','VI','Válvula mitral','Válvula aórtica y raíz aórtica','AI','Pericardio posterior','Aorta descendente (detrás de la AI)'],
-   mide:[['FA y FE: modo M a la altura de las puntas mitrales','e-vi'],['Diámetro del TSVI en mesosístole (gasto cardíaco)','e-gc'],['Grosor del septo y de la pared posterior',''],['Derrame pericárdico en telediástole','e-der']]},
+   mide:[['FA y FE: modo M a la altura de las puntas mitrales','e-vi'],['Diámetro del TSVI en mesosístole (gasto cardíaco)','s-qp'],['Grosor del septo y de la pared posterior',''],['Derrame pericárdico en telediástole','e-der']]},
   {id:'pecp', n:'Paraesternal eje corto · músculos papilares', sonda:'Desde el PEL, girar 90° en sentido horario (marca hacia el hombro izquierdo).',
    ve:['VI circular con los dos músculos papilares','VD en semiluna por delante','Septo interventricular'],
    mide:[['Posición del septo (tipo I, II o III) y movimiento paradójico','e-vd'],['Índice de excentricidad D1/D2','e-vd'],['"Kissing walls": hipovolemia grave','e-flu'],['FA en modo M si el PEL no es bueno','e-vi'],['Contractilidad segmentaria','']]},
@@ -42,7 +42,7 @@ const VW = [
    mide:[['E/A mitral, E/E′ y tiempo de desaceleración','e-dia'],['TAPSE (anillo tricuspídeo lateral)','e-vd'],['MAPSE (anillo mitral lateral)','e-vi'],['Relación de áreas VD/VI','e-vd'],['Insuficiencia tricuspídea para la PAPs','e-pre'],['FE por Simpson y área telediastólica del VI','e-flu'],['dP/dt si hay insuficiencia mitral','e-vi']]},
   {id:'a5c', n:'Apical 5 cámaras (A5C)', sonda:'Desde el A4C, bascular hacia anterior (hacia el abdomen) hasta ver la salida de la aorta.',
    ve:['Lo mismo que el A4C','TSVI y válvula aórtica (la "quinta cámara")'],
-   mide:[['IVT del TSVI con Doppler pulsado (gasto cardíaco)','e-gc'],['Variación respiratoria de la velocidad pico aórtica','e-flu'],['Índice de Tei del VI','e-tei']]},
+   mide:[['IVT del TSVI con Doppler pulsado (gasto cardíaco)','s-qp'],['Variación respiratoria de la velocidad pico aórtica','e-flu'],['Índice de Tei del VI','e-tei']]},
   {id:'s4c', n:'Subcostal 4 cámaras (S4C)', sonda:'Región subxifoidea, sonda plana. Marca hacia la izquierda (3 h).',
    ve:['Hígado como ventana','Las 4 cavidades','Septo interauricular de perfil: foramen oval o CIA y dirección del shunt'],
    mide:[['Derrame pericárdico y colapso de AD y VD','e-der'],['Gradiente trans-CIA para la presión de AI','e-pre'],['Útil con ventilación mecánica o mala ventana paraesternal','']]},
@@ -106,7 +106,7 @@ function buildVW(){
     });
     $('ed_' + w.id).addEventListener('click', async () => { if (!confirmDel(w.id)) return; await imgDel(w.id).catch(() => {}); showImg(w.id); });
   });
-  document.querySelectorAll('#viewEco a.ego').forEach(a => a.addEventListener('click', e => { const t = document.querySelector(a.getAttribute('href')); if (t) { e.preventDefault(); const vw = t.closest('.view'); if (vw && vw.hidden) { const b = document.querySelector('#sView [data-v=' + (vw.id === 'viewTools' ? 'tools' : 'eco') + ']'); if (b) b.click(); } t.scrollIntoView({behavior:'smooth', block:'start'}); } }));
+  document.querySelectorAll('#viewEco a.ego').forEach(a => a.addEventListener('click', e => { const t = document.querySelector(a.getAttribute('href')); if (t) { e.preventDefault(); const vw = t.closest('.view'); if (vw && vw.hidden) { const b = document.querySelector('#sView [data-v=tools]'); if (b) b.click(); } t.scrollIntoView({behavior:'smooth', block:'start'}); } }));
 }
 function alertBox(id, t){ $('ei_' + id).insertAdjacentHTML('afterend', pill('crit', t)); }
 const pendingDel = {};
@@ -276,10 +276,10 @@ function init(){
   window.addEventListener('message', e => { if (e.data && e.data.type === 'pac') setTimeout(all, 50); });
   const example = () => {
     const set = {eDd:'18', eDs:'12', eMap:'5,5', eTs:'6', eIvt:'15', eFc:'140', eE:'0,6', eA:'0,7', eEp:'7', eAvd:'5', eAvi:'7', eTap:'9', eVmx:'5', eVmn:'2', eVpx:'0,9', eVpn:'0,8', eTa:'260', eTb:'190', eDmm:''};
-    for (const [k, val] of Object.entries(set)) $(k).value = val; all();
+    for (const [k, val] of Object.entries(set)) $(k).value = val; ['eTs', 'eIvt', 'eFc', 'eDd'].forEach(k => $(k).dispatchEvent(new Event('input', { bubbles: true }))); all();
   };
   const clear = () => { $('viewEco').querySelectorAll('input:not([type=file])').forEach(i => { if (i.type === 'checkbox') i.checked = false; else i.value = ''; }); septo = ''; $('eSep').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', false)); all(); };
-  document.addEventListener('click', e => { if ($('viewEco').hidden) return; const t = e.target.closest && e.target.closest('#ej,#clr'); if (!t) return; e.stopPropagation(); e.preventDefault(); (t.id === 'ej' ? example : clear)(); }, true);
+  document.addEventListener('click', e => { const vt = $('viewTools'); if (vt && vt.hidden) return; const t = e.target.closest && e.target.closest('#ej,#clr'); if (!t) return; setTimeout(t.id === 'ej' ? example : clear, 0); }, true); // Ejemplo y Limpiar sirven para toda la pestaña (calculadoras y eco)
   all();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
