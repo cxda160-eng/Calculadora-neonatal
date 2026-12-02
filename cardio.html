@@ -359,7 +359,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
       <button data-v="phn" aria-pressed="true">PHN (Lopez 2017)</button><button data-v="det" aria-pressed="false">Detroit (Pettersen 2008)</button>
     </div>
     <p class="hint" id="zModelTxt"></p>
-    <p class="hint">Medidas lineales en mm (la app convierte). Sin medida, cada fila muestra el valor esperado y el rango de z −2 a +2.</p>
+    <p class="hint">El TSVI se mide como el anillo aórtico (entre las bisagras de las valvas, en mesosístole): PHN y Detroit no tienen un z propio del tracto de salida, por eso comparte la fila «Anillo aórtico / TSVI» 🔗 con Gasto cardíaco y Qp:Qs. Medidas lineales en mm (la app convierte). Sin medida, cada fila muestra el valor esperado y el rango de z −2 a +2.</p>
     <div class="res" id="rZw"></div>
     <div class="tablewrap" style="overflow-x:auto"><table class="zt" id="zTable"></table></div>
     <div class="res" id="rZ"></div>
@@ -1037,7 +1037,7 @@ const DET = [
   {g:'Válvulas'},
   {id:'mva', n:'Anillo mitral', b:[-0.271,2.446,-1.700,0.425,0.022]},
   {id:'tva', n:'Anillo tricuspídeo', b:[-0.164,2.341,-1.596,0.387,0.036]},
-  {id:'ava', n:'Anillo aórtico', b:[-0.874,2.708,-1.841,0.452,0.010]},
+  {id:'ava', n:'Anillo aórtico / TSVI', b:[-0.874,2.708,-1.841,0.452,0.010]},
   {id:'pva', n:'Anillo pulmonar', b:[-0.761,2.774,-1.808,0.436,0.023]},
   {g:'Aorta'},
   {id:'sov', n:'Senos de Valsalva', b:[-0.500,2.537,-1.707,0.420,0.012]},
@@ -1068,7 +1068,7 @@ const PHN = [
   {id:'p_tvlat', n:'Anillo tricuspídeo lateral (4 cámaras)', u:'mm', c:0.1, a:0.50, m:2.36, sd:0.29},
   {id:'p_tva', n:'Área del anillo tricuspídeo', u:'cm²', c:1, a:1.00, m:4.39, sd:0.83},
   {g:'Aorta'},
-  {id:'p_ann', n:'Anillo aórtico', u:'mm', c:0.1, a:0.50, m:1.48, sd:0.14},
+  {id:'p_ann', n:'Anillo aórtico / TSVI', u:'mm', c:0.1, a:0.50, m:1.48, sd:0.14},
   {id:'p_root', n:'Raíz aórtica (senos)', u:'mm', c:0.1, a:0.50, m:2.06, sd:0.18},
   {id:'p_stj', n:'Unión sinotubular', u:'mm', c:0.1, a:0.50, m:1.69, sd:0.16},
   {id:'p_aao', n:'Aorta ascendente', u:'mm', c:0.1, a:0.50, m:1.79, sd:0.18},
@@ -1109,6 +1109,7 @@ function buildZ(){
     rows.map(d => d.g ? `<tr class="grp"><td colspan="4">${d.g}</td></tr>` :
       `<tr><td>${d.n}</td><td><input id="z_${d.id}" inputmode="decimal" autocomplete="off" aria-label="${d.n}${d.u !== undefined ? ' en ' + (d.u || 'valor') : ' en mm'}"><br><small class="zr">${d.u === undefined ? 'mm' : d.u}</small></td><td class="zv" id="zv_${d.id}">–</td><td><span id="ze_${d.id}">–</span><br><small class="zr" id="zr_${d.id}"></small></td></tr>`).join('') + '</tbody>';
   rows.filter(d => !d.g).forEach(d => $('z_' + d.id).addEventListener('input', () => { zcalc(); cor(); }));
+  if (window.zLinkHook) window.zLinkHook();
   $('zModelTxt').innerHTML = zModel === 'phn'
     ? 'Modelo del Pediatric Heart Network (Lopez y col., 2017): 3215 niños sanos de 19 centros. Superficie de Haycock (sin talla, Costeff). Índice = medida ÷ SC<sup>α</sup>; z = (índice − media) ÷ DE.'
     : 'Modelo de Detroit (Pettersen y col., 2008): 782 niños. Superficie de DuBois (sin talla, Costeff). z = [ln(medida en cm) − (β0 + β1·SC + β2·SC² + β3·SC³)] ÷ √MSE.';
@@ -3114,13 +3115,13 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v137"></script>
-<script src="farmacos-vasoactivos.js?v=v137"></script>
-<script src="ta-ped.js?v=v137"></script>
-<script src="eco.js?v=v137"></script>
-<script src="arr.js?v=v137"></script>
-<script src="ped.js?v=v137"></script>
-<script type="module" src="sim3d.js?v=v137"></script>
+<script src="paciente.js?v=v138"></script>
+<script src="farmacos-vasoactivos.js?v=v138"></script>
+<script src="ta-ped.js?v=v138"></script>
+<script src="eco.js?v=v138"></script>
+<script src="arr.js?v=v138"></script>
+<script src="ped.js?v=v138"></script>
+<script type="module" src="sim3d.js?v=v138"></script>
 <script>
 /* ---------- TA pediátrica (AAP 2017 / Gemelli 1990) ---------- */
 (() => {
@@ -3207,7 +3208,7 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 
   // 2) Medidas que se repiten en varias tarjetas: se cargan una vez y se completan en las demás
   const LINKS = [
-    ['daD', 'cLvot', 'eTs', 'z_p_ann'],      // anillo aórtico / TSVI (mm)
+    ['daD', 'cLvot', 'eTs'],                 // anillo aórtico / TSVI (mm); la fila de z-scores se vincula aparte (la tabla se rearma al cambiar de modelo)
     ['daV', 'cVtiL', 'eIvt'],                // VTI aórtico (cm)
     ['dFC', 'eFc'],                          // FC del eco
     ['eDd', 'z_p_lvedd'],                    // DdVI (mm)
@@ -3228,6 +3229,17 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
         try { els.forEach(o => { if (o !== el && o.value !== el.value) { o.value = el.value; fire(o); } }); } finally { busy = false; } });
     });
   });
+
+  // 2b) TSVI ↔ fila «Anillo aórtico / TSVI» de los z-scores (PHN o Detroit; la tabla se rearma al cambiar de modelo)
+  let zb = false;
+  window.zLinkHook = () => {
+    const z = $('z_p_ann') || $('z_ava'), d = $('daD'); if (!z || !d) return;
+    const zl = z.closest('tr'); if (zl) zl.classList.add('lnk');
+    if (d.value && z.value !== d.value) { zb = true; try { z.value = d.value; fire(z); } finally { zb = false; } }
+    z.addEventListener('input', () => { if (zb) return; zb = true; try { if (d.value !== z.value) { d.value = z.value; fire(d); } } finally { zb = false; } });
+  };
+  $('daD') && $('daD').addEventListener('input', () => { if (zb) return; const z = $('z_p_ann') || $('z_ava'); if (z && z.value !== $('daD').value) { zb = true; try { z.value = $('daD').value; fire(z); } finally { zb = false; } } });
+  window.zLinkHook();
 
   // 3) Grupo de edad del ECG, del enfoque de taquicardia y del QTc según los días de vida del paciente
   let manual = false;
