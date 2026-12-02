@@ -267,7 +267,7 @@ function all(){ cVI(); cGC(); cDia(); cVD(); cPre(); cFlu(); cTei(); cDer(); }
 
 function init(){
   if (!$('viewEco')) return;
-  buildVW();
+  if ($('eVW')) buildVW(); // v135: la tarjeta de ventanas se quitó
   $('ePAI').innerHTML = PAI.map(([k, t]) => `<label class="ck"><input type="checkbox" id="ep_${k}"><span class="t">${t}</span></label>`).join('');
   $('eDER').innerHTML = DER.map(([k, t]) => `<label class="ck"><input type="checkbox" id="ed_${k}_c"><span class="t">${t}</span></label>`).join('');
   $('viewEco').querySelectorAll('input:not([type=file])').forEach(i => i.addEventListener(i.type === 'checkbox' ? 'change' : 'input', all));

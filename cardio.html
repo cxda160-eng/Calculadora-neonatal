@@ -218,7 +218,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   <header>
     <div>
       <h1>Cardiología</h1>
-      <p>Calculadoras (VIS, z-scores, coronarias, Qp:Qs, anticoagulación, Doppler) y ECG (eje, normales por edad, bloqueos y arritmias, QTc, Schwartz). Eco funcional (ventanas, función ventricular, gasto, presiones, fluidos). Simulador animado de arritmias.</p>
+      <p>Calculadoras (VIS, z-scores, coronarias, Qp:Qs, anticoagulación, Doppler) y ECG (eje, normales por edad, bloqueos y arritmias, QTc, Schwartz). Eco funcional (función ventricular, gasto, presiones, fluidos). Simulador animado de arritmias.</p>
     </div>
     <div class="btns"><button type="button" class="btn" id="ej">Ejemplo</button><button type="button" class="btn" id="clr">Limpiar</button></div>
   </header>
@@ -231,7 +231,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     <span class="jg">Clínica</span><a href="#s-vis">VIS</a><a href="#s-ta">TA neo</a><a href="#s-tap">TA ped</a><a href="#s-ac">Anticoagulación</a><a href="#s-pda">Ductus</a>
   </nav>
   <nav class="jump" aria-label="Ir a sección de eco">
-    <span class="jg">Eco</span><a href="#e-vw">Ventanas</a><a href="#s-z">Z-scores</a><a href="#s-cor">Coronarias</a><a href="#e-vi">VI sistólica</a><a href="#s-qp">Gasto y Qp:Qs</a><a href="#e-dia">Diastólica</a><a href="#e-vd">VD</a><a href="#s-dop">Doppler</a><a href="#e-pre">Llenado</a><a href="#e-flu">Fluidos</a><a href="#e-tei">Tei</a><a href="#e-der">Derrame</a>
+    <span class="jg">Eco</span><a href="#s-z">Z-scores</a><a href="#s-cor">Coronarias</a><a href="#e-vi">VI sistólica</a><a href="#s-qp">Gasto y Qp:Qs</a><a href="#e-dia">Diastólica</a><a href="#e-vd">VD</a><a href="#s-dop">Doppler</a><a href="#e-pre">Llenado</a><a href="#e-flu">Fluidos</a><a href="#e-tei">Tei</a><a href="#e-der">Derrame</a>
   </nav>
   <p class="hint">Peso, EG y edad salen de la barra del paciente. Las medidas con 🔗 se cargan una sola vez y se completan solas en las demás tarjetas que las usan.</p>
   <h2 class="grp">Clínica</h2>
@@ -346,11 +346,6 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   </section>
   <h2 class="grp" id="g-eco">Ecocardiografía</h2>
   <div id="viewEco">
-  <section class="card" id="e-vw">
-    <h2>Ventanas ecocardiográficas</h2>
-    <p class="hint">Cada corte con la posición de la sonda, lo que se ve y lo que se mide (tocá una medida para ir a su calculadora). Podés cargar una imagen propia por corte: queda guardada solo en este dispositivo y no se publica.</p>
-    <div class="atlas" id="eVW"></div>
-  </section>
   <!-- SUPERFICIE CORPORAL Y Z-SCORES -->
   <section class="card" id="s-z">
     <h2>Superficie corporal y z-scores ecocardiográficos</h2>
@@ -3119,13 +3114,13 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v134"></script>
-<script src="farmacos-vasoactivos.js?v=v134"></script>
-<script src="ta-ped.js?v=v134"></script>
-<script src="eco.js?v=v134"></script>
-<script src="arr.js?v=v134"></script>
-<script src="ped.js?v=v134"></script>
-<script type="module" src="sim3d.js?v=v134"></script>
+<script src="paciente.js?v=v135"></script>
+<script src="farmacos-vasoactivos.js?v=v135"></script>
+<script src="ta-ped.js?v=v135"></script>
+<script src="eco.js?v=v135"></script>
+<script src="arr.js?v=v135"></script>
+<script src="ped.js?v=v135"></script>
+<script type="module" src="sim3d.js?v=v135"></script>
 <script>
 /* ---------- TA pediátrica (AAP 2017 / Gemelli 1990) ---------- */
 (() => {
