@@ -231,7 +231,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     <span class="jg">Clínica</span><a href="#s-vis">VIS</a><a href="#s-ta">TA neo</a><a href="#s-tap">TA ped</a><a href="#s-ac">Anticoagulación</a><a href="#s-pda">Ductus</a>
   </nav>
   <nav class="jump" aria-label="Ir a sección de eco">
-    <span class="jg">Eco</span><a href="#s-z">Z-scores</a><a href="#s-cor">Coronarias</a><a href="#e-vi">VI sistólica</a><a href="#s-qp">Gasto y Qp:Qs</a><a href="#e-dia">Diastólica</a><a href="#e-vd">VD</a><a href="#s-dop">Doppler</a><a href="#e-pre">Llenado</a><a href="#e-flu">Fluidos</a><a href="#e-tei">Tei</a><a href="#e-der">Derrame</a>
+    <span class="jg">Eco</span><a href="#s-z">Z-scores</a><a href="#s-cor">Coronarias</a><a href="#e-vi">VI sistólica</a><a href="#s-qp">Gasto y Qp:Qs</a><a href="#e-dia">Diastólica</a><a href="#e-vd">VD</a><a href="#e-lon">TAPSE y TDI</a><a href="#s-dop">Doppler</a><a href="#e-pos">Posop.</a><a href="#e-pre">Llenado</a><a href="#e-flu">Fluidos</a><a href="#e-tei">Tei</a><a href="#e-der">Derrame</a><a href="#e-inf">Informe</a>
   </nav>
   <p class="hint">Peso, EG y edad salen de la barra del paciente. Las medidas con 🔗 se cargan una sola vez y se completan solas en las demás tarjetas que las usan.</p>
   <h2 class="grp">Clínica</h2>
@@ -383,7 +383,10 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
       <label for="eDs">DsVI <span class="u">mm · telesístole</span><input id="eDs" inputmode="decimal" autocomplete="off" placeholder="12"></label>
       <label for="eMap">MAPSE <span class="u">mm · opc.</span><input id="eMap" inputmode="decimal" autocomplete="off" placeholder="—"></label>
       <label for="eDpT">dP/dt: tiempo 1→3 m/s <span class="u">ms · opc.</span><input id="eDpT" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="eVtd">VTD Simpson <span class="u">mL · biplano</span><input id="eVtd" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="eVts">VTS Simpson <span class="u">mL · biplano</span><input id="eVts" inputmode="decimal" autocomplete="off" placeholder="—"></label>
     </div>
+    <label class="ck"><input type="checkbox" id="eDisc"><span class="t">Movimiento septal anómalo (discinesia o septo paradójico: posoperatorio, sobrecarga del VD, BRI, marcapasos)</span></label>
     <div class="res" id="rEvi"></div>
     <p class="hint">FA = (DdVI − DsVI) ÷ DdVI × 100. Teichholz: V = [7 ÷ (2,4 + D)] × D³ (D en cm); FE = (VTD − VTS) ÷ VTD × 100. dP/dt = 32 ÷ T (s), en el jet de insuficiencia mitral. MAPSE: modo M en el anillo mitral lateral (A4C).</p>
   </section>
@@ -461,6 +464,13 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     <div class="res" id="rEvd"></div>
     <p class="hint">Relación de áreas VD/VI en A4C: normal &lt; 0,6; dilatación moderada 0,6–0,9; grave &gt; 0,9. Índice de excentricidad = D1 ÷ D2 en telediástole (PEC). La PAPs por insuficiencia tricuspídea está en <a href="#s-dop" class="ego" id="eGoDop">Calculadoras → Doppler</a> (normal &lt; 30 mmHg; hipertensión pulmonar &gt; 40). En las primeras 72 h de vida la presión pulmonar todavía está en transición.</p>
   </section>
+  <section class="card" id="e-lon">
+    <h2>Función longitudinal: z por edad</h2>
+    <p class="hint">TAPSE, MAPSE y Doppler tisular comparados con niños sanos de la misma edad (la edad sale de la barra del paciente). Las medidas con 🔗 se comparten con Función sistólica y Ventrículo derecho.</p>
+    <div class="tablewrap" style="overflow-x:auto"><table class="zt" id="lonT"></table></div>
+    <div class="res" id="rElon"></div>
+    <p class="hint">Referencias: TAPSE — Koestenberger y col., J Am Soc Echocardiogr 2009 (640 niños, 0–18 años); MAPSE — Koestenberger y col., Am Heart J 2012 (558 niños); S′ del VD (TAPSV) — Koestenberger y col., Am J Cardiol 2012; S′, e′ y a′ septal y lateral del VI, e′ y a′ del VD — Eidem y col., J Am Soc Echocardiogr 2004 (por grupo de edad). Valores cotejados con Parameter(z) y EchoZ. Tras cirugía cardíaca con bypass y pericardiotomía, el TAPSE y la S′ del VD bajan sin que eso implique disfunción global.</p>
+  </section>
   <section class="card" id="s-dop">
     <h2>Doppler: gradientes y presión pulmonar</h2>
     <div class="grid">
@@ -494,6 +504,22 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     <div class="res" id="rCont"></div>
     <p class="hint">Área = 0,785 × D² × (VTI del tracto ÷ VTI valvular). Se puede usar con velocidades pico en lugar de VTI (método simplificado). Si no cargás la SC, se toma la calculada en z-scores. En niños la gravedad se interpreta mejor indexada: estenosis aórtica grave con área indexada &lt; 0,6 cm²/m².</p>
     <p class="hint">Gradiente = 4 × v². Por IT: PSVD = 4 × v² + presión de AD. Por CIV o ductus con flujo de izquierda a derecha: PSVD (o PSAP) = TA sistólica − 4 × v². El cociente con la TA sistólica clasifica la hipertensión pulmonar: &lt; 1/3 normal, 1/3–1/2 leve, 1/2–2/3 moderada, &gt; 2/3 grave, ≥ 1 suprasistémica.</p>
+  </section>
+  <section class="card" id="e-pos">
+    <h2>Posoperatorio: conductos y neovasos</h2>
+    <p class="hint">Switch arterial, Ross, Rastelli, homoinjertos y conductos. Velocidad pico con Doppler continuo; el gradiente sale por Bernoulli simplificado (4 × V²).</p>
+    <div class="grid">
+      <label for="poCon">Conducto / homoinjerto VD–AP <span class="u">m/s</span><input id="poCon" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="poNeoP">Neopulmonar / supravalvular <span class="u">m/s</span><input id="poNeoP" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="poRD">Rama pulmonar derecha <span class="u">m/s</span><input id="poRD" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="poRI">Rama pulmonar izquierda <span class="u">m/s</span><input id="poRI" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="poNeoA">Neoaorta / válvula aórtica <span class="u">m/s</span><input id="poNeoA" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="poArc">Arco / istmo (recoartación) <span class="u">m/s</span><input id="poArc" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="poIAo">Insuficiencia neoaórtica <select id="poIAo"><option value="">—</option><option>ausente</option><option>trivial</option><option>leve</option><option>moderada</option><option>grave</option></select></label>
+      <label for="poICo">Insuficiencia del conducto / neopulmonar <select id="poICo"><option value="">—</option><option>ausente</option><option>trivial</option><option>leve</option><option>moderada</option><option>grave</option></select></label>
+    </div>
+    <div class="res" id="rEpos"></div>
+    <p class="hint">El gradiente pico por Doppler sobrestima el gradiente de catéter, sobre todo en estenosis largas o en serie (conducto + ramas). En la recoartación, valorar también el flujo diastólico persistente en la aorta abdominal y la diferencia de TA brazo–pierna. La raíz neoaórtica y las ramas tienen su z en la tabla de z-scores.</p>
   </section>
   <section class="card" id="e-pre">
     <h2>Presiones de llenado</h2>
@@ -544,6 +570,12 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     <div class="crit-list" id="eDER"></div>
     <div class="res" id="rEder"></div>
     <p class="hint">Mejores planos: S4C, A4C y PEL. El líquido se acumula primero en las zonas inferiores y posteriores. El colapso empieza en la AD y luego el VD en espiración; cuanto más grave, más se extiende a la sístole.</p>
+  </section>
+  <section class="card" id="e-inf">
+    <h2>Informe del eco</h2>
+    <p class="hint">Arma el texto con todo lo que cargaste en esta pestaña (paciente, z-scores con el modelo usado, función, Doppler y posoperatorio). Revisalo y completá la descripción anatómica antes de usarlo. No incluye nombre ni datos identificatorios.</p>
+    <div class="btns"><button type="button" class="btn" id="infGen">Generar informe</button><button type="button" class="btn" id="infCopy">Copiar</button></div>
+    <textarea id="infTxt" rows="14" style="width:100%;margin-top:10px;font:13px/1.45 var(--mono);border-radius:12px;padding:10px;border:1px solid var(--line,#e3c9cf)" placeholder="Tocá «Generar informe»."></textarea>
   </section>
   <p class="hint">Fuente de las tarjetas de ecocardiografía funcional: Grupo de Trabajo de Ecografía de la SECIP. Ecocardiografía funcional en el paciente pediátrico crítico (Ramos Casado, Granados Ruiz, Menéndez Suso). Resumen propio. Varios puntos de corte son pediátricos o de adultos: se indica cuando no están validados en neonatos.</p>
   </div>
@@ -3115,13 +3147,14 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v138"></script>
-<script src="farmacos-vasoactivos.js?v=v138"></script>
-<script src="ta-ped.js?v=v138"></script>
-<script src="eco.js?v=v138"></script>
-<script src="arr.js?v=v138"></script>
-<script src="ped.js?v=v138"></script>
-<script type="module" src="sim3d.js?v=v138"></script>
+<script src="paciente.js?v=v139"></script>
+<script src="farmacos-vasoactivos.js?v=v139"></script>
+<script src="ta-ped.js?v=v139"></script>
+<script src="eco.js?v=v139"></script>
+<script src="eco-z.js?v=v139"></script>
+<script src="arr.js?v=v139"></script>
+<script src="ped.js?v=v139"></script>
+<script type="module" src="sim3d.js?v=v139"></script>
 <script>
 /* ---------- TA pediátrica (AAP 2017 / Gemelli 1990) ---------- */
 (() => {

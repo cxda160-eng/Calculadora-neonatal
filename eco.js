@@ -123,7 +123,10 @@ function cVI(){
   const dd = num('eDd'), ds = num('eDs'), map = num('eMap'), T = num('eDpT');
   let h = '';
   if (dd > 0 && ds > 0) {
-    if (ds >= dd) h += pill('crit', 'El diámetro sistólico debe ser menor que el diastólico.');
+    if (ds >= dd) {
+      const D = ds / 10, S = dd / 10, vd = 7 / (2.4 + D) * D * D * D, vs = 7 / (2.4 + S) * S * S * S;
+      h += pill('crit', `<b>¿Están invertidos?</b> El DsVI (${f(ds,1)} mm) no puede ser mayor o igual que el DdVI (${f(dd,1)} mm). Si los invertís: FA ${f((ds - dd) / ds * 100,0)} % y FE ${f((vd - vs) / vd * 100,0)} %.`);
+    }
     else {
       const fa = (dd - ds) / dd * 100;
       const D = dd / 10, S = ds / 10, vd = 7 / (2.4 + D) * D * D * D, vs = 7 / (2.4 + S) * S * S * S, fe = (vd - vs) / vd * 100;
@@ -131,15 +134,25 @@ function cVI(){
       const [cfe, tfe] = grade(fe, [[30,'crit','Disfunción grave'],[40,'warn','Disfunción moderada'],[50,'warn','Disfunción leve'],[60,'warn','Limítrofe (50–60 %)'],[Infinity,'ok','Normal']]);
       h += tiles([tile('FA', `${f(fa,0)}<small>%</small>`, 'Normal 25–45 %', true), tile('FE Teichholz', `${f(fe,0)}<small>%</small>`, 'Normal &gt; 60 %', true), tile('VTD', `${f(vd,1)}<small>mL</small>`), tile('VTS', `${f(vs,1)}<small>mL</small>`)]);
       h += pill(cfa, `FA: ${tfa}.`) + pill(cfe, `FE: ${tfe}.`);
-      h += pill('info', 'Teichholz asume un VI de geometría normal: no es fiable con septo aplanado o paradójico, cardiopatía congénita o dilatación. En ese caso usá Simpson.');
+      if ($('eDisc') && $('eDisc').checked) h += pill('warn', '<b>Movimiento septal anómalo:</b> la FA y la FE por Teichholz no son fiables (dependen del septo). Usá la FE por Simpson biplano y la valoración global.');
+      else h += pill('info', 'Teichholz asume un VI de geometría normal: no es fiable con septo aplanado o paradójico, cardiopatía congénita o dilatación. En ese caso usá Simpson.');
     }
   }
   if (map > 0) {
     const pa = pac(), cm = map / 10;
-    let t = `MAPSE ${f(cm,2)} cm. Normal en el neonato 0,57 cm (z ±2: 0,38–0,76 cm); en el adolescente 1,63 cm (1,31–1,95 cm).`;
+    let t = `MAPSE ${f(cm,2)} cm. Normal en el neonato 0,57 cm (z ±2: 0,38–0,76 cm); en el adolescente 1,63 cm (1,31–1,95 cm). El z por edad está en «Función longitudinal».`;
     let cls = 'info';
     if (pa.neo) { cls = cm < 0.38 ? 'warn' : cm > 0.76 ? 'info' : 'ok'; t += cm < 0.38 ? ' Por debajo del rango neonatal.' : cm > 0.76 ? ' Por encima del rango neonatal.' : ' Dentro del rango neonatal.'; }
     h += pill(cls, t);
+  }
+  const vtd = num('eVtd'), vts = num('eVts');
+  if (vtd > 0 && vts > 0) {
+    if (vts >= vtd) h += pill('crit', '<b>¿Están invertidos?</b> El volumen telesistólico debe ser menor que el telediastólico.');
+    else {
+      const fes = (vtd - vts) / vtd * 100, pa = pac();
+      const [c2, t2] = grade(fes, [[30,'crit','Disfunción grave'],[40,'warn','Disfunción moderada'],[50,'warn','Disfunción leve'],[55,'warn','Limítrofe'],[Infinity,'ok','Normal']]);
+      h += tiles([tile('FE Simpson', `${f(fes,0)}<small>%</small>`, 'Normal ≥ 55 %', true), tile('VTD Simpson', `${f(vtd,1)}<small>mL</small>`, pa.sc > 0 ? `${f(vtd / pa.sc,0)} mL/m²` : ''), tile('VTS Simpson', `${f(vts,1)}<small>mL</small>`, pa.sc > 0 ? `${f(vts / pa.sc,0)} mL/m²` : '')]) + pill(c2, `FE por Simpson: ${t2}.`);
+    }
   }
   if (T > 0) {
     const dp = 32 / (T / 1000);
