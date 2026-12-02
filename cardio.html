@@ -228,7 +228,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   </div>
   <div id="viewTools" class="view">
   <nav class="jump" aria-label="Ir a sección">
-    <span class="jg">Clínica</span><a href="#s-vis">VIS</a><a href="#s-ta">TA neo</a><a href="#s-tap">TA ped</a><a href="#s-ac">Anticoagulación</a><a href="#s-pda">Ductus</a>
+    <span class="jg">Clínica</span><a href="#s-vis">VIS</a><a href="#s-ta">TA neo</a><a href="#s-tap">TA ped</a><a href="#s-ac">Anticoagulación</a>
   </nav>
   <nav class="jump" aria-label="Ir a sección de eco">
     <span class="jg">Eco</span><a href="#s-z">Z-scores</a><a href="#s-cor">Coronarias</a><a href="#e-vi">VI sistólica</a><a href="#s-qp">Gasto y Qp:Qs</a><a href="#e-dia">Diastólica</a><a href="#e-vd">VD</a><a href="#e-lon">TAPSE y TDI</a><a href="#s-dop">Doppler</a><a href="#e-pos">Posop.</a><a href="#e-pre">Llenado</a><a href="#e-flu">Fluidos</a><a href="#e-tei">Tei</a><a href="#e-der">Derrame</a><a href="#e-inf">Informe</a>
@@ -328,22 +328,6 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     <p class="hint">Heparina: carga 75 U/kg en 10 min (máx. 5000 U; 50 U/kg en menores de 35 semanas de edad posmenstrual; evitarla en prematuros enfermos o con riesgo de sangrado). Mantenimiento inicial: &lt; 1 año 28 U/kg/h, 1–12 años 20 U/kg/h, ≥ 12 años 18 U/kg/h. Objetivo: anti-Xa 0,3–0,7 U/mL (algunos protocolos 0,35–0,7) o KPTT 60–85 s (calibrar con el laboratorio local); control 4 h después de cada cambio. Enoxaparina: objetivo anti-Xa 0,5–1 U/mL a las 4 h (3–5 h) de la dosis, primer control tras la 3.ª o 4.ª dosis. Nomogramas adaptados de CHEST 2012 (Monagle y col.): verificá con el protocolo de tu servicio y hematología.</p>
   </section>
   <!-- DOPPLER -->
-  <section class="card" id="s-pda">
-    <h2>Cierre farmacológico del ductus</h2>
-    <div class="grid">
-      <label for="pdaPeso">Peso <span class="u">g</span><input id="pdaPeso" inputmode="numeric" autocomplete="off" placeholder="1200"></label>
-      <label for="pdaDias">Días de vida al iniciar <span class="u">días</span><input id="pdaDias" inputmode="numeric" autocomplete="off" placeholder="3"></label>
-    </div>
-    <div class="seg" id="sPda" role="group" aria-label="Fármaco">
-      <button data-v="ibu" aria-pressed="true">Ibuprofeno</button><button data-v="indo" aria-pressed="false">Indometacina</button><button data-v="para" aria-pressed="false">Paracetamol</button>
-    </div>
-    <div class="seg" id="sIbu" role="group" aria-label="Esquema de ibuprofeno">
-      <button data-v="std" aria-pressed="true">Estándar 10-5-5</button><button data-v="alta" aria-pressed="false">Dosis alta 20-10-10</button>
-    </div>
-    <div class="grid"><label for="pdaConc">Concentración <span class="u">mg/mL</span><input id="pdaConc" inputmode="decimal" autocomplete="off" value="5"></label></div>
-    <div class="res" id="rPda"></div>
-    <p class="hint">Ibuprofeno (IV u oral): 10 mg/kg y luego 5 mg/kg a las 24 y 48 h; esquema de dosis alta 20-10-10 en algunos protocolos. Indometacina IV cada 12–24 h según edad posnatal en la primera dosis: &lt; 48 h 0,2-0,1-0,1 mg/kg; 2–7 días 0,2-0,2-0,2; &gt; 7 días 0,2-0,25-0,25. Paracetamol (IV u oral): 15 mg/kg cada 6 h durante 3–7 días. Fuentes: NeoFax / Neofax-Micromedex, Lexicomp neonatal; verificar con el protocolo de la unidad.</p>
-  </section>
   <h2 class="grp" id="g-eco">Ecocardiografía</h2>
   <div id="viewEco">
   <!-- SUPERFICIE CORPORAL Y Z-SCORES -->
@@ -1377,31 +1361,7 @@ function cont(){
 }
 ['cLvot','cVtiL','cVtiV','cBsa','zPeso','zTalla'].forEach(id => $(id).addEventListener('input', cont));
 
-// ---------- Ductus ----------
-let pdaD = 'ibu', ibuS = 'std';
-const PDA_CONC = {ibu:5, indo:0.5, para:10};
-$('sPda').querySelectorAll('button').forEach(b => b.onclick = () => { pdaD = b.dataset.v; $('sPda').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('pdaConc').value = String(PDA_CONC[pdaD]).replace('.', ','); pda(); });
-$('sIbu').querySelectorAll('button').forEach(b => b.onclick = () => { ibuS = b.dataset.v; $('sIbu').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); pda(); });
-function pda(){
-  $('sIbu').hidden = pdaD !== 'ibu';
-  const w = vg('pdaPeso'), d = v('pdaDias'), c = v('pdaConc');
-  if (!(w > 0)) { $('rPda').innerHTML = '<div class="empty">Falta el peso.</div>'; return; }
-  let doses, intv, extra = '';
-  if (pdaD === 'ibu') { doses = ibuS === 'std' ? [10, 5, 5] : [20, 10, 10]; intv = 'cada 24 h'; }
-  else if (pdaD === 'indo') {
-    if (!isFinite(d)) { $('rPda').innerHTML = '<div class="empty">Cargá los días de vida al iniciar: la dosis de indometacina depende de la edad posnatal.</div>'; return; }
-    doses = d < 2 ? [0.2, 0.1, 0.1] : d <= 7 ? [0.2, 0.2, 0.2] : [0.2, 0.25, 0.25]; intv = 'cada 12–24 h';
-    extra = `Edad posnatal ${d < 2 ? '< 48 h' : d <= 7 ? '2–7 días' : '> 7 días'}.`;
-  } else { doses = [15]; intv = 'cada 6 h durante 3–7 días'; }
-  const rows = doses.map((mgk, i) => `<tr><td>${pdaD === 'para' ? 'Cada dosis' : (i + 1) + '.ª dosis'}</td><td>${f(mgk, 2)} mg/kg</td><td><b>${f(mgk * w, 2)} mg</b></td><td>${c > 0 ? f(mgk * w / c, 2) + ' mL' : '—'}</td></tr>`).join('');
-  let h = `<div class="tablewrap"><table class="pdat"><thead><tr><th></th><th>Dosis</th><th>Total</th><th>Volumen</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-  h += pill('info', `<b>${pdaD === 'ibu' ? 'Ibuprofeno' : pdaD === 'indo' ? 'Indometacina' : 'Paracetamol'}:</b> ${intv}. ${extra}${pdaD === 'para' ? ` Dosis diaria ${f(60 * w, 1)} mg.` : ''}`);
-  if (pdaD !== 'para') h += pill('warn', '<b>Antes de cada dosis:</b> diuresis &gt; 1 mL/kg/h, creatinina y plaquetas (evitar con &lt; 50.000–60.000/mm³ o sangrado activo), descartar ECN o perforación intestinal. No usar en cardiopatías ductus-dependientes. No combinar con corticoides sistémicos.');
-  else h += pill('warn', '<b>Controlar transaminasas</b> durante el tratamiento. Alternativa cuando los AINE están contraindicados (plaquetopenia, sangrado, insuficiencia renal).');
-  if (w < 0.4 || w > 5) h += pill('crit', 'Revisá el peso.');
-  $('rPda').innerHTML = h;
-}
-['pdaPeso','pdaDias','pdaConc'].forEach(id => $(id).addEventListener('input', pda));
+// (v140) El cierre farmacológico del ductus pasó a su propia pestaña: ductus.html
 
 // ---------- Generador de trazados ECG esquemáticos (SVG) ----------
 // Escala: 25 mm/s y 10 mm/mV. 1 mm = 8 px → 0,2 px/ms y 80 px/mV.
@@ -1722,7 +1682,7 @@ $('sView').querySelectorAll('button').forEach(b => b.onclick = () => { const v =
 
 // ---------- Ejemplo y limpiar ----------
 $('ej').onclick = () => { $('zPeso').value = '3200'; $('zTalla').value = '50'; if ($('z_p_ann')) { $('z_p_ann').value = '5'; $('z_p_lad').value = '1,4'; } zcalc(); cor(); $('vDopa').value = '5'; $('vAdre').value = '0,05'; $('vMil').value = '0,5'; vis(); S.age = 'neo'; S.sex = 'm'; S.unit = 'ms'; S.hr = 'fc'; syncSeg(); $('qt').value = '300'; $('fc').value = '150'; $('rr').value = ''; $('qrs').value = '60'; manualQTc = false; calc(); };
-$('clr').onclick = () => { VIS_IN.forEach(([id]) => $(id).value = ''); vis(); ['taS','taD','taM'].forEach(id => $(id).value = ''); ta(); ['eI','eF','zPeso','zTalla','cZ','cMm','qAo','qVm','qVp','qAp','aPeso','hRate','hLab','eDose','eXa','dV','dTA','dIT','dCIV','dDA','dIPp','dIPf','cLvot','cVtiL','cVtiV','cBsa','pdaPeso','pdaDias','dpD','dpV','daD','daV','dFC','dPeso'].forEach(id => $(id).value = ''); qp(); qpd(); ac(); dop(); papm(); cont(); pda(); eje(); NROWS.forEach(([k]) => $('n_' + k).value = ''); ['nTV1','nQR','nStrain','nQ6'].forEach(id => $(id).checked = false); normEval(); zRows().filter(d => !d.g).forEach(d => $('z_' + d.id).value = ''); zcalc(); cor(); ['qt','fc','rr','qrs'].forEach(id => $(id).value = ''); manualQTc = false; $('crit').innerHTML = ''; buildCrit(); calc(); };
+$('clr').onclick = () => { VIS_IN.forEach(([id]) => $(id).value = ''); vis(); ['taS','taD','taM'].forEach(id => $(id).value = ''); ta(); ['eI','eF','zPeso','zTalla','cZ','cMm','qAo','qVm','qVp','qAp','aPeso','hRate','hLab','eDose','eXa','dV','dTA','dIT','dCIV','dDA','dIPp','dIPf','cLvot','cVtiL','cVtiV','cBsa','dpD','dpV','daD','daV','dFC','dPeso'].forEach(id => $(id).value = ''); qp(); qpd(); ac(); dop(); papm(); cont(); eje(); NROWS.forEach(([k]) => $('n_' + k).value = ''); ['nTV1','nQR','nStrain','nQ6'].forEach(id => $(id).checked = false); normEval(); zRows().filter(d => !d.g).forEach(d => $('z_' + d.id).value = ''); zcalc(); cor(); ['qt','fc','rr','qrs'].forEach(id => $(id).value = ''); manualQTc = false; $('crit').innerHTML = ''; buildCrit(); calc(); };
 ['qt','fc','rr','qrs','vel'].forEach(id => $(id).addEventListener('input', () => { manualQTc = false; calc(); }));
 $('sVer').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { manualQTc = false; buildCrit(); calc(); }));
 $('sSex').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { manualQTc = false; autoQTc(); score(); }));
@@ -1730,7 +1690,7 @@ $('sSex').querySelectorAll('button').forEach(b => b.addEventListener('click', ()
 function goSimArr(id){ $('sView').querySelector('[data-v=sim]').click(); const sel = document.getElementById('sm-arrsel'); if (sel && id) { sel.value = id; sel.dispatchEvent(new Event('change')); } window.scrollTo(0,0); }
 window.goSimArr = goSimArr;
 $('goSim').onclick = () => { $('sView').querySelector('[data-v=sim]').click(); window.scrollTo(0,0); };
-syncSeg(); buildCrit(); calc(); vis(); ta(); buildZ(); zcalc(); cor(); qp(); qpd(); ac(); dop(); papm(); cont(); pda(); norm(); eje(); buildAtlas();
+syncSeg(); buildCrit(); calc(); vis(); ta(); buildZ(); zcalc(); cor(); qp(); qpd(); ac(); dop(); papm(); cont(); norm(); eje(); buildAtlas();
 try { const cv0 = localStorage.getItem('cardio_view'), sb = k => $('sView').querySelector('[data-v=' + k + ']'); if (location.hash === '#simulador' || cv0 === 'sim') sb('sim').click(); else if (cv0 === 'ecg' || location.hash === '#ecg') sb('ecg').click(); else if (cv0 === 'eco' || location.hash === '#eco') { sb('tools').click(); setTimeout(() => { const g = $('g-eco'); g && g.scrollIntoView(); }, 300); } } catch (err) {}
 </script>
 <script>
@@ -3147,14 +3107,14 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v139"></script>
-<script src="farmacos-vasoactivos.js?v=v139"></script>
-<script src="ta-ped.js?v=v139"></script>
-<script src="eco.js?v=v139"></script>
-<script src="eco-z.js?v=v139"></script>
-<script src="arr.js?v=v139"></script>
-<script src="ped.js?v=v139"></script>
-<script type="module" src="sim3d.js?v=v139"></script>
+<script src="paciente.js?v=v140"></script>
+<script src="farmacos-vasoactivos.js?v=v140"></script>
+<script src="ta-ped.js?v=v140"></script>
+<script src="eco.js?v=v140"></script>
+<script src="eco-z.js?v=v140"></script>
+<script src="arr.js?v=v140"></script>
+<script src="ped.js?v=v140"></script>
+<script type="module" src="sim3d.js?v=v140"></script>
 <script>
 /* ---------- TA pediátrica (AAP 2017 / Gemelli 1990) ---------- */
 (() => {

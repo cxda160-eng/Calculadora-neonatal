@@ -17,6 +17,7 @@
     insulina: [["#peso", "peso", "g"]],
     nutricion: [["#peso", "peso", "g"]],
     antimicrobianos: [["#pPeso", "peso", "g"], ["#pEG", "eg"], ["#pDias", "dias"]],
+    ductus: [["#pdaPeso", "peso", "g"], ["#pdaDias", "dias"]],
     cardio: [["#zPeso", "peso", "g"], ["#aPeso", "peso", "g"], ["#dPeso", "peso", "g"], ["#pdaPeso", "peso", "g"], ["#pdaDias", "dias"], ["#taEG", "eg"], ["#taDias", "dias"]],
     neo: [["#nPeso", "peso", "g"], ["#nEG", "eg"], ["#nHoras", "horas"]],
     balance: [["#peso", "peso", "g"]],
@@ -129,11 +130,12 @@
     laboratorio: [".res"],
     antimicrobianos: ["#rPac", "#list > *", "#tkBanner", "#tklist details[open]", "#cmpBanner", "#cmplist > .cmp"],
     cardio: ["[id^='r']"],
+    ductus: ["#rPda"],
     neo: [".mod:not([hidden]) .res", ".mod:not([hidden]) tr.sel"],
     crecimiento: ["#rRes", "#rTrend"]
   };
   var TITLES = { infusiones: "Infusiones", electrolitos: "Electrolitos", sedoanalgesia: "Sedoanalgesia", insulina: "Insulina",
-    laboratorio: "Laboratorio", antimicrobianos: "Antimicrobianos", cardio: "Cardiología", neo: "Neonatología clínica", crecimiento: "Crecimiento INTERGROWTH-21st", balance: "Balance hídrico", vafo: "VAFO", ventilacion: "Ventilación convencional" };
+    laboratorio: "Laboratorio", antimicrobianos: "Antimicrobianos", cardio: "Cardiología", ductus: "Ductus arterioso", neo: "Neonatología clínica", crecimiento: "Crecimiento INTERGROWTH-21st", balance: "Balance hídrico", vafo: "VAFO", ventilacion: "Ventilación convencional" };
 
   function visible(el) {
     if (!el || !el.getClientRects().length) return false;
