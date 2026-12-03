@@ -109,30 +109,75 @@ function calcPos(){
 const txt = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
 function tilesOf(id){ const c = $(id); if (!c) return []; return [...c.querySelectorAll('.tile')].map(t => { const k = txt(t.querySelector('.k')), v = txt(t.querySelector('.v')); return k && v && v !== '–' ? `${k} ${v}` : ''; }).filter(Boolean); }
 function informe(){
-  const L = [], pa = (() => { try { return JSON.parse(localStorage.getItem('pac') || '{}'); } catch (e) { return {}; } })();
+  const pa = (() => { try { return JSON.parse(localStorage.getItem('pac') || '{}'); } catch (e) { return {}; } })();
   const d = edadDias(), kg = +pa.kg, talla = num('zTalla') || num('tpT');
   const edad = !isFinite(d) ? '' : d < 60 ? `${Math.floor(d)} días` : d < 730 ? `${Math.floor(d / 30.4375 + 0.01)} meses` : `${Math.floor(d / 365.25 + 0.01)} años`;
-  const bsa = txt($('rBSA')).match(/SC[^·]*?([\d,]+)\s*m²/i);
-  L.push('ECOCARDIOGRAMA');
-  L.push('Paciente: ' + [kg > 0 ? (kg >= 10 ? f(kg, 1) + ' kg' : f(kg * 1000, 0) + ' g') : '', isFinite(talla) ? f(talla, 1) + ' cm' : '', edad, pa.eg && d < 730 ? `EG ${String(pa.eg).replace('.', ',')} sem` : ''].filter(Boolean).join(' · '));
-  const sc = tilesOf('rBSA').find(x => /Haycock|DuBois|Mosteller/i.test(x)); if (sc) L.push('Superficie corporal: ' + sc.replace(/^SC\s*/i, ''));
-  // z-scores
-  const zm = document.querySelector('#sZm [aria-pressed="true"]'); const filas = [];
-  document.querySelectorAll('#zTable tbody tr').forEach(tr => { const i = tr.querySelector('input'); if (!i || !String(i.value).trim()) return; const z = txt(tr.querySelector('.zv')); filas.push(`${txt(tr.cells[0]).replace('🔗', '').trim()}: ${i.value} ${txt(tr.querySelector('.zr'))}${z && z !== '–' ? ` (z ${z})` : ''}`); });
-  if (filas.length) { L.push('', `Dimensiones (z-score ${zm ? txt(zm) : ''}):`); filas.forEach(x => L.push('- ' + x)); }
-  const sec = (t, ids) => { const a = ids.flatMap(tilesOf); if (a.length) { L.push('', t + ':'); a.forEach(x => L.push('- ' + x)); } };
-  sec('Función sistólica del VI', ['rEvi']);
-  if ($('eDisc') && $('eDisc').checked) L.push('- Movimiento septal anómalo: FA y FE por Teichholz no fiables.');
-  const lon = []; ROWS.filter(r => r.id).forEach(r => { const v = num(r.id); if (isFinite(v)) lon.push(`${r.n}: ${String($(r.id).value)} ${r.u} (z ${txt($(r.id + '_z'))})`); });
-  if (lon.length) { L.push('', 'Función longitudinal (z por edad):'); lon.forEach(x => L.push('- ' + x)); }
-  sec('Función diastólica', ['rEdia']); { const vd = tilesOf('rEvd').filter(x => !(lon.length && /^(TAPSE|TAPSV)/.test(x))); if (vd.length) { L.push('', 'Ventrículo derecho:'); vd.forEach(x => L.push('- ' + x)); } } sec('Gasto cardíaco', ['rEgc']); sec('Qp:Qs', ['rQpD', 'rQp']);
-  sec('Doppler y presiones', ['rGrad', 'rPSAP', 'rPAPm', 'rCont']); sec('Presiones de llenado', ['rEpre']); sec('Precarga', ['rEflu']); sec('Índice de Tei', ['rEtei']);
-  const po = PO.map(([id, n]) => { const v = num(id); return v > 0 ? `${n}: ${f(v, 1)} m/s, gradiente pico ${f(4 * v * v, 0)} mmHg` : ''; }).filter(Boolean);
-  ['poIAo', 'poICo'].forEach((id, k) => { const v = $(id) && $(id).value; if (v) po.push(`${k ? 'Insuficiencia del conducto / neopulmonar' : 'Insuficiencia neoaórtica'}: ${v}`); });
-  if (po.length) { L.push('', 'Posoperatorio:'); po.forEach(x => L.push('- ' + x)); }
-  sec('Derrame pericárdico', ['rEder']);
-  if (L.length <= 3) L.push('', '(Sin mediciones cargadas todavía.)');
-  L.push('', 'Generado con la Calculadora Neonatal: revisar y completar la descripción anatómica.');
+  const zrow = ids => { for (const id of ids) { const i = $('z_' + id); if (i && String(i.value).trim()) { const z = txt($('zv_' + id)); return { v: String(i.value).trim(), z: z && z !== '–' && !/falta/.test(z) ? z : '' }; } } return null; };
+  const mz = (r, u = 'mm') => r ? `${r.v.replace('.', ',')} ${u}${r.z ? ` (Z ${r.z})` : ''}` : '';
+  const vel = (...ids) => { for (const id of ids) { const x = num(id); if (x > 0) return ` Vel. ${f(x, 2)} m/s.`; } return ''; };
+  const used = new Set();
+  const take = ids => { const r = zrow(ids); if (r) ids.forEach(i => used.add(i)); return r; };
+  // VI: diámetros y función
+  const ddR = take(['p_lvedd', 'lvidd']), dsR = take(['lvids']);
+  const dd = num('eDd') || (ddR ? parseFloat(ddR.v.replace(',', '.')) : NaN), ds = num('eDs') || (dsR ? parseFloat(dsR.v.replace(',', '.')) : NaN);
+  let viTxt = '', fe = NaN;
+  if (dd > 0) viTxt += ` DDVI ${f(dd, 1)} mm${ddR && ddR.z ? ` (Z ${ddR.z})` : ''}`;
+  if (ds > 0) viTxt += `${viTxt ? ',' : ''} DSVI ${f(ds, 1)} mm${dsR && dsR.z ? ` (Z ${dsR.z})` : ''}`;
+  if (dd > 0 && ds > 0 && ds < dd) { const D = dd / 10, S = ds / 10, vd = 7 / (2.4 + D) * D ** 3, vs = 7 / (2.4 + S) * S ** 3; fe = (vd - vs) / vd * 100; viTxt += `, FA ${f((dd - ds) / dd * 100, 0)} %`; }
+  const vtd = num('eVtd'), vts = num('eVts'); if (vtd > 0 && vts > 0 && vts < vtd) { fe = (vtd - vts) / vtd * 100; viTxt += `, FEY ${f(fe, 0)} % (Simpson)`; } else if (isFinite(fe)) viTxt += `, FEY ${f(fe, 0)} %`;
+  const map = num('l_mapse') || num('eMap'); if (map > 0) viTxt += `, MAPSE ${f(map, 1)} mm${txt($('l_mapse_z')) && txt($('l_mapse_z')) !== '–' ? ` (Z ${txt($('l_mapse_z'))})` : ''}`;
+  // VD
+  let vdTxt = ''; const tap = num('l_tapse') || num('eTap'), tsv = num('l_tsv') || num('eTsv');
+  if (tap > 0) vdTxt += ` TAPSE ${f(tap, 1)} mm${txt($('l_tapse_z')) !== '–' ? ` (Z ${txt($('l_tapse_z'))})` : ''}`;
+  if (tsv > 0) vdTxt += `${vdTxt ? ',' : ''} S′ ${f(tsv, 1)} cm/s${txt($('l_tsv_z')) !== '–' ? ` (Z ${txt($('l_tsv_z'))})` : ''}`;
+  const it = num('dIT'), psvd = it > 0 ? 4 * it * it + (num('dPAD') > 0 ? num('dPAD') : 0) : NaN;
+  // válvulas y vasos
+  const ao = take(['p_ann', 'ava']), mv = take(['p_mvap', 'p_mvlat', 'mva']), tv = take(['p_tvap', 'p_tvlat', 'tva']), pv = take(['p_pvsax', 'p_pvlax', 'pva']), mpa = take(['p_mpa', 'mpa']);
+  const rpa = take(['p_rpa', 'rpa']), lpa = take(['p_lpa', 'lpa']), lmca = take(['p_lmca']), lad = take(['p_lad']), rca = take(['p_rca']);
+  const arch = take(['p_archp', 'tarch']), isth = take(['p_isth', 'isth']);
+  const anillo = (r, nom) => r ? ` ${nom} ${mz(r)}.` : '';
+  const coro = [lmca && `TCI ${mz(lmca)}`, lad && `DA ${mz(lad)}`, rca && `CD ${mz(rca)}`].filter(Boolean).join(', ');
+  const L = [];
+  L.push(`Ecocardiograma Doppler color ${isFinite(d) && d < 28 ? 'neonatal' : 'pediátrico'}`);
+  const pl = [kg > 0 ? (kg >= 10 ? f(kg, 1) + ' kg' : f(kg * 1000, 0) + ' g') : '', isFinite(talla) ? f(talla, 1) + ' cm' : '', edad, pa.eg && d < 730 ? `EG ${String(pa.eg).replace('.', ',')} sem` : ''].filter(Boolean);
+  const sc = tilesOf('rBSA').find(x => /Haycock|DuBois|Mosteller|Costeff/i.test(x)); const zm = document.querySelector('#sZm [aria-pressed="true"]');
+  if (pl.length) L.push(pl.join(' · ') + (sc ? ` · SC ${sc.replace(/^SC\s*/i, '')}` : '') + (zm && used.size ? ` · Z-score ${txt(zm)}` : ''));
+  L.push('');
+  const B = t => L.push('* ' + t);
+  B('Situs solitus. Levocardia.');
+  B('Concordancia aurículo-ventricular y ventrículo-arterial.');
+  B('Retorno venoso pulmonar normal.' + vel('infVP'));
+  B('Retorno venoso sistémico normal.');
+  B('AI y AD normales.');
+  B('Cavidades balanceadas.');
+  B('Septum interauricular íntegro.');
+  B('Válvula mitral competente con patrón Doppler conservado.' + anillo(mv, 'Anillo'));
+  B('Válvula tricúspide competente, patrón Doppler conservado.' + anillo(tv, 'Anillo') + (isFinite(psvd) ? ` IT ${f(it, 1)} m/s, PSVD estimada ${f(psvd, 0)} mmHg.` : ''));
+  B('Ventrículo derecho con dimensiones y contractilidad conservadas.' + (vdTxt ? vdTxt + '.' : ''));
+  B('Ventrículo izquierdo de tamaño y contractilidad conservados.' + (viTxt ? viTxt + '.' : ''));
+  B('Septum interventricular íntegro.');
+  B('Tractos de salida ventriculares libres.');
+  B('Arteria pulmonar competente, flujo anterógrado laminar.' + anillo(pv, 'Anillo') + (mpa ? ` Tronco ${mz(mpa)}.` : '') + vel('infVAP'));
+  B('Ramas pulmonares confluentes de buen calibre.' + (rpa || lpa ? ` ${[rpa && `RPD ${mz(rpa)}`, lpa && `RPI ${mz(lpa)}`].filter(Boolean).join(', ')}.` : ''));
+  B('Válvula aórtica tricúspide, competente, flujo anterógrado laminar.' + anillo(ao, 'Anillo') + vel('infVAo', 'poNeoA'));
+  B('Coronarias: ambas con emergencia habitual, calibre conservado.' + (coro ? ` ${coro}.` : ''));
+  B('Cayado aórtico normal, flujo laminar.' + (arch ? ` Arco ${mz(arch)}.` : '') + (isth ? ` Istmo ${mz(isth)}.` : '') + vel('infVArc', 'poArc'));
+  B('Ductus cerrado.');
+  B('Pericardio libre.');
+  // Otras mediciones (lo que no entró en la plantilla)
+  const otras = [];
+  document.querySelectorAll('#zTable tbody tr').forEach(tr => { const i = tr.querySelector('input'); if (!i || !String(i.value).trim() || used.has(i.id.replace(/^z_/, ''))) return; const z = txt(tr.querySelector('.zv')); otras.push(`${txt(tr.cells[0]).replace('🔗', '').trim()}: ${i.value} ${txt(tr.querySelector('.zr'))}${z && z !== '–' && !/falta/.test(z) ? ` (Z ${z})` : ''}`); });
+  ROWS.filter(r => r.id && !/^l_(tapse|tsv|mapse)$/.test(r.id)).forEach(r => { if (isFinite(num(r.id))) otras.push(`${r.n}: ${String($(r.id).value)} ${r.u} (Z ${txt($(r.id + '_z'))})`); });
+  ['rEdia', 'rEgc', 'rQpD', 'rQp', 'rGrad', 'rEpre', 'rEtei'].forEach(id => tilesOf(id).forEach(x => otras.push(x)));
+  PO.forEach(([id, n]) => { const v = num(id); if (v > 0 && !(id === 'poNeoA' && !num('infVAo')) && !(id === 'poArc' && !num('infVArc'))) otras.push(`${n}: ${f(v, 1)} m/s, gradiente pico ${f(4 * v * v, 0)} mmHg`); });
+  ['poIAo', 'poICo'].forEach((id, k) => { const v = $(id) && $(id).value; if (v) otras.push(`${k ? 'Insuficiencia del conducto / neopulmonar' : 'Insuficiencia neoaórtica'}: ${v}`); });
+  if ($('eDisc') && $('eDisc').checked) otras.push('Movimiento septal anómalo: FA y FE por Teichholz no fiables.');
+  if (otras.length) { L.push('', 'Otras mediciones:'); otras.forEach(x => L.push('* ' + x)); }
+  // Conclusión
+  const alertas = [];
+  if (isFinite(fe) && fe < 55) alertas.push(`función sistólica del VI disminuida (FEY ${f(fe, 0)} %)`);
+  ROWS.filter(r => r.id).forEach(r => { const z = parseFloat(txt($(r.id + '_z')).replace(',', '.').replace('−', '-')); if (isFinite(z) && z <= -2) alertas.push(`${r.n} bajo para la edad (Z ${txt($(r.id + '_z'))})`); });
+  L.push('', 'Conclusión:', 'Sin cardiopatía congénita estructural.', alertas.length ? 'Revisar: ' + alertas.join('; ') + '.' : 'Buena función biventricular.');
   $('infTxt').value = L.join('\n');
 }
 
@@ -144,7 +189,7 @@ function init(){
   window.addEventListener('message', e => { if (e.data && e.data.type === 'pac') setTimeout(calcLon, 80); });
   $('infGen').onclick = informe;
   $('infCopy').onclick = async () => { if (!$('infTxt').value) informe(); try { await navigator.clipboard.writeText($('infTxt').value); $('infCopy').textContent = 'Copiado ✓'; } catch (e) { $('infTxt').select(); document.execCommand && document.execCommand('copy'); $('infCopy').textContent = 'Copiado ✓'; } setTimeout(() => $('infCopy').textContent = 'Copiar', 1600); };
-  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#clr'); if (t) setTimeout(() => { ROWS.filter(r => r.id).forEach(r => { $(r.id).value = ''; }); calcLon(); calcPos(); $('infTxt').value = ''; }, 30); }, true);
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#clr'); if (t) setTimeout(() => { ROWS.filter(r => r.id).forEach(r => { $(r.id).value = ''; }); ['infVP', 'infVAo', 'infVAP', 'infVArc'].forEach(id => $(id) && ($(id).value = '')); calcLon(); calcPos(); $('infTxt').value = ''; }, 30); }, true);
   window.EcoZ = { calcLon, informe };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

@@ -1,6 +1,6 @@
 // Calculadora Neonatal - funcionamiento sin conexión
 // Para una versión nueva usar:  node tools/version.js vNNN  (cambia VERSION y el ?v= de todos los archivos).
-const VERSION = "v140";
+const VERSION = "v141";
 const CACHE = "calc-neonatal-" + VERSION;
 const CORE = ["./", "./index.html", "./infusiones.html", "./electrolitos.html", "./sedoanalgesia.html", "./nutricion.html", "./insulina.html", "./laboratorio.html", "./cardio.html", "./ductus.html", "./antimicrobianos.html", "./neo.html", "./semaforo.css", "./crecimiento.html", "./neofax.html", "./ehi.html", "./fuentes.html", "./balance.html", "./hoja.html", "./vafo.html", "./ventilacion.html", "./neofax-data.js", "./farmacos-vasoactivos.js", "./ta-ped.js", "./farmacos-infusiones.js", "./neofax-index.js", "./paciente.js", "./taketomo.js", "./neofax-atb-2026.js", "./eco.js", "./eco-z.js", "./arr.js", "./ped.js", "./sim3d.js", "./lib/three.module.min.js", "./manifest.webmanifest", "./simvm/index.html",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/icon-maskable-512.png"];

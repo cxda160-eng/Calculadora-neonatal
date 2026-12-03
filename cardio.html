@@ -557,7 +557,13 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   </section>
   <section class="card" id="e-inf">
     <h2>Informe del eco</h2>
-    <p class="hint">Arma el texto con todo lo que cargaste en esta pestaña (paciente, z-scores con el modelo usado, función, Doppler y posoperatorio). Revisalo y completá la descripción anatómica antes de usarlo. No incluye nombre ni datos identificatorios.</p>
+    <p class="hint">Arma el informe con el formato segmentario (situs, conexiones, retornos, cavidades, válvulas, ventrículos, tractos de salida, grandes arterias, coronarias, arco, ductus y pericardio) y le suma las medidas y z-scores que cargaste en esta pestaña. Parte de un <b>eco normal</b>: corregí lo que no corresponda antes de usarlo. No incluye nombre ni datos identificatorios.</p>
+    <div class="grid">
+      <label for="infVP">Vel. venas pulmonares <span class="u">m/s · opc.</span><input id="infVP" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="infVAo">Vel. válvula aórtica <span class="u">m/s · opc.</span><input id="infVAo" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="infVAP">Vel. válvula pulmonar <span class="u">m/s · opc.</span><input id="infVAP" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="infVArc">Vel. cayado aórtico <span class="u">m/s · opc.</span><input id="infVArc" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+    </div>
     <div class="btns"><button type="button" class="btn" id="infGen">Generar informe</button><button type="button" class="btn" id="infCopy">Copiar</button></div>
     <textarea id="infTxt" rows="14" style="width:100%;margin-top:10px;font:13px/1.45 var(--mono);border-radius:12px;padding:10px;border:1px solid var(--line,#e3c9cf)" placeholder="Tocá «Generar informe»."></textarea>
   </section>
@@ -3107,14 +3113,14 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v140"></script>
-<script src="farmacos-vasoactivos.js?v=v140"></script>
-<script src="ta-ped.js?v=v140"></script>
-<script src="eco.js?v=v140"></script>
-<script src="eco-z.js?v=v140"></script>
-<script src="arr.js?v=v140"></script>
-<script src="ped.js?v=v140"></script>
-<script type="module" src="sim3d.js?v=v140"></script>
+<script src="paciente.js?v=v141"></script>
+<script src="farmacos-vasoactivos.js?v=v141"></script>
+<script src="ta-ped.js?v=v141"></script>
+<script src="eco.js?v=v141"></script>
+<script src="eco-z.js?v=v141"></script>
+<script src="arr.js?v=v141"></script>
+<script src="ped.js?v=v141"></script>
+<script type="module" src="sim3d.js?v=v141"></script>
 <script>
 /* ---------- TA pediátrica (AAP 2017 / Gemelli 1990) ---------- */
 (() => {
