@@ -127,7 +127,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     <h2>Paciente</h2>
     <div class="row">
       <label for="peso">Peso (g)
-        <input id="peso" type="number" inputmode="decimal" step="any" value="1000">
+        <input id="peso" type="text" inputmode="decimal" step="any" value="1000">
       </label>
       <div style="display:none;flex-direction:column;gap:4px">
         <span style="font-size:.8rem;color:var(--muted)">Unidad</span>
@@ -163,10 +163,10 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     </div>
     <div class="row">
       <label for="ritmo"><span id="ritmoLbl">ml/kg/día de NP</span>
-        <input id="ritmo" type="number" inputmode="decimal" step="any" value="80">
+        <input id="ritmo" type="text" inputmode="decimal" step="any" value="80">
       </label>
       <label for="horas">Horas de infusión
-        <input id="horas" type="number" inputmode="decimal" step="any" value="24">
+        <input id="horas" type="text" inputmode="decimal" step="any" value="24">
       </label>
     </div>
     <p class="hint" id="ritmoEq"></p>
@@ -209,18 +209,18 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     <label class="check" for="lipOn"><input type="checkbox" id="lipOn" checked> Sumar emulsión lipídica 20 %</label>
     <div class="row" id="lipRow">
       <label for="lipG">Lípidos g/kg/día
-        <input id="lipG" type="number" inputmode="decimal" step="any" value="1">
+        <input id="lipG" type="text" inputmode="decimal" step="any" value="1">
       </label>
       <label for="lipH">Horas de infusión de lípidos
-        <input id="lipH" type="number" inputmode="decimal" step="any" value="24">
+        <input id="lipH" type="text" inputmode="decimal" step="any" value="24">
       </label>
     </div>
     <div class="row">
       <label for="ent">Enteral (ml/kg/día, solo volumen)
-        <input id="ent" type="number" inputmode="decimal" step="any" value="0">
+        <input id="ent" type="text" inputmode="decimal" step="any" value="0">
       </label>
       <label for="otros">Otras infusiones (ml/kg/día)
-        <input id="otros" type="number" inputmode="decimal" step="any" value="0">
+        <input id="otros" type="text" inputmode="decimal" step="any" value="0">
       </label>
     </div>
     <p class="hint">20 % = 0,2 g/ml y 2 kcal/ml. Enteral y otras infusiones solo suman al volumen total de líquidos.</p>
@@ -263,28 +263,28 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   <section class="card">
     <h2>Plan de hidratación parenteral</h2>
     <div class="phStep"><span class="phN">1</span><b>Volumen</b></div>
-    <label for="phV">Volumen del plan (PHP) <span class="u">mL/kg/día</span><input id="phV" type="number" inputmode="decimal" step="any" placeholder="80"></label>
+    <label for="phV">Volumen del plan (PHP) <span class="u">mL/kg/día</span><input id="phV" type="text" inputmode="decimal" step="any" placeholder="80"></label>
     <div id="phSug" class="phSug"></div>
     <div class="phStep"><span class="phN">2</span><b>Glucosa</b></div>
     <div class="seg" id="phGm">
       <button type="button" data-v="fg" aria-pressed="true">Indico flujo (mg/kg/min)</button>
       <button type="button" data-v="pc" aria-pressed="false">Indico dextrosa (%)</button>
     </div>
-    <label for="phG"><span id="phGl">Flujo de glucosa <span class="u">mg/kg/min</span></span><input id="phG" type="number" inputmode="decimal" step="any" placeholder="5"></label>
+    <label for="phG"><span id="phGl">Flujo de glucosa <span class="u">mg/kg/min</span></span><input id="phG" type="text" inputmode="decimal" step="any" placeholder="5"></label>
     <p class="hint" id="phGeq"></p>
     <div class="phStep"><span class="phN">3</span><b>Electrolitos</b> <span class="u">mEq/kg/día · 0 si no lleva</span></div>
     <div class="row3">
-      <label for="phNa">Sodio<input id="phNa" type="number" inputmode="decimal" step="any" placeholder="0"></label>
-      <label for="phK">Potasio<input id="phK" type="number" inputmode="decimal" step="any" placeholder="0"></label>
-      <label for="phCa">Calcio<input id="phCa" type="number" inputmode="decimal" step="any" placeholder="0"></label>
+      <label for="phNa">Sodio<input id="phNa" type="text" inputmode="decimal" step="any" placeholder="0"></label>
+      <label for="phK">Potasio<input id="phK" type="text" inputmode="decimal" step="any" placeholder="0"></label>
+      <label for="phCa">Calcio<input id="phCa" type="text" inputmode="decimal" step="any" placeholder="0"></label>
     </div>
     <details class="phMore"><summary>Opcional: aportes enterales y otras infusiones, horas y dextrosas a mezclar</summary>
       <div class="row">
-        <label for="phEn">Aporte enteral <span class="u">mL/kg/día</span><input id="phEn" type="number" inputmode="decimal" step="any" placeholder="0"></label>
-        <label for="phOt">Otras infusiones (drogas, lavados) <span class="u">mL/día</span><input id="phOt" type="number" inputmode="decimal" step="any" placeholder="0"></label>
+        <label for="phEn">Aporte enteral <span class="u">mL/kg/día</span><input id="phEn" type="text" inputmode="decimal" step="any" placeholder="0"></label>
+        <label for="phOt">Otras infusiones (drogas, lavados) <span class="u">mL/día</span><input id="phOt" type="text" inputmode="decimal" step="any" placeholder="0"></label>
       </div>
       <div class="row">
-        <label for="phH">Horas de infusión<input id="phH" type="number" inputmode="decimal" step="any" placeholder="24"></label>
+        <label for="phH">Horas de infusión<input id="phH" type="text" inputmode="decimal" step="any" placeholder="24"></label>
         <span></span>
       </div>
       <div class="row">
@@ -316,7 +316,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     </div>
     <div class="row">
       <label for="tomas">Tomas por día
-        <input id="tomas" type="number" inputmode="decimal" step="any" value="8">
+        <input id="tomas" type="text" inputmode="decimal" step="any" value="8">
       </label>
       <div></div>
     </div>
@@ -331,7 +331,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     <div id="modBox" hidden style="display:flex;flex-direction:column;gap:12px">
       <div class="row">
         <label for="sobres">Sobres por día
-          <input id="sobres" type="number" inputmode="decimal" step="any" value="1">
+          <input id="sobres" type="text" inputmode="decimal" step="any" value="1">
         </label>
         <div></div>
       </div>
@@ -356,7 +356,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
           </select>
         </label>
         <label for="naConc">Concentración <span style="font-family:var(--mono);font-size:.7rem">mEq/ml</span>
-          <input id="naConc" type="number" inputmode="decimal" step="any" value="3.42" readonly>
+          <input id="naConc" type="text" inputmode="decimal" step="any" value="3.42" readonly>
         </label>
       </div>
       <div class="seg" id="naModo">
@@ -365,7 +365,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
       </div>
       <div class="row">
         <label for="naVal"><span id="naLbl">mEq/kg/día</span>
-          <input id="naVal" type="number" inputmode="decimal" step="any" value="2">
+          <input id="naVal" type="text" inputmode="decimal" step="any" value="2">
         </label>
         <div></div>
       </div>
@@ -386,7 +386,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
           </select>
         </label>
         <label for="caConc">Ca elemental <span style="font-family:var(--mono);font-size:.7rem" id="caCU">mg por sello</span>
-          <input id="caConc" type="number" inputmode="decimal" step="any" value="105" readonly>
+          <input id="caConc" type="text" inputmode="decimal" step="any" value="105" readonly>
         </label>
       </div>
       <div class="row">
@@ -394,12 +394,12 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
           <select id="caUnit" disabled><option value="sello" selected>Sellos / comprimidos</option><option value="ml">Solución (por ml)</option></select>
         </label>
         <label for="caDil" id="caDilL">Disolver 1 sello en <span style="font-family:var(--mono);font-size:.7rem">ml de agua</span>
-          <input id="caDil" type="number" inputmode="decimal" step="any" placeholder="10">
+          <input id="caDil" type="text" inputmode="decimal" step="any" placeholder="10">
         </label>
       </div>
       <div class="row">
         <label for="caVal">Calcio VO <span style="font-family:var(--mono);font-size:.7rem">mg/kg/día</span>
-          <input id="caVal" type="number" inputmode="decimal" step="any" placeholder="0">
+          <input id="caVal" type="text" inputmode="decimal" step="any" placeholder="0">
         </label>
         <div></div>
       </div>
@@ -413,20 +413,20 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
           </select>
         </label>
         <label for="phConc">P elemental <span style="font-family:var(--mono);font-size:.7rem">mg/ml</span>
-          <input id="phConc" type="number" inputmode="decimal" step="any" value="9" readonly>
+          <input id="phConc" type="text" inputmode="decimal" step="any" value="9" readonly>
         </label>
       </div>
       <div class="row">
         <label for="phNaC">Na que aporta <span style="font-family:var(--mono);font-size:.7rem">mEq/ml</span>
-          <input id="phNaC" type="number" inputmode="decimal" step="any" value="0" readonly>
+          <input id="phNaC" type="text" inputmode="decimal" step="any" value="0" readonly>
         </label>
         <label for="phKC">K que aporta <span style="font-family:var(--mono);font-size:.7rem">mEq/ml</span>
-          <input id="phKC" type="number" inputmode="decimal" step="any" value="0.6" readonly>
+          <input id="phKC" type="text" inputmode="decimal" step="any" value="0.6" readonly>
         </label>
       </div>
       <div class="row">
         <label for="phVal">Fósforo VO <span style="font-family:var(--mono);font-size:.7rem">mg/kg/día</span>
-          <input id="phVal" type="number" inputmode="decimal" step="any" placeholder="0">
+          <input id="phVal" type="text" inputmode="decimal" step="any" placeholder="0">
         </label>
         <div></div>
       </div>
@@ -487,6 +487,10 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 <textarea id="clip" aria-hidden="true" tabindex="-1"></textarea>
 
 <script>
+/* v142: campos numéricos como texto (iPhone no deja escribir coma ni punto en type="number" con teclado en español). La coma se convierte en punto al escribir. */
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.tagName==="INPUT"&&/^(decimal|numeric)$/.test(t.inputMode||t.getAttribute("inputmode")||"")&&t.value.includes(",")){const p=t.selectionStart;t.value=t.value.replace(/,/g,".");try{t.setSelectionRange(p,p)}catch(_){}}},true);
+</script>
+<script>
 const NEO={vol:150,glu:12.3,aa:4.5,lip:0,na:1.2,k:0,cl:0,ca:1.8,p:1.8,mg:0,ac:2.61,zn:0,cu:0,se:0,osm:709};
 const FIELDS=[
  ["vol","Volumen","ml"],["glu","Glucosa","g"],["aa","Aminoácidos","g"],["lip","Lípidos en bolsa","g"],
@@ -499,7 +503,7 @@ const PERKG={vol:["Volumen de NP","ml/kg/día"],glu:["Flujo de glucosa","mg/kg/m
 const $=id=>document.getElementById(id);
 const st={unidad:"g",modo:"bolsa"};let last={mlkgd:0,mlh:0};
 const bolsa=$("bolsa");
-FIELDS.forEach(([k,n,u])=>{bolsa.insertAdjacentHTML("beforeend",`<label for="b_${k}"><span id="bn_${k}">${n}</span> <span class="u" id="bu_${k}">${u}</span><input id="b_${k}" type="number" inputmode="decimal" step="any"></label>`)});
+FIELDS.forEach(([k,n,u])=>{bolsa.insertAdjacentHTML("beforeend",`<label for="b_${k}"><span id="bn_${k}">${n}</span> <span class="u" id="bu_${k}">${u}</span><input id="b_${k}" type="text" inputmode="decimal" step="any"></label>`)});
 function setLabels(perkg){FIELDS.forEach(([k,n,u])=>{$("bn_"+k).textContent=perkg?PERKG[k][0]:n;$("bu_"+k).textContent=perkg?PERKG[k][1]:u;});}
 function load(src){FIELDS.forEach(([k])=>$("b_"+k).value=src&&src[k]!==undefined&&src[k]!==""?src[k]:"")}
 // Bolsa: "neo" = Neo Inicio fija (solo lectura) · "man" = carga manual guardada en el dispositivo
@@ -654,14 +658,14 @@ let enResumen="";
 
 function drawComp(){
   $("compTabla").innerHTML=`<thead><tr><th>Leche</th>${NUT.map(([,l])=>`<th>${l}</th>`).join("")}</tr></thead><tbody>`+
-   COMP.map((c,i)=>`<tr><td>${c.id==="otra"?`<input data-ci="${i}" data-k="n" value="${c.n}" style="text-align:left;font-family:var(--body)">`:c.n}</td>${NUT.map(([k])=>`<td><input data-ci="${i}" data-k="${k}" type="number" inputmode="decimal" step="any" value="${c[k]}" aria-label="${c.n} ${k}"></td>`).join("")}</tr>`).join("")+"</tbody>";
-  $("modComp").innerHTML=NUT.map(([k,l])=>`<label for="mc_${k}">${l.replace(" g"," (g)").replace(" mEq"," (mEq)").replace(" mg"," (mg)")}<input id="mc_${k}" data-mk="${k}" type="number" inputmode="decimal" step="any" value="${MOD[k]}"></label>`).join("");
+   COMP.map((c,i)=>`<tr><td>${c.id==="otra"?`<input data-ci="${i}" data-k="n" value="${c.n}" style="text-align:left;font-family:var(--body)">`:c.n}</td>${NUT.map(([k])=>`<td><input data-ci="${i}" data-k="${k}" type="text" inputmode="decimal" step="any" value="${c[k]}" aria-label="${c.n} ${k}"></td>`).join("")}</tr>`).join("")+"</tbody>";
+  $("modComp").innerHTML=NUT.map(([k,l])=>`<label for="mc_${k}">${l.replace(" g"," (g)").replace(" mEq"," (mEq)").replace(" mg"," (mg)")}<input id="mc_${k}" data-mk="${k}" type="text" inputmode="decimal" step="any" value="${MOD[k]}"></label>`).join("");
 }
 function drawRows(){
   const lbl=enSt.modo==="mlkg"?"ml/kg/día":"ml por toma";
   $("enRows").innerHTML=rows.map((r,i)=>`<div class="enrow">
     <label for="em_${i}">Leche ${rows.length>1?i+1:""}<select id="em_${i}" data-ri="${i}">${COMP.map(c=>`<option value="${c.id}"${c.id===r.m?" selected":""}>${c.n}</option>`).join("")}</select></label>
-    <label for="ev_${i}">${lbl}<input id="ev_${i}" data-ri="${i}" type="number" inputmode="decimal" step="any" value="${r.v}" placeholder="0"></label>
+    <label for="ev_${i}">${lbl}<input id="ev_${i}" data-ri="${i}" type="text" inputmode="decimal" step="any" value="${r.v}" placeholder="0"></label>
     ${rows.length>1?`<button type="button" class="x" data-del="${i}" aria-label="Quitar leche ${i+1}">×</button>`:"<span></span>"}
     <div class="eq" id="eq_${i}"></div></div>`).join("");
   $("enAdd").hidden=rows.length>=4;
@@ -975,6 +979,6 @@ drawComp();drawRows();
 try{const mm=localStorage.getItem("nut_mod");if(mm==="en"||mm==="tot")$("modulo").querySelector(`[data-v="${mm}"]`).click();}catch(e){}
 calc();
 </script>
-<script src="paciente.js?v=v141"></script>
+<script src="paciente.js?v=v142"></script>
 </body>
 </html>

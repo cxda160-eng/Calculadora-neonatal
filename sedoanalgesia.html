@@ -51,7 +51,7 @@ section.on{display:block}
 .card h3{margin:12px 0 6px;font-size:.95rem}
 label{display:block;font-size:.82rem;color:var(--muted);margin:8px 0 4px}
 input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:1rem;background:var(--field);color:var(--ink);font-family:inherit}
-input[type=number]{font-family:var(--font-num)}
+input[inputmode=decimal],input[inputmode=numeric]{font-family:var(--font-num)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
@@ -115,7 +115,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 <div class="card">
   <div class="row">
     <div><label for="peso">Peso (g)</label><input id="peso" type="text" inputmode="numeric" autocomplete="off" value="1000"></div>
-    <div><label for="eg">Edad gestacional (semanas)</label><input id="eg" type="number" step="1" min="22" max="44" value="30"></div>
+    <div><label for="eg">Edad gestacional (semanas)</label><input id="eg" type="text" step="1" min="22" max="44" value="30"></div>
   </div>
   <div class="small" id="egTxt" style="margin-top:6px"></div>
 </div>
@@ -155,7 +155,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
       <option value="morVO">Morfina VO (mcg/kg/dosis)</option>
     </select>
     <div class="row">
-      <div><label id="opDoseLbl">Dosis</label><input id="opDose" type="number" step="0.1" value="1"></div>
+      <div><label id="opDoseLbl">Dosis</label><input id="opDose" type="text" step="0.1" value="1"></div>
       <div id="opIntWrap"><label>Intervalo (h)</label><select id="opInt"><option>3</option><option selected>4</option><option>6</option><option>8</option></select></div>
     </div>
     <label>Convertir a</label>
@@ -200,7 +200,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   <div class="card">
     <h2>Benzodiacepinas: Midazolam IV continuo → Lorazepam enteral</h2>
     <label>Midazolam actual (mg/kg/h)</label>
-    <input id="midRate" type="number" step="0.01" value="0.05">
+    <input id="midRate" type="text" step="0.01" value="0.05">
     <div id="bzOut"></div>
   </div>
 
@@ -231,8 +231,8 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
       <option value="mg/kg/dosis ">Lorazepam</option>
     </select>
     <div class="row">
-      <div><label>Dosis inicial (<span id="wUnit">mcg/kg/h</span>)</label><input id="wDose" type="number" step="0.01" value="2"></div>
-      <div><label>Días de exposición</label><input id="wDays" type="number" step="1" value="7"></div>
+      <div><label>Dosis inicial (<span id="wUnit">mcg/kg/h</span>)</label><input id="wDose" type="text" step="0.01" value="2"></div>
+      <div><label>Días de exposición</label><input id="wDays" type="text" step="1" value="7"></div>
     </div>
     <div id="wOut"></div>
   </div>
@@ -330,6 +330,10 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 <footer>Herramienta de apoyo. No reemplaza el criterio clínico ni la doble verificación de enfermería/farmacia. Verificá siempre dosis, dilución y bomba.</footer>
 
 <script>
+/* v142: campos numéricos como texto (iPhone no deja escribir coma ni punto en type="number" con teclado en español). La coma se convierte en punto al escribir. */
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.tagName==="INPUT"&&/^(decimal|numeric)$/.test(t.inputMode||t.getAttribute("inputmode")||"")&&t.value.includes(",")){const p=t.selectionStart;t.value=t.value.replace(/,/g,".");try{t.setSelectionRange(p,p)}catch(_){}}},true);
+</script>
+<script>
 // ---------- utilidades ----------
 const $ = id => document.getElementById(id);
 const r2 = x => (Math.round(x*100)/100).toLocaleString('es-AR',{maximumFractionDigits:2});
@@ -419,10 +423,10 @@ function renderCalcBody(reset){
   const unit = m.u+'/kg/'+(m.prep?'h':'dosis');
   const prevDose = reset ? m.def() : num('dose');
   let html = `<label for="dose">Dosis (${unit}) <span class="pill">protocolo: ${lo===hi?lo:lo+' – '+hi}</span></label>
-    <input id="dose" type="number" step="${m.u==='mg'?0.005:0.1}" value="${prevDose}">`;
+    <input id="dose" type="text" step="${m.u==='mg'?0.005:0.1}" value="${prevDose}">`;
   if(m.prep){
     html += `<label>Jeringa (mL)</label><div class="seg" id="syr"><button data-v="12">12</button><button data-v="24" class="on">24</button><button data-v="48">48</button></div>
-      <label>…o fijá el goteo (mL/h) y calculo la dosis</label><input id="rateIn" type="number" step="0.01" placeholder="opcional">`;
+      <label>…o fijá el goteo (mL/h) y calculo la dosis</label><input id="rateIn" type="text" step="0.01" placeholder="opcional">`;
   }
   html += `<div id="calcOut"></div>`;
   $('calcBody').innerHTML = html;
@@ -842,7 +846,7 @@ $('eg').addEventListener('input',refreshAll);
 
 fillDrugs(); fillProcs(); renderDil(); egInfo(); renderModes(); updOpLbl(); renderNP(); renderFN(); renderFNLog(); renderWAT(); renderWATLog(); refreshAll();
 </script>
-<script src="farmacos-infusiones.js?v=v141"></script>
-<script src="paciente.js?v=v141"></script>
+<script src="farmacos-infusiones.js?v=v142"></script>
+<script src="paciente.js?v=v142"></script>
 </body>
 </html>
