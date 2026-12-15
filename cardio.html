@@ -421,7 +421,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   </div>
   <section class="card" id="e-dia">
     <h2>Función diastólica del VI</h2>
-    <p class="hint">Doppler pulsado en las puntas de la mitral (A4C). E′ con Doppler tisular en el anillo mitral lateral.</p>
+    <p class="hint">Doppler pulsado en las puntas de la mitral (A4C). E′ con Doppler tisular en el anillo mitral lateral. <a href="#dvBox" class="ego" data-dv="mi">📈 Ver trazado mitral</a> · <a href="#dvBox" class="ego" data-dv="tdi">TDI</a> · <a href="#dvBox" class="ego" data-dv="vp">Vena pulmonar</a></p>
     <div class="grid">
       <label for="eE">Onda E <span class="u">m/s</span><input id="eE" inputmode="decimal" autocomplete="off" placeholder="0,6"></label>
       <label for="eA">Onda A <span class="u">m/s</span><input id="eA" inputmode="decimal" autocomplete="off" placeholder="0,7"></label>
@@ -452,7 +452,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   </section>
   <section class="card" id="e-lon">
     <h2>Función longitudinal: z por edad</h2>
-    <p class="hint">TAPSE, MAPSE y Doppler tisular comparados con niños sanos de la misma edad (la edad sale de la barra del paciente). Las medidas con 🔗 se comparten con Función sistólica y Ventrículo derecho.</p>
+    <p class="hint">TAPSE, MAPSE y Doppler tisular comparados con niños sanos de la misma edad (la edad sale de la barra del paciente). Las medidas con 🔗 se comparten con Función sistólica y Ventrículo derecho. <a href="#dvBox" class="ego" data-dv="tap">📈 Ver modo M del TAPSE</a> · <a href="#dvBox" class="ego" data-dv="tdi">TDI del VI</a> · <a href="#dvBox" class="ego" data-dv="tdi:vd">TDI del VD</a></p>
     <div class="tablewrap" style="overflow-x:auto"><table class="zt" id="lonT"></table></div>
     <div class="res" id="rElon"></div>
     <p class="hint">Referencias: TAPSE — Koestenberger y col., J Am Soc Echocardiogr 2009 (640 niños, 0–18 años); MAPSE — Koestenberger y col., Am Heart J 2012 (558 niños); S′ del VD (TAPSV) — Koestenberger y col., Am J Cardiol 2012; S′, e′ y a′ septal y lateral del VI, e′ y a′ del VD — Eidem y col., J Am Soc Echocardiogr 2004 (por grupo de edad). Valores cotejados con Parameter(z) y EchoZ. Tras cirugía cardíaca con bypass y pericardiotomía, el TAPSE y la S′ del VD bajan sin que eso implique disfunción global.</p>
@@ -482,7 +482,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     <p class="hint"><a href="#dvBox" class="ego" data-dv="ip">📈 Ver trazado de IP (proto y tele)</a></p>
     <div class="res" id="rPAPm"></div>
     <p class="hint">PAP media ≈ 4 × v² de la IP protodiastólica + presión de AD. PAP diastólica ≈ 4 × v² de la IP telediastólica + presión de AD. Si hay PSAP estimada por IT, también se muestra la PAP media por la fórmula de Chemla (0,61 × PSAP + 2). Normal: PAP media &lt; 20 mmHg (fuera del período neonatal inmediato).</p>
-    <details class="ac" id="dvBox"><summary>📈 Trazados Doppler interactivos: dónde medir</summary><div class="abody" style="display:flex;flex-direction:column;gap:8px;padding:0 12px 12px">
+    <details class="ac" id="dvBox"><summary>📈 Trazados Doppler y modo M interactivos: dónde medir</summary><div class="abody" style="display:flex;flex-direction:column;gap:8px;padding:0 12px 12px">
       <div class="seg" id="dvSeg"></div>
       <div class="seg" id="dvSub" hidden></div>
       <div style="font-weight:700;font-size:.88rem" id="dvTitle"></div>
@@ -3125,15 +3125,15 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v145"></script>
-<script src="farmacos-vasoactivos.js?v=v145"></script>
-<script src="ta-ped.js?v=v145"></script>
-<script src="eco.js?v=v145"></script>
-<script src="eco-z.js?v=v145"></script>
-<script src="doppler-viz.js?v=v145"></script>
-<script src="arr.js?v=v145"></script>
-<script src="ped.js?v=v145"></script>
-<script type="module" src="sim3d.js?v=v145"></script>
+<script src="paciente.js?v=v146"></script>
+<script src="farmacos-vasoactivos.js?v=v146"></script>
+<script src="ta-ped.js?v=v146"></script>
+<script src="eco.js?v=v146"></script>
+<script src="eco-z.js?v=v146"></script>
+<script src="doppler-viz.js?v=v146"></script>
+<script src="arr.js?v=v146"></script>
+<script src="ped.js?v=v146"></script>
+<script type="module" src="sim3d.js?v=v146"></script>
 <script>
 /* ---------- TA pediátrica (AAP 2017 / Gemelli 1990) ---------- */
 (() => {
