@@ -130,6 +130,7 @@ function informe(){
   let vdTxt = ''; const tap = num('l_tapse') || num('eTap'), tsv = num('l_tsv') || num('eTsv');
   if (tap > 0) vdTxt += ` TAPSE ${f(tap, 1)} mm${txt($('l_tapse_z')) !== '–' ? ` (Z ${txt($('l_tapse_z'))})` : ''}`;
   if (tsv > 0) vdTxt += `${vdTxt ? ',' : ''} S′ ${f(tsv, 1)} cm/s${txt($('l_tsv_z')) !== '–' ? ` (Z ${txt($('l_tsv_z'))})` : ''}`;
+  { const fd = num('eFacD'), fs = num('eFacS'); if (fd > 0 && fs > 0 && fs < fd) vdTxt += `${vdTxt ? ',' : ''} FAC ${f((fd - fs) / fd * 100, 0)} %`; }
   const it = num('dIT'), psvd = it > 0 ? 4 * it * it + (num('dPAD') > 0 ? num('dPAD') : 0) : NaN;
   // válvulas y vasos
   const ao = take(['p_ann', 'ava']), mv = take(['p_mvap', 'p_mvlat', 'mva']), tv = take(['p_tvap', 'p_tvlat', 'tva']), pv = take(['p_pvsax', 'p_pvlax', 'pva']), mpa = take(['p_mpa', 'mpa']);

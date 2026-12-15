@@ -441,6 +441,8 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
       <label for="eAvd">Área VD <span class="u">cm² · A4C</span><input id="eAvd" inputmode="decimal" autocomplete="off" placeholder="—"></label>
       <label for="eAvi">Área VI <span class="u">cm² · A4C</span><input id="eAvi" inputmode="decimal" autocomplete="off" placeholder="—"></label>
       <label for="eD1">D1 VI <span class="u">mm · ant-inf</span><input id="eD1" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="eFacD">Área telediastólica del VD <span class="u">cm² · A4C focalizada en VD</span><input id="eFacD" inputmode="decimal" autocomplete="off" placeholder="—"></label>
+      <label for="eFacS">Área telesistólica del VD <span class="u">cm² · A4C focalizada en VD</span><input id="eFacS" inputmode="decimal" autocomplete="off" placeholder="—"></label>
       <label for="eD2">D2 VI <span class="u">mm · septo-pared</span><input id="eD2" inputmode="decimal" autocomplete="off" placeholder="—"></label>
       <label for="eTap">TAPSE <span class="u">mm</span><input id="eTap" inputmode="decimal" autocomplete="off" placeholder="—"></label>
       <label for="eTsv">TAPSV <span class="u">cm/s · DTI</span><input id="eTsv" inputmode="decimal" autocomplete="off" placeholder="—"></label>
@@ -3113,14 +3115,14 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v142"></script>
-<script src="farmacos-vasoactivos.js?v=v142"></script>
-<script src="ta-ped.js?v=v142"></script>
-<script src="eco.js?v=v142"></script>
-<script src="eco-z.js?v=v142"></script>
-<script src="arr.js?v=v142"></script>
-<script src="ped.js?v=v142"></script>
-<script type="module" src="sim3d.js?v=v142"></script>
+<script src="paciente.js?v=v143"></script>
+<script src="farmacos-vasoactivos.js?v=v143"></script>
+<script src="ta-ped.js?v=v143"></script>
+<script src="eco.js?v=v143"></script>
+<script src="eco-z.js?v=v143"></script>
+<script src="arr.js?v=v143"></script>
+<script src="ped.js?v=v143"></script>
+<script type="module" src="sim3d.js?v=v143"></script>
 <script>
 /* ---------- TA pediátrica (AAP 2017 / Gemelli 1990) ---------- */
 (() => {
@@ -3210,7 +3212,6 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
     ['daD', 'cLvot', 'eTs'],                 // anillo aórtico / TSVI (mm); la fila de z-scores se vincula aparte (la tabla se rearma al cambiar de modelo)
     ['daV', 'cVtiL', 'eIvt'],                // VTI aórtico (cm)
     ['dFC', 'eFc'],                          // FC del eco
-    ['eDd', 'z_p_lvedd'],                    // DdVI (mm)
     ['dTA', 'taS', 'tpS'],                   // TA sistólica
     ['taD', 'tpD'],                          // TA diastólica
     ['zTalla', 'tpT'],                       // talla
@@ -3229,15 +3230,19 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
     });
   });
 
-  // 2b) TSVI ↔ fila «Anillo aórtico / TSVI» de los z-scores (PHN o Detroit; la tabla se rearma al cambiar de modelo)
+  // 2b) Medidas de eco ↔ filas de la tabla de z-scores (PHN o Detroit; la tabla se rearma al cambiar de modelo)
+  //     TSVI ↔ «Anillo aórtico / TSVI»; DdVI y DsVI de «Función sistólica del VI» ↔ sus filas de z-scores. Se copian al instante en los dos sentidos.
+  const ZP = [['daD', ['p_ann', 'ava']], ['eDd', ['p_lvedd', 'lvidd']], ['eDs', ['lvids']]];
   let zb = false;
-  window.zLinkHook = () => {
-    const z = $('z_p_ann') || $('z_ava'), d = $('daD'); if (!z || !d) return;
+  const zOf = ids => ids.map(i => $('z_' + i)).find(Boolean);
+  const cp = (from, to) => { if (!from || !to || zb || to.value === from.value) return; zb = true; try { to.value = from.value; fire(to); } finally { zb = false; } };
+  window.zLinkHook = () => ZP.forEach(([src, ids]) => {
+    const z = zOf(ids), d = $(src); if (!z || !d) return;
     const zl = z.closest('tr'); if (zl) zl.classList.add('lnk');
-    if (d.value && z.value !== d.value) { zb = true; try { z.value = d.value; fire(z); } finally { zb = false; } }
-    z.addEventListener('input', () => { if (zb) return; zb = true; try { if (d.value !== z.value) { d.value = z.value; fire(d); } } finally { zb = false; } });
-  };
-  $('daD') && $('daD').addEventListener('input', () => { if (zb) return; const z = $('z_p_ann') || $('z_ava'); if (z && z.value !== $('daD').value) { zb = true; try { z.value = $('daD').value; fire(z); } finally { zb = false; } } });
+    if (d.value) cp(d, z); else if (z.value) cp(z, d);
+    z.addEventListener('input', () => cp(z, d));
+  });
+  ZP.forEach(([src, ids]) => { const d = $(src); if (d) { const l = d.closest('label'); if (l) l.classList.add('lnk'); d.addEventListener('input', () => cp(d, zOf(ids))); } });
   window.zLinkHook();
 
   // 3) Grupo de edad del ECG, del enfoque de taquicardia y del QTc según los días de vida del paciente

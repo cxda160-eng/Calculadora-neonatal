@@ -207,11 +207,24 @@ function cVD(){
   if (d1 > 0 && d2 > 0) a.push(tile('Excentricidad', f(d1 / d2, 2), 'Normal ≈ 1'));
   if (tap > 0) a.push(tile('TAPSE', `${f(tap / 10,2)}<small>cm</small>`));
   if (tsv > 0) a.push(tile('TAPSV', `${f(tsv,1)}<small>cm/s</small>`, 'Normal &gt; 10'));
+  const fd = num('eFacD'), fs = num('eFacS'); let fac = NaN, facZ = NaN, facRef = '';
+  if (fd > 0 && fs > 0 && fs < fd) {
+    fac = (fd - fs) / fd * 100;
+    const pa = pac(), d = isFinite(num('taDias')) ? num('taDias') : pa.dias;
+    if (pa.kg > 0 && isFinite(d) && d < 3) { const m = 48.0 - 6.30 * pa.kg; facZ = (fac - m) / 6.67; facRef = `Esperado ${f(m,0)} % (${f(m - 2 * 6.67,0)}–${f(m + 2 * 6.67,0)}) · z ${facZ > 0 ? '+' : ''}${f(facZ,2)}`; }
+    else facRef = 'Normal ≥ 35 %';
+    a.push(tile('FAC del VD', `${f(fac,0)}<small>%</small>`, facRef, true));
+  }
   if (a.length) h = tiles(a);
   if (avd > 0 && avi > 0) { const r = avd / avi; const [c, t] = grade(r, [[0.6,'ok','VD de tamaño normal'],[0.9,'warn','Dilatación moderada del VD'],[Infinity,'crit','Dilatación grave del VD']]); h += pill(c, `Relación de áreas ${f(r,2)}: ${t}.`); }
   if (d1 > 0 && d2 > 0) { const r = d1 / d2; h += pill(r > 1.1 ? 'warn' : 'ok', r > 1.1 ? 'Índice de excentricidad &gt; 1: el septo se desplaza hacia el VI (sobrecarga de presión o de volumen del VD).' : 'Índice de excentricidad cercano a 1: VI circular.'); }
   if (tap > 0) h += pill('info', 'El TAPSE normal depende de la edad y la superficie corporal: compará con la tabla de referencia pediátrica del documento.');
   if (tsv > 0) h += pill(tsv > 10 ? 'ok' : 'warn', tsv > 10 ? 'TAPSV normal.' : 'TAPSV ≤ 10 cm/s: función sistólica del VD disminuida.');
+  if (fd > 0 && fs > 0 && fs >= fd) h += pill('crit', '<b>¿Están invertidas?</b> El área telesistólica del VD debe ser menor que la telediastólica.');
+  else if (isFinite(fac)) {
+    if (isFinite(facZ)) h += pill(facZ <= -2 ? 'warn' : 'ok', `FAC = (área diastólica − área sistólica) ÷ área diastólica. Recién nacido de 1–2 días: referencia por peso de Jain y col. (J Am Soc Echocardiogr 2014; 50 neonatos de término)${facZ <= -2 ? ': por debajo de z −2, función sistólica del VD disminuida.' : ': dentro de lo esperado.'}`);
+    else h += pill(fac < 35 ? 'warn' : 'ok', `FAC = (área diastólica − área sistólica) ÷ área diastólica. ${fac < 35 ? 'FAC &lt; 35 %: función sistólica del VD disminuida.' : 'FAC ≥ 35 %: función sistólica del VD conservada.'} El corte de 35 % es de adultos (ASE 2015); en niños no hay valores por edad validados, interpretarlo junto con TAPSE y S′ (z por edad).`);
+  }
   if (septo) h += pill(septo === 'I' ? 'ok' : septo === 'II' ? 'warn' : 'crit', {I:'Septo tipo I: abomba hacia el VD. Presión del VI mayor que la del VD (normal).', II:'Septo tipo II: aplanado. Presiones de VD y VI similares.', III:'Septo tipo III: abomba hacia el VI. Presión del VD suprasistémica.', P:'Movimiento paradójico: normal en diástole pero hacia el VI en sístole. La presión del VD supera a la del VI en sístole.'}[septo]);
   $('rEvd').innerHTML = h || empty('Cargá alguna medida del VD o elegí la posición del septo.');
 }
