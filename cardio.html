@@ -472,14 +472,24 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
       <label for="dCIV">Por CIV izq → der <span class="u">v pico m/s</span><input id="dCIV" inputmode="decimal" autocomplete="off" placeholder="—"></label>
       <label for="dDA">Por ductus izq → der <span class="u">v pico sist. m/s</span><input id="dDA" inputmode="decimal" autocomplete="off" placeholder="—"></label>
     </div>
+    <p class="hint"><a href="#dvBox" class="ego" data-dv="it">📈 Ver trazado de IT</a> · <a href="#dvBox" class="ego" data-dv="civ">CIV</a> · <a href="#dvBox" class="ego" data-dv="da">Ductus</a></p>
     <div class="res" id="rPSAP"></div>
     <h3>Presión pulmonar media y diastólica (insuficiencia pulmonar)</h3>
     <div class="grid">
       <label for="dIPp">IP protodiastólica <span class="u">v pico m/s</span><input id="dIPp" inputmode="decimal" autocomplete="off" placeholder="—"></label>
       <label for="dIPf">IP telediastólica <span class="u">v final m/s</span><input id="dIPf" inputmode="decimal" autocomplete="off" placeholder="—"></label>
     </div>
+    <p class="hint"><a href="#dvBox" class="ego" data-dv="ip">📈 Ver trazado de IP (proto y tele)</a></p>
     <div class="res" id="rPAPm"></div>
     <p class="hint">PAP media ≈ 4 × v² de la IP protodiastólica + presión de AD. PAP diastólica ≈ 4 × v² de la IP telediastólica + presión de AD. Si hay PSAP estimada por IT, también se muestra la PAP media por la fórmula de Chemla (0,61 × PSAP + 2). Normal: PAP media &lt; 20 mmHg (fuera del período neonatal inmediato).</p>
+    <details class="ac" id="dvBox"><summary>📈 Trazados Doppler interactivos: dónde medir</summary><div class="abody" style="display:flex;flex-direction:column;gap:8px;padding:0 12px 12px">
+      <div class="seg" id="dvSeg"></div>
+      <div class="seg" id="dvSub" hidden></div>
+      <div style="font-weight:700;font-size:.88rem" id="dvTitle"></div>
+      <div id="dvSvg"></div>
+      <p class="hint" id="dvTxt"></p>
+      <p class="hint">Trazados esquemáticos dibujados por la app con fines didácticos (no son imágenes de pacientes). Velocidad hacia el transductor arriba de la línea de base.</p>
+    </div></details>
     <h3>Área valvular por ecuación de continuidad</h3>
     <div class="grid">
       <label for="cLvot">Diámetro del tracto de salida <span class="u">mm</span><input id="cLvot" inputmode="decimal" autocomplete="off" placeholder="7"></label>
@@ -1690,7 +1700,7 @@ $('sView').querySelectorAll('button').forEach(b => b.onclick = () => { const v =
 
 // ---------- Ejemplo y limpiar ----------
 $('ej').onclick = () => { $('zPeso').value = '3200'; $('zTalla').value = '50'; if ($('z_p_ann')) { $('z_p_ann').value = '5'; $('z_p_lad').value = '1,4'; } zcalc(); cor(); $('vDopa').value = '5'; $('vAdre').value = '0,05'; $('vMil').value = '0,5'; vis(); S.age = 'neo'; S.sex = 'm'; S.unit = 'ms'; S.hr = 'fc'; syncSeg(); $('qt').value = '300'; $('fc').value = '150'; $('rr').value = ''; $('qrs').value = '60'; manualQTc = false; calc(); };
-$('clr').onclick = () => { VIS_IN.forEach(([id]) => $(id).value = ''); vis(); ['taS','taD','taM'].forEach(id => $(id).value = ''); ta(); ['eI','eF','zPeso','zTalla','cZ','cMm','qAo','qVm','qVp','qAp','aPeso','hRate','hLab','eDose','eXa','dV','dTA','dIT','dCIV','dDA','dIPp','dIPf','cLvot','cVtiL','cVtiV','cBsa','dpD','dpV','daD','daV','dFC','dPeso'].forEach(id => $(id).value = ''); qp(); qpd(); ac(); dop(); papm(); cont(); eje(); NROWS.forEach(([k]) => $('n_' + k).value = ''); ['nTV1','nQR','nStrain','nQ6'].forEach(id => $(id).checked = false); normEval(); zRows().filter(d => !d.g).forEach(d => $('z_' + d.id).value = ''); zcalc(); cor(); ['qt','fc','rr','qrs'].forEach(id => $(id).value = ''); manualQTc = false; $('crit').innerHTML = ''; buildCrit(); calc(); };
+$('clr').onclick = () => { VIS_IN.forEach(([id]) => $(id).value = ''); vis(); ['taS','taD','taM'].forEach(id => $(id).value = ''); ta(); ['eI','eF','zPeso','zTalla','cZ','cMm','qAo','qVm','qVp','qAp','aPeso','hRate','hLab','eDose','eXa','dV','dTA','dIT','dCIV','dDA','dIPp','dIPf','cLvot','cVtiL','cVtiV','cBsa','dpD','dpV','daD','daV','dFC','dPeso'].forEach(id => $(id).value = ''); qp(); qpd(); ac(); dop(); papm(); window.dvRedraw && dvRedraw(); cont(); eje(); NROWS.forEach(([k]) => $('n_' + k).value = ''); ['nTV1','nQR','nStrain','nQ6'].forEach(id => $(id).checked = false); normEval(); zRows().filter(d => !d.g).forEach(d => $('z_' + d.id).value = ''); zcalc(); cor(); ['qt','fc','rr','qrs'].forEach(id => $(id).value = ''); manualQTc = false; $('crit').innerHTML = ''; buildCrit(); calc(); };
 ['qt','fc','rr','qrs','vel'].forEach(id => $(id).addEventListener('input', () => { manualQTc = false; calc(); }));
 $('sVer').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { manualQTc = false; buildCrit(); calc(); }));
 $('sSex').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { manualQTc = false; autoQTc(); score(); }));
@@ -3115,14 +3125,15 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v144"></script>
-<script src="farmacos-vasoactivos.js?v=v144"></script>
-<script src="ta-ped.js?v=v144"></script>
-<script src="eco.js?v=v144"></script>
-<script src="eco-z.js?v=v144"></script>
-<script src="arr.js?v=v144"></script>
-<script src="ped.js?v=v144"></script>
-<script type="module" src="sim3d.js?v=v144"></script>
+<script src="paciente.js?v=v145"></script>
+<script src="farmacos-vasoactivos.js?v=v145"></script>
+<script src="ta-ped.js?v=v145"></script>
+<script src="eco.js?v=v145"></script>
+<script src="eco-z.js?v=v145"></script>
+<script src="doppler-viz.js?v=v145"></script>
+<script src="arr.js?v=v145"></script>
+<script src="ped.js?v=v145"></script>
+<script type="module" src="sim3d.js?v=v145"></script>
 <script>
 /* ---------- TA pediátrica (AAP 2017 / Gemelli 1990) ---------- */
 (() => {
