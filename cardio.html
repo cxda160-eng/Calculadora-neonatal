@@ -73,7 +73,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 /* Tabla de z-scores */
 table.zt{width:100%;border-collapse:collapse;font-size:.85rem}
 .taTag{display:inline-block;font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:4px;white-space:nowrap}.taTag.ok{background:#e3f4e8;color:#1e6b38}.taTag.warn,.taTag.low{background:#fdf0d5;color:#8a5a00}.taTag.crit{background:#fde2e0;color:#a61b12}
-.zt th{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.zt th{overflow-wrap:normal;white-space:nowrap;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
 .zt th:first-child,.zt td:first-child{text-align:left}
 .zt td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .zt td:first-child{font-family:var(--body);white-space:normal}
@@ -3125,15 +3125,15 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v146"></script>
-<script src="farmacos-vasoactivos.js?v=v146"></script>
-<script src="ta-ped.js?v=v146"></script>
-<script src="eco.js?v=v146"></script>
-<script src="eco-z.js?v=v146"></script>
-<script src="doppler-viz.js?v=v146"></script>
-<script src="arr.js?v=v146"></script>
-<script src="ped.js?v=v146"></script>
-<script type="module" src="sim3d.js?v=v146"></script>
+<script src="paciente.js?v=v147"></script>
+<script src="farmacos-vasoactivos.js?v=v147"></script>
+<script src="ta-ped.js?v=v147"></script>
+<script src="eco.js?v=v147"></script>
+<script src="eco-z.js?v=v147"></script>
+<script src="doppler-viz.js?v=v147"></script>
+<script src="arr.js?v=v147"></script>
+<script src="ped.js?v=v147"></script>
+<script type="module" src="sim3d.js?v=v147"></script>
 <script>
 /* ---------- TA pediátrica (AAP 2017 / Gemelli 1990) ---------- */
 (() => {
