@@ -400,7 +400,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
         <label for="dpV">VTI pulmonar <span class="u">cm</span><input id="dpV" inputmode="decimal" autocomplete="off" placeholder="14"></label>
       </div>
       <div class="res" id="rQpD"></div>
-      <p class="hint">Volumen latido = 0,785 × diámetro² × VTI. Qp:Qs = VL pulmonar ÷ VL aórtico en CIA o CIV. En el ductus se invierte: el tracto aórtico mide el Qp (el VI recibe todo el retorno pulmonar) y el pulmonar mide el Qs. Medir el anillo en sístole, de bisagra a bisagra, y el VTI con la muestra en el mismo nivel. No es confiable con insuficiencia valvular significativa, obstrucción del tracto de salida o más de un cortocircuito.</p>
+      <p class="hint"><a href="#dvBox" class="ego" data-dv="vti">📈 Ver trazado del VTI aórtico</a> · <a href="#dvBox" class="ego" data-dv="vti:pu">pulmonar</a>. Volumen latido = 0,785 × diámetro² × VTI. Qp:Qs = VL pulmonar ÷ VL aórtico en CIA o CIV. En el ductus se invierte: el tracto aórtico mide el Qp (el VI recibe todo el retorno pulmonar) y el pulmonar mide el Qs. Medir el anillo en sístole, de bisagra a bisagra, y el VTI con la muestra en el mismo nivel. No es confiable con insuficiencia valvular significativa, obstrucción del tracto de salida o más de un cortocircuito.</p>
     </div>
     <div id="qpOx" hidden style="display:flex;flex-direction:column;gap:12px">
     <div class="seg" id="sQp" role="group" aria-label="Fisiología">
@@ -3125,15 +3125,15 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v147"></script>
-<script src="farmacos-vasoactivos.js?v=v147"></script>
-<script src="ta-ped.js?v=v147"></script>
-<script src="eco.js?v=v147"></script>
-<script src="eco-z.js?v=v147"></script>
-<script src="doppler-viz.js?v=v147"></script>
-<script src="arr.js?v=v147"></script>
-<script src="ped.js?v=v147"></script>
-<script type="module" src="sim3d.js?v=v147"></script>
+<script src="paciente.js?v=v148"></script>
+<script src="farmacos-vasoactivos.js?v=v148"></script>
+<script src="ta-ped.js?v=v148"></script>
+<script src="eco.js?v=v148"></script>
+<script src="eco-z.js?v=v148"></script>
+<script src="doppler-viz.js?v=v148"></script>
+<script src="arr.js?v=v148"></script>
+<script src="ped.js?v=v148"></script>
+<script type="module" src="sim3d.js?v=v148"></script>
 <script>
 /* ---------- TA pediátrica (AAP 2017 / Gemelli 1990) ---------- */
 (() => {

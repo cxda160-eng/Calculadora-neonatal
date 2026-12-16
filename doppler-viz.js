@@ -117,6 +117,24 @@
         map: '<b>MAPSE:</b> igual que el TAPSE, con el cursor de modo M sobre el anillo mitral lateral.'
       }
     },
+    vti: {
+      tab: 'VTI', title: 'VTI del tracto de salida del VI (Doppler pulsado, apical 5 cámaras)', thin: 0.55, lim: 2.5, area: true,
+      lines: [{ f: 'daV', def: 1, t: 0.15, lab: 'pico', s: -1, lp: 'b', vti: true }],
+      base: 0.15, range: V => Math.max(1.5, Math.ceil((V[0] + 0.3) * 2) / 2),
+      shape: t => bump(t, 0.04, 0.44, 0.33),
+      env: (t, V) => -V[0] * bump(t, 0.04, 0.44, 0.33) + 0.25 * bump(t, 0.52, 0.68, 0.4),
+      sub: [['ok', 'Aórtico (TSVI)'], ['pu', 'Pulmonar (TSVD)']],
+      subEnv: {
+        pu: { live: true, title: 'VTI del tracto de salida del VD (Doppler pulsado, eje corto)',
+          lines: [{ f: 'dpV', def: 0.9, t: 0.2, lab: 'pico', s: -1, lp: 'b', vti: true }],
+          shape: t => bump(t, 0.05, 0.45, 0.45),
+          env: (t, V) => -V[0] * bump(t, 0.05, 0.45, 0.45) }
+      },
+      txt: {
+        ok: '<b>Dónde medir:</b> apical 5 cámaras, Doppler <b>pulsado</b> con la muestra 0,5–1 cm por debajo de la válvula aórtica, alineada con el flujo (se aleja del transductor: va debajo de la línea). Con la función VTI/"trace" del equipo recorré el <b>borde externo modal</b> de la curva, del inicio al regreso a la línea de base. El área sombreada es el VTI (cm). Promediá 3 latidos y medí el diámetro del tracto <b>al mismo nivel</b> que la muestra.<br><b>Cálculos:</b> volumen latido = 0,785 × D² × VTI; gasto = VL × FC.<br>En el dibujo, al arrastrar el pico la app recalcula el área con la FC cargada (o 140 lpm) y la pasa al campo VTI; en el paciente usá el VTI que te da el ecógrafo.<br><b>Ojo:</b> con la muestra en la válvula la curva se acelera y el VTI se sobreestima; un mal ángulo lo subestima.',
+        pu: '<b>Dónde medir:</b> eje corto paraesternal, Doppler pulsado en el tracto de salida del VD justo antes de la válvula pulmonar. La curva pulmonar es más redondeada (pico más tardío) que la aórtica. Trazá el borde modal y medí el diámetro del anillo pulmonar en el mismo nivel.<br>Con el VTI aórtico, la app calcula el <b>Qp:Qs</b>. Un tiempo de aceleración corto (pico precoz, curva en "punta") sugiere presión pulmonar alta.'
+      }
+    },
     vp: {
       tab: 'V. pulm.', title: 'Vena pulmonar (Doppler pulsado)', thin: 0.45, live: false,
       lines: [], base: 0.75, range: () => 1,
@@ -130,6 +148,9 @@
       }
     }
   };
+
+  // VTI (cm) = pico (m/s) × 100 × tiempo de eyección × media de la forma; eyección ≈ 40 % del ciclo
+  const vtiK = c => { const fc = num('dFC') || 140, cyc = 60 / fc; let a = 0; for (let i = 0; i < 400; i++) a += c.shape((i + 0.5) / 400); return 100 * cyc * a / 400; };
 
   let mode = 'it', sub = 'ok', drag = -1;
   const svg = document.createElementNS(NS, 'svg');
@@ -146,7 +167,7 @@
     c.live = s ? !!s.live : m.live !== false;
     return c;
   };
-  const vals = c => c.lines.map(l => { const x = num(l.f); return isFinite(x) ? x : l.def; });
+  const vals = c => c.lines.map(l => { const x = num(l.f); return isFinite(x) ? (l.vti ? x / vtiK(c) : x) : l.def; });
   const geo = () => { const c = cfg(), V = vals(c), R = c.range(V); return { c, V, R, by: Y0 + (Y1 - Y0) * c.base, sc: (Y1 - Y0) * Math.max(c.base, 1 - c.base) / R }; };
   const rnd = (i => () => (i = (i * 16807) % 2147483647) / 2147483647);
   const N = 320, xs = i => X0 + (X1 - X0) * i / N;
@@ -180,7 +201,7 @@
       h += `<line x1="${X0}" x2="${X1}" y1="${y}" y2="${y}" stroke="#ffd166" stroke-width="1.6" ${set ? '' : 'stroke-dasharray="5 4"'}/>`;
       h += `<circle cx="${xm}" cy="${y}" r="4" fill="#ffd166"/>`;
       h += `<rect x="${X1 - 14}" y="${y - 9}" width="14" height="18" rx="4" fill="#ffd166"/><path d="M${X1 - 10},${y - 2}h6M${X1 - 10},${y + 2}h6" stroke="#0b0d12" stroke-width="1.2"/>`;
-      const lbl = `${l.lab}: ${fmt(val, U.d)} ${c.unit}` + (c.bern ? ` → 4v² = ${Math.round(4 * val * val)} mmHg` : '');
+      const lbl = l.vti ? `VTI ${fmt(val * vtiK(c), 1)} cm · pico ${fmt(val)} m/s` : `${l.lab}: ${fmt(val, U.d)} ${c.unit}` + (c.bern ? ` → 4v² = ${Math.round(4 * val * val)} mmHg` : '');
       // con tres calibres (TDI) los rótulos se escalonan en x para no pisarse
       const tx = c.lines.length > 2 ? X0 + 4 + k * 92 : X0 + 4;
       const ty = l.lp === 'b' ? y + 14 : y - 6;
@@ -219,6 +240,13 @@
     if (!ghost) {
       let edge = ''; for (let i = 0; i <= N; i++) edge += (i ? 'L' : 'M') + xs(i).toFixed(1) + ',' + yv(vel(i)).toFixed(1);
       h += `<path d="${edge}" stroke="#f4f7fb" stroke-width="1.1" fill="none" stroke-opacity=".85"/>`;
+    }
+    if (c.area && c.shape) {
+      let a = `M${xs(0)},${by}`; const n2 = N / 2;
+      for (let i = 0; i <= n2 * 0.5; i++) { const t = i / n2; a += `L${xs(i).toFixed(1)},${yv(-V[0] * c.shape(t)).toFixed(1)}`; }
+      a += `L${xs(n2 * 0.5).toFixed(1)},${by}Z`;
+      h += `<path d="${a}" fill="#ffd166" fill-opacity=".28" stroke="#ffd166" stroke-width="1.6" stroke-dasharray="3 2"/>`;
+      h += `<text x="${xs(n2 * 0.24)}" y="${by + 13}" fill="#ffd166" font-size="9.5" text-anchor="middle">área = VTI</text>`;
     }
     h += `<line x1="${X0}" x2="${X1}" y1="${by}" y2="${by}" stroke="#7fd1ff" stroke-width="1" stroke-opacity=".8"/>`;
     (c.labels || []).forEach(([t, tt, v]) => { h += `<text x="${xs(Math.round(tt * N / 2))}" y="${yv(v) + (v < 0 ? 13 : -5)}" fill="#ffd166" font-size="11" font-weight="700" text-anchor="middle">${t}</text>`; });
@@ -304,14 +332,14 @@
     v = Math.round(v / U.st) * U.st;
     v = Math.min(c.lim || 6, Math.max(U.st * 2, v));
     if (c.order) { if (drag === 0 && v < V[1]) v = V[1]; if (drag === 1 && v > V[0]) v = V[0]; }
-    [l.f, l.also].filter(Boolean).forEach(id => { const e = $(id); if (!e) return; e.value = fmt(v, U.d); e.dispatchEvent(new Event('input', { bubbles: true })); });
+    [l.f, l.also].filter(Boolean).forEach(id => { const e = $(id); if (!e) return; e.value = l.vti ? fmt(v * vtiK(c), 1) : fmt(v, U.d); e.dispatchEvent(new Event('input', { bubbles: true })); });
     draw();
   };
   svg.addEventListener('pointermove', move);
   const end = () => { drag = -1; };
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
 
-  const watch = new Set(['eE', 'eEp']);
+  const watch = new Set(['eE', 'eEp', 'dFC']);
   Object.values(MODES).forEach(m => [m, ...Object.values(m.subEnv || {})].forEach(c => (c.lines || []).forEach(l => watch.add(l.f))));
   watch.forEach(id => $(id) && $(id).addEventListener('input', () => { if (drag < 0) draw(); }));
   document.querySelectorAll('[data-dv]').forEach(a => a.addEventListener('click', e => {
