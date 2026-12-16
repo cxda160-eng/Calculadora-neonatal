@@ -152,6 +152,11 @@
   // VTI (cm) = pico (m/s) × 100 × tiempo de eyección × media de la forma; eyección ≈ 40 % del ciclo
   const vtiK = c => { const fc = num('dFC') || 140, cyc = 60 / fc; let a = 0; for (let i = 0; i < 400; i++) a += c.shape((i + 0.5) / 400); return 100 * cyc * a / 400; };
 
+  // tarjeta de «Calculadoras y eco» donde está el cálculo de cada trazado
+  const GO = { it: 's-dop', civ: 's-dop', da: 's-dop', ip: 's-dop', mi: 'e-dia', tdi: 'e-lon', tap: 'e-lon', vti: 's-qp' };
+  const tab = k => { const b = document.querySelector('#sView [data-v="' + k + '"]'); b && b.click(); };
+  $('dvGo').onclick = () => { const t = $($('dvGo').dataset.t); tab('tools'); if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); };
+
   let mode = 'it', sub = 'ok', drag = -1;
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -294,6 +299,10 @@
     if (ex) h += `<text x="${X1 - 4}" y="${Y0 + 10}" fill="#ffffff" font-size="10.5" font-weight="700" text-anchor="end" paint-order="stroke" stroke="#0b0d12" stroke-width="3">${ex}</text>`;
     svg.innerHTML = h;
     $('dvTitle').textContent = c.title;
+    const ev = window.EcoViews && EcoViews.draw(mode, sub);
+    $('dvView').innerHTML = ev ? `<svg viewBox="0 0 360 222" role="img" aria-label="${ev.caption}" style="width:100%;height:auto;display:block;border-radius:10px;background:#0b0d12">${ev.svg}</svg>` : '';
+    $('dvCap').textContent = ev ? ev.caption : '';
+    const go = GO[mode]; $('dvGo').hidden = !go; $('dvGo').dataset.t = go || '';
     $('dvTxt').innerHTML = (M().txt[sub] || M().txt.ok) + (c.live ? DRAG : '');
   }
 
@@ -311,7 +320,7 @@
   }
   const seg = $('dvSeg');
   seg.style.flexWrap = 'wrap';
-  seg.innerHTML = Object.entries(MODES).map(([k, m]) => `<button type="button" data-m="${k}" aria-pressed="${k === mode}" style="flex:1 0 22%">${m.tab}</button>`).join('');
+  seg.innerHTML = Object.entries(MODES).map(([k, m]) => `<button type="button" data-m="${k}" aria-pressed="${k === mode}" style="flex:1 0 18%">${m.tab}</button>`).join('');
   seg.querySelectorAll('button').forEach(b => b.onclick = () => setMode(b.dataset.m));
 
   // arrastre de los calibres
@@ -343,7 +352,7 @@
   Object.values(MODES).forEach(m => [m, ...Object.values(m.subEnv || {})].forEach(c => (c.lines || []).forEach(l => watch.add(l.f))));
   watch.forEach(id => $(id) && $(id).addEventListener('input', () => { if (drag < 0) draw(); }));
   document.querySelectorAll('[data-dv]').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault(); const [k, s] = a.dataset.dv.split(':'); setMode(k, s); box.open = true; box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    e.preventDefault(); const [k, s] = a.dataset.dv.split(':'); tab('tr'); setMode(k, s); window.scrollTo({ top: 0, behavior: 'smooth' });
   }));
   window.dvRedraw = draw;
   setMode('it');

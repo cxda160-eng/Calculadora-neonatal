@@ -218,13 +218,13 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   <header>
     <div>
       <h1>Cardiología</h1>
-      <p>Calculadoras (VIS, z-scores, coronarias, Qp:Qs, anticoagulación, Doppler) y ECG (eje, normales por edad, bloqueos y arritmias, QTc, Schwartz). Eco funcional (función ventricular, gasto, presiones, fluidos). Simulador animado de arritmias.</p>
+      <p>Calculadoras (VIS, z-scores, coronarias, Qp:Qs, anticoagulación, Doppler) y ECG (eje, normales por edad, bloqueos y arritmias, QTc, Schwartz). Eco funcional (función ventricular, gasto, presiones, fluidos). Trazados Doppler y modo M interactivos con el esquema de dónde se miden. Simulador animado de arritmias.</p>
     </div>
     <div class="btns"><button type="button" class="btn" id="ej">Ejemplo</button><button type="button" class="btn" id="clr">Limpiar</button></div>
   </header>
 
   <div class="seg big" id="sView" role="tablist" aria-label="Sección">
-    <button data-v="tools" aria-pressed="true">Calculadoras y eco</button><button data-v="ecg" aria-pressed="false">ECG</button><button data-v="sim" aria-pressed="false">Simulador</button>
+    <button data-v="tools" aria-pressed="true">Calculadoras y eco</button><button data-v="ecg" aria-pressed="false">ECG</button><button data-v="tr" aria-pressed="false">Trazados</button><button data-v="sim" aria-pressed="false">Simulador</button>
   </div>
   <div id="viewTools" class="view">
   <nav class="jump" aria-label="Ir a sección">
@@ -482,14 +482,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     <p class="hint"><a href="#dvBox" class="ego" data-dv="ip">📈 Ver trazado de IP (proto y tele)</a></p>
     <div class="res" id="rPAPm"></div>
     <p class="hint">PAP media ≈ 4 × v² de la IP protodiastólica + presión de AD. PAP diastólica ≈ 4 × v² de la IP telediastólica + presión de AD. Si hay PSAP estimada por IT, también se muestra la PAP media por la fórmula de Chemla (0,61 × PSAP + 2). Normal: PAP media &lt; 20 mmHg (fuera del período neonatal inmediato).</p>
-    <details class="ac" id="dvBox"><summary>📈 Trazados Doppler y modo M interactivos: dónde medir</summary><div class="abody" style="display:flex;flex-direction:column;gap:8px;padding:0 12px 12px">
-      <div class="seg" id="dvSeg"></div>
-      <div class="seg" id="dvSub" hidden></div>
-      <div style="font-weight:700;font-size:.88rem" id="dvTitle"></div>
-      <div id="dvSvg"></div>
-      <p class="hint" id="dvTxt"></p>
-      <p class="hint">Trazados esquemáticos dibujados por la app con fines didácticos (no son imágenes de pacientes). Velocidad hacia el transductor arriba de la línea de base.</p>
-    </div></details>
+    <p class="hint"><a href="#dvBox" class="ego" data-dv="it">📈 Trazados Doppler y dónde se miden →</a> (pestaña «Trazados»)</p>
     <h3>Área valvular por ecuación de continuidad</h3>
     <div class="grid">
       <label for="cLvot">Diámetro del tracto de salida <span class="u">mm</span><input id="cLvot" inputmode="decimal" autocomplete="off" placeholder="7"></label>
@@ -581,6 +574,24 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   </section>
   <p class="hint">Fuente de las tarjetas de ecocardiografía funcional: Grupo de Trabajo de Ecografía de la SECIP. Ecocardiografía funcional en el paciente pediátrico crítico (Ramos Casado, Granados Ruiz, Menéndez Suso). Resumen propio. Varios puntos de corte son pediátricos o de adultos: se indica cuando no están validados en neonatos.</p>
   </div>
+  </div>
+
+  <div id="viewTr" class="view" hidden>
+  <section class="card" id="dvBox">
+    <h2>Trazados Doppler y modo M</h2>
+    <p class="hint">Elegí la medición: arriba ves <b>dónde</b> se coloca el cursor en el eco y abajo <b>qué</b> trazado se obtiene y dónde medirlo. Las líneas amarillas se arrastran y cargan los campos de «Calculadoras y eco».</p>
+    <div class="seg" id="dvSeg"></div>
+    <div class="seg" id="dvSub" hidden></div>
+    <div style="font-weight:700;font-size:.95rem" id="dvTitle"></div>
+    <h3 style="margin:4px 0 0">Dónde se mide</h3>
+    <div id="dvView"></div>
+    <p class="hint" id="dvCap" style="margin-top:0"></p>
+    <h3 style="margin:4px 0 0">Qué se ve</h3>
+    <div id="dvSvg"></div>
+    <p class="hint" id="dvTxt"></p>
+    <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="dvGo" hidden>Ir al cálculo ↗</button></div>
+    <p class="hint">Esquemas y trazados dibujados por la app con fines didácticos (no son imágenes de pacientes). Vista apical con el ápex arriba y el VI a la derecha; velocidad hacia el transductor arriba de la línea de base.</p>
+  </section>
   </div>
 
   <div id="viewEcg" class="view" hidden>
@@ -1696,7 +1707,7 @@ function buildAtlas(){
 }
 
 // Vistas
-$('sView').querySelectorAll('button').forEach(b => b.onclick = () => { const v = b.dataset.v; $('sView').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('viewEcg').hidden = v !== 'ecg'; $('viewTools').hidden = v !== 'tools'; $('viewSim').hidden = v !== 'sim'; if (v === 'tools' && window.EcoFuncional) window.EcoFuncional.recalc(); try { localStorage.setItem('cardio_view', v); } catch (err) {} });
+$('sView').querySelectorAll('button').forEach(b => b.onclick = () => { const v = b.dataset.v; $('sView').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('viewEcg').hidden = v !== 'ecg'; $('viewTools').hidden = v !== 'tools'; $('viewSim').hidden = v !== 'sim'; $('viewTr').hidden = v !== 'tr'; if (v === 'tr' && window.dvRedraw) dvRedraw(); if (v === 'tools' && window.EcoFuncional) window.EcoFuncional.recalc(); try { localStorage.setItem('cardio_view', v); } catch (err) {} });
 
 // ---------- Ejemplo y limpiar ----------
 $('ej').onclick = () => { $('zPeso').value = '3200'; $('zTalla').value = '50'; if ($('z_p_ann')) { $('z_p_ann').value = '5'; $('z_p_lad').value = '1,4'; } zcalc(); cor(); $('vDopa').value = '5'; $('vAdre').value = '0,05'; $('vMil').value = '0,5'; vis(); S.age = 'neo'; S.sex = 'm'; S.unit = 'ms'; S.hr = 'fc'; syncSeg(); $('qt').value = '300'; $('fc').value = '150'; $('rr').value = ''; $('qrs').value = '60'; manualQTc = false; calc(); };
@@ -1709,7 +1720,7 @@ function goSimArr(id){ $('sView').querySelector('[data-v=sim]').click(); const s
 window.goSimArr = goSimArr;
 $('goSim').onclick = () => { $('sView').querySelector('[data-v=sim]').click(); window.scrollTo(0,0); };
 syncSeg(); buildCrit(); calc(); vis(); ta(); buildZ(); zcalc(); cor(); qp(); qpd(); ac(); dop(); papm(); cont(); norm(); eje(); buildAtlas();
-try { const cv0 = localStorage.getItem('cardio_view'), sb = k => $('sView').querySelector('[data-v=' + k + ']'); if (location.hash === '#simulador' || cv0 === 'sim') sb('sim').click(); else if (cv0 === 'ecg' || location.hash === '#ecg') sb('ecg').click(); else if (cv0 === 'eco' || location.hash === '#eco') { sb('tools').click(); setTimeout(() => { const g = $('g-eco'); g && g.scrollIntoView(); }, 300); } } catch (err) {}
+try { const cv0 = localStorage.getItem('cardio_view'), sb = k => $('sView').querySelector('[data-v=' + k + ']'); if (location.hash === '#simulador' || cv0 === 'sim') sb('sim').click(); else if (cv0 === 'ecg' || location.hash === '#ecg') sb('ecg').click(); else if (cv0 === 'tr' || location.hash === '#trazados') sb('tr').click(); else if (cv0 === 'eco' || location.hash === '#eco') { sb('tools').click(); setTimeout(() => { const g = $('g-eco'); g && g.scrollIntoView(); }, 300); } } catch (err) {}
 </script>
 <script>
 
@@ -3125,15 +3136,16 @@ window.SIM_API = { get sim(){ return sim; }, get scen(){ return scen; }, PATHS, 
 })();
 
 </script>
-<script src="paciente.js?v=v148"></script>
-<script src="farmacos-vasoactivos.js?v=v148"></script>
-<script src="ta-ped.js?v=v148"></script>
-<script src="eco.js?v=v148"></script>
-<script src="eco-z.js?v=v148"></script>
-<script src="doppler-viz.js?v=v148"></script>
-<script src="arr.js?v=v148"></script>
-<script src="ped.js?v=v148"></script>
-<script type="module" src="sim3d.js?v=v148"></script>
+<script src="paciente.js?v=v149"></script>
+<script src="farmacos-vasoactivos.js?v=v149"></script>
+<script src="ta-ped.js?v=v149"></script>
+<script src="eco.js?v=v149"></script>
+<script src="eco-z.js?v=v149"></script>
+<script src="eco-views.js?v=v149"></script>
+<script src="doppler-viz.js?v=v149"></script>
+<script src="arr.js?v=v149"></script>
+<script src="ped.js?v=v149"></script>
+<script type="module" src="sim3d.js?v=v149"></script>
 <script>
 /* ---------- TA pediátrica (AAP 2017 / Gemelli 1990) ---------- */
 (() => {
