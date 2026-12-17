@@ -14,9 +14,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calc Neonatal">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Azeret+Mono:wght@500;700&display=swap">
 <style>
 html{-webkit-text-size-adjust:100%}
 body{margin:0}
@@ -177,7 +174,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 .pump{background:var(--pump-grad);box-shadow:0 6px 18px -10px var(--pump-num)}
 .pump .rate{color:var(--pump-num)}
 </style>
-<link rel="stylesheet" href="tema.css?v=v150">
+<link rel="stylesheet" href="tema.css?v=v151">
 </head>
 <body>
 
@@ -326,8 +323,8 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   <button role="tab" id="tVad" aria-selected="false">Vademécum</button>
 </nav>
 
-<script src="farmacos-vasoactivos.js?v=v150"></script>
-<script src="farmacos-infusiones.js?v=v150"></script>
+<script src="farmacos-vasoactivos.js?v=v151"></script>
+<script src="farmacos-infusiones.js?v=v151"></script>
 <script>
 const GROUPS={ino:{name:"Inotrópicos y vasoactivos",c:"var(--ino)"},pge:{name:"Ductus",c:"var(--pge)"},arr:{name:"Antiarrítmicos",c:"var(--arr)"},sed:{name:"Sedoanalgesia",c:"var(--sed)"}};
 // conc de ampolla y maxConc en mcg/mL (o mU/mL si base:'mU'); unit: 'min' = /kg/min, 'h' = /kg/h, 'bolo' = mg/kg/dosis
@@ -656,6 +653,6 @@ show(location.hash==="#vademecum"?"vademecum":"calcular");
 </script>
 
 
-<script src="paciente.js?v=v150"></script>
+<script src="paciente.js?v=v151"></script>
 </body>
 </html>

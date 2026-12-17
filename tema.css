@@ -12,3 +12,15 @@
   --neo:#0e6a80; --neo-soft:#daecf1; --cre:#4643b8; --cre-soft:#e4e4f6; --vad:#7a5034; --vad-soft:#f0e5dc;
   --ehi:#4f45ad; --ehi-soft:#e5e3f5; --fue:#44536f; --fue-soft:#e3e8f1; --bal:#245f80; --bal-soft:#dde9f1; --vaf:#5f45b0; --vaf-soft:#e8e3f6;
 }
+
+/* Tipografía (v151): Public Sans incluida en la app (funciona sin conexión), números tabulares,
+   títulos en minúscula normal, ayudas más grandes y campos de 16 px (el iPhone no hace zoom al tocarlos). */
+@font-face{font-family:"Public Sans";src:url(fonts/PublicSans-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Public Sans";src:url(fonts/PublicSans-Medium.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Public Sans";src:url(fonts/PublicSans-SemiBold.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Public Sans";src:url(fonts/PublicSans-Bold.woff2) format("woff2");font-weight:700 900;font-style:normal;font-display:swap}
+:root{--mono:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+.card h2,section>h2{text-transform:none;letter-spacing:0;font-size:1.02rem;font-weight:700;line-height:1.3}
+.hint,p.hint{font-size:.875rem;line-height:1.45}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}

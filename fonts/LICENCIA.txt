@@ -1,0 +1,3 @@
+Public Sans — Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)
+Distribuida bajo la SIL Open Font License, versión 1.1: https://openfontlicense.org
+Archivos .woff2 recortados a los caracteres latinos y símbolos que usa la app.

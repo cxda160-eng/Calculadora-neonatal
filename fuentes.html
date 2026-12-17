@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fuentes y alcance</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
 <style>
 body{margin:0}
 /* Layout: página de lectura — aviso de alcance arriba, leyenda de tipos de fuente, una tarjeta por pestaña con sus fuentes y limitaciones, y registro de versiones; acento gris pizarra */
@@ -44,7 +42,7 @@ td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;overfl
 td:first-child{font-weight:700;white-space:nowrap}
 .hint{font-size:.8rem;color:var(--muted);margin:0}
 </style>
-<link rel="stylesheet" href="tema.css?v=v150">
+<link rel="stylesheet" href="tema.css?v=v151">
 </head>
 <body>
 <div class="wrap">
@@ -243,6 +241,7 @@ td:first-child{font-weight:700;white-space:nowrap}
 
       <tr><td>v150</td><td>Diseño: nuevo tema «Azul clínico». Fondo, tarjetas, bordes y textos en gris azulado igual en todas las pestañas (antes cada una tenía su fondo de color), y colores de sección más sobrios. El modo oscuro y los colores del semáforo de alertas no cambian.</td></tr>
   <section class="card" id="ver">
+      <tr><td>v151</td><td>Diseño · tipografía: Public Sans incluida dentro de la app (se ve igual sin conexión; licencia SIL OFL 1.1, ver fonts/LICENCIA.txt), números tabulares en lugar de Azeret Mono para que las cifras queden alineadas, títulos de tarjeta en minúscula normal, textos de ayuda más grandes (14 px) y campos de 16 px para que el iPhone no agrande la pantalla al tocarlos.</td></tr>
       <tr><td>v149</td><td>Cardiología · los trazados Doppler y de modo M pasan a una pestaña propia, «Trazados», separada de las calculadoras. Cada trazado suma un esquema de la vista ecocardiográfica (apical 4 y 5 cámaras, paraesternal eje largo y eje corto, vista ductal) con el cursor y la muestra donde se mide. Botón «Ir al cálculo» para volver a la tarjeta correspondiente. Esquemas propios y simplificados; base: Lai y col., J Am Soc Echocardiogr 2006 (guías de vistas ecocardiográficas pediátricas) y Lopez y col. 2010.</td></tr>
       <tr><td>v148</td><td>Cardiología · trazados interactivos: nueva pestaña VTI (tracto de salida aórtico y pulmonar) con el área bajo la curva sombreada; al arrastrar el pico se recalcula el VTI con la FC cargada y pasa a Gasto cardíaco, Qp:Qs y continuidad. Base: Lopez y col., J Am Soc Echocardiogr 2010; Lai y col., Echocardiography in Pediatric and Congenital Heart Disease (texto, nota).</td></tr>
       <tr><td>v147</td><td>Cardiología · tabla de z-scores: el encabezado «Esperado (z −2 a +2)» ya no se parte letra por letra en el iPhone (dejaba un gran espacio en blanco arriba de la tabla, sobre todo sin peso cargado o con letra grande).</td></tr>
