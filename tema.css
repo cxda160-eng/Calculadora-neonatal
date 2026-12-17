@@ -1,0 +1,14 @@
+/* Tema «Azul clínico» (v150): base neutra gris azulada, igual en todas las pestañas.
+   Se carga al final del <head> de cada página y pisa solo los colores de base del modo claro;
+   el modo oscuro y los colores del semáforo (rojo / amarillo / verde) no cambian. */
+:root{
+  --bg:#f3f6fb; --surface:#ffffff; --surface-2:#e9eff8; --sunk:#e9eff8; --line:#d5e0ef;
+  --fg:#1c2b42; --muted:#5a6a82;
+  --brand:#1f5fa8; --brand-soft:#e3ecf8; --glow:#e2ebf7;
+  /* colores de cada sección, más apagados y del mismo peso */
+  --inf:#1f6f68; --inf-soft:#dceeed; --ele:#2f68ad; --ele-soft:#e1ebf7; --sed:#5f55a8; --sed-soft:#e8e6f5;
+  --nut:#a85a30; --nut-soft:#f5e6dc; --ins:#9c3f6c; --ins-soft:#f4e1ea; --lab:#3f7a2c; --lab-soft:#e2eedb;
+  --ecg:#a83845; --ecg-soft:#f4e1e3; --duc:#62479c; --duc-soft:#e9e3f4; --atb:#8f5410; --atb-soft:#f4e7d4;
+  --neo:#0e6a80; --neo-soft:#daecf1; --cre:#4643b8; --cre-soft:#e4e4f6; --vad:#7a5034; --vad-soft:#f0e5dc;
+  --ehi:#4f45ad; --ehi-soft:#e5e3f5; --fue:#44536f; --fue-soft:#e3e8f1; --bal:#245f80; --bal-soft:#dde9f1; --vaf:#5f45b0; --vaf-soft:#e8e3f6;
+}
