@@ -76,7 +76,7 @@ tr.sel td{background:var(--accent-soft);font-weight:700}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:.88rem}
 footer{font-size:.75rem;color:var(--muted);text-align:center}
 </style>
-<link rel="stylesheet" href="tema.css?v=v152">
+<link rel="stylesheet" href="tema.css?v=v153">
 </head>
 <body>
 <div class="wrap">
@@ -371,6 +371,33 @@ footer{font-size:.75rem;color:var(--muted);text-align:center}
   <!-- ===================== TRANSFUSIONES ===================== -->
   <div class="mod" id="m-tx" hidden>
     <section class="card">
+      <h2>¿Corresponde transfundir GR? Umbral de Hb/Hto</h2>
+      <p class="hint" style="margin-bottom:8px">Umbrales sugeridos en el Hospital Fernández (estrategia restrictiva del ensayo TOP). La semana sale de las horas de vida de la barra del paciente.</p>
+      <div class="grid">
+        <label for="tHb">Hb actual <span class="u">g/dL</span><input id="tHb" inputmode="decimal" autocomplete="off" placeholder="9,5"></label>
+        <label for="tHtoA2">o Hto actual <span class="u">%</span><input id="tHtoA2" inputmode="decimal" autocomplete="off" placeholder="28"></label>
+      </div>
+      <label class="chkl"><input type="checkbox" id="tSop"> <span><b>Con soporte respiratorio:</b> cánula nasal con flujo ≥ 1 L/min, VPP con FiO₂ &gt; 0,35 o ARM</span></label>
+      <div class="hint" style="margin:8px 0 4px"><b>Otras razones para transfundir</b> (pueden justificarlo aunque esté por encima del umbral):</div>
+      <div class="grid" id="tOtras">
+        <label class="chkl"><input type="checkbox" value="sangrado activo"> Sangrado activo</label>
+        <label class="chkl"><input type="checkbox" value="prequirúrgico"> Prequirúrgico</label>
+        <label class="chkl"><input type="checkbox" value="hipoxemia severa"> Hipoxemia severa</label>
+        <label class="chkl"><input type="checkbox" value="hipotensión"> Hipotensión</label>
+        <label class="chkl"><input type="checkbox" value="sepsis"> Sepsis</label>
+      </div>
+      <div class="res" id="rUmb"></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Edad postnatal</th><th class="n">Con soporte resp.<br><span class="u">Hb g/dL / Hto %</span></th><th class="n">Sin soporte<br><span class="u">Hb g/dL / Hto %</span></th></tr></thead>
+        <tbody>
+          <tr id="tw1"><td>Semana 1 (días 0–6)</td><td class="n">11 / 32,3</td><td class="n">10 / 29,4</td></tr>
+          <tr id="tw2"><td>Semana 2 (días 7–13)</td><td class="n">10 / 29,4</td><td class="n">8,5 / 25</td></tr>
+          <tr id="tw3"><td>Semana 3 en adelante</td><td class="n">8,5 / 25</td><td class="n">7 / 20,6</td></tr>
+        </tbody>
+      </table></div>
+      <p class="hint">Hb en g/dL. Fuente: umbrales sugeridos del Hospital Fernández, basados en el ensayo TOP (Kirpalani y col., NEJM 2020; prematuros &lt; 1000 g), en el que los umbrales restrictivos no aumentaron muerte ni discapacidad frente a los liberales. La tabla del hospital llega a la semana 3; la app mantiene esos valores después, como en TOP (confirmar con el protocolo de la unidad).</p>
+    </section>
+    <section class="card">
       <h2>Glóbulos rojos</h2>
       <div class="grid">
         <label for="tHtoA">Hto actual <span class="u">%</span><input id="tHtoA" inputmode="decimal" autocomplete="off" placeholder="25"></label>
@@ -380,15 +407,6 @@ footer{font-size:.75rem;color:var(--muted);text-align:center}
       </div>
       <div class="res" id="rGR"></div>
       <p class="hint">Volumen habitual 15–20 mL/kg en 3–4 h. Fórmula: peso × volemia × (Hto deseado − Hto actual) ÷ Hto de la unidad. Volemia orientativa: 100 mL/kg en prematuros, 85 mL/kg en término. Unidad de GR en solución aditiva: Hto ≈ 55–65 %.</p>
-      <div class="tablewrap"><table>
-        <thead><tr><th>Umbral de Hb (TOP, estrategia restrictiva)</th><th class="n">Con soporte resp.</th><th class="n">Sin soporte</th></tr></thead>
-        <tbody>
-          <tr id="tw1"><td>1.ª semana de vida</td><td class="n">11 g/dL</td><td class="n">10 g/dL</td></tr>
-          <tr id="tw2"><td>2.ª semana</td><td class="n">10 g/dL</td><td class="n">8,5 g/dL</td></tr>
-          <tr id="tw3"><td>≥ 3.ª semana</td><td class="n">8,5 g/dL</td><td class="n">7 g/dL</td></tr>
-        </tbody>
-      </table></div>
-      <p class="hint">Ensayo TOP (Kirpalani y col., NEJM 2020) en prematuros &lt; 1000 g: los umbrales restrictivos no aumentaron muerte ni discapacidad frente a los liberales. Soporte respiratorio: ventilación mecánica, CPAP, FiO₂ &gt; 35 % o cánula ≥ 1 L/min.</p>
     </section>
     <section class="card">
       <h2>Plaquetas, plasma, crioprecipitado y albúmina</h2>
@@ -429,6 +447,25 @@ const $ = id => document.getElementById(id);
 const v = id => { const s = String($(id).value).trim(); if (s === '') return NaN; const n = parseFloat(s.replace(',', '.')); return isFinite(n) ? n : NaN; };
 const vg = id => v(id) / 1000; // peso cargado en gramos → kg
 const f = (n, d = 1) => isFinite(n) ? n.toLocaleString('es-AR', {maximumFractionDigits: d, minimumFractionDigits: 0}) : '–';
+// Umbral de transfusión de GR (Hospital Fernández / TOP): [con soporte, sin soporte] por semana, Hb g/dL y Hto %
+const UMB = [[[11, 32.3], [10, 29.4]], [[10, 29.4], [8.5, 25]], [[8.5, 25], [7, 20.6]]];
+function umbral(d) {
+  const hb = v('tHb'), hto = v('tHtoA2'), sop = $('tSop').checked;
+  const otras = [...document.querySelectorAll('#tOtras input:checked')].map(x => x.value);
+  if (!isFinite(d)) { $('rUmb').innerHTML = empty('Cargá las horas o días de vida en la barra del paciente para saber la semana.'); return; }
+  const wk = d < 7 ? 0 : d < 14 ? 1 : 2, [uHb, uHto] = UMB[wk][sop ? 0 : 1];
+  let h = `<div class="tiles">${tile('Umbral', `${f(uHb, 1)}<small>g/dL</small>`, `Hto ${f(uHto, 1)} % · semana ${wk + 1}${wk === 2 ? ' o más' : ''} · ${sop ? 'con' : 'sin'} soporte respiratorio`, 'main')}`;
+  const val = isFinite(hb) ? hb : isFinite(hto) ? hto : NaN, u = isFinite(hb) ? uHb : uHto, nm = isFinite(hb) ? 'Hb' : 'Hto', un = isFinite(hb) ? ' g/dL' : ' %';
+  if (isFinite(val)) h += tile(nm + ' actual', `${f(val, 1)}<small>${un.trim()}</small>`, val < u ? `${f(u - val, 1)}${un} por debajo` : val === u ? 'justo en el umbral' : `${f(val - u, 1)}${un} por encima`);
+  h += '</div>';
+  if (isFinite(val)) {
+    if (val < u) h += pill('warn', `<b>${nm} ${f(val, 1)}${un} &lt; umbral ${f(u, 1)}${un}:</b> cumple criterio de transfusión de GR. Volumen habitual 15–20 mL/kg en 3–4 h (abajo).`);
+    else if (otras.length) h += pill('warn', `${nm} no está por debajo del umbral, pero hay otra razón (${otras.join(', ')}): la transfusión puede estar indicada igual; individualizar.`);
+    else h += pill('ok', `${nm} ${val === u ? 'en el umbral' : 'por encima del umbral'}: no corresponde transfundir solo por el valor de ${nm}; reevaluar con el próximo control.`);
+  } else if (otras.length) h += pill('warn', `Otra razón marcada (${otras.join(', ')}): puede justificar la transfusión independientemente del umbral.`);
+  else h += pill('info', 'Cargá la Hb o el Hto para compararlos con el umbral.');
+  $('rUmb').innerHTML = h;
+}
 const tile = (k, val, s, cls) => `<div class="tile ${cls || ''}"><span class="k">${k}</span><span class="v">${val}</span>${s ? `<span class="s">${s}</span>` : ''}</div>`;
 const pill = (cls, t) => `<div class="pill ${cls}"><span>${t}</span></div>`;
 const empty = t => `<div class="empty">${t}</div>`;
@@ -600,7 +637,7 @@ function calc(){
   const vol = isFinite(v('tVol')) ? v('tVol') : (prem ? 100 : 85);
   $('tVol').placeholder = `auto (${prem ? 100 : 85})`;
   const ha = v('tHtoA'), hd = v('tHtoD'), hu = v('tHtoU');
-  if (!(w > 0)) { ['rGR','rHemo','rExa'].forEach(id => $(id).innerHTML = empty('Falta el peso.')); return; }
+  if (!(w > 0)) { ['rGR','rHemo','rExa'].forEach(id => $(id).innerHTML = empty('Falta el peso.')); umbral(isFinite(hs) ? hs / 24 : NaN); return; }
   let gr = `<div class="tiles">${tile('Dosis estándar', `${f(15 * w, 0)}–${f(20 * w, 0)}<small>mL</small>`, '15–20 mL/kg en 3–4 h', 'main')}`;
   if (isFinite(ha) && isFinite(hd) && hu > 0) {
     const ml = w * vol * (hd - ha) / hu;
@@ -614,6 +651,7 @@ function calc(){
   const d = isFinite(hs) ? hs / 24 : NaN;
   ['tw1','tw2','tw3'].forEach(id => $(id).classList.remove('sel'));
   if (isFinite(d)) $(d < 7 ? 'tw1' : d < 14 ? 'tw2' : 'tw3').classList.add('sel');
+  umbral(d);
   $('rHemo').innerHTML = `<div class="tiles">
     ${tile('Plaquetas', `${f(10 * w, 0)}–${f(15 * w, 0)}<small>mL</small>`, '10–15 mL/kg en 30–60 min', 'main')}
     ${tile('Plasma fresco', `${f(10 * w, 0)}–${f(15 * w, 0)}<small>mL</small>`, '10–15 mL/kg')}
@@ -643,13 +681,14 @@ function biliChart(phF, exF, escF, hs, tsb, src){
 $('sPre').querySelectorAll('button').forEach(b => b.onclick = () => { preRef = b.dataset.v; try { localStorage.setItem('bili_pre', preRef); } catch (e) {} $('sPre').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); calc(); });
 $('sPre').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === preRef));
 $('tNice').querySelector('tbody').innerHTML = Array.from({length: 15}, (_, i) => 23 + i).map(g => `<tr data-g="${g}"><td>${g} sem</td><td class="n">${f((g * 10 - 100) / UM, 1)} <small>(${g * 10 - 100})</small></td><td class="n">${f(g * 10 / UM, 1)} <small>(${g * 10})</small></td></tr>`).join('');
-['nPeso','nEG','nHoras','bTsb','bAlb','tHtoA','tHtoD','tHtoU','tVol','cUN','kTemp','kRom'].forEach(id => $(id).addEventListener('input', calc));
+['nPeso','nEG','nHoras','bTsb','bAlb','tHtoA','tHtoD','tHtoU','tVol','cUN','kTemp','kRom','tHb','tHtoA2'].forEach(id => $(id).addEventListener('input', calc));
+$('tSop').addEventListener('change', calc); document.querySelectorAll('#tOtras input').forEach(x => x.addEventListener('change', calc));
 ['kInc','kGbs','kAtb','kCli','necE','ropRf'].forEach(id => $(id).addEventListener('change', calc));
 document.querySelectorAll('[data-sc]').forEach(x => x.addEventListener('change', calc));
 ['rk1','rk2','rk3','rk4'].forEach(id => $(id).addEventListener('change', calc));
 calc();
 window.customSummary = null;
 </script>
-<script src="paciente.js?v=v152"></script>
+<script src="paciente.js?v=v153"></script>
 </body>
 </html>

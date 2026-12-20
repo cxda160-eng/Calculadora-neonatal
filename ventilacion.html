@@ -82,7 +82,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--l
 .fld.off{display:none}
 @media (prefers-color-scheme: dark){.seg button{background:#2c2640;color:#c9b6ff}.seg button[aria-pressed=true]{background:#c9b6ff;color:#17141f}.mdesc{background:#28223a}}
 </style>
-<link rel="stylesheet" href="tema.css?v=v152">
+<link rel="stylesheet" href="tema.css?v=v153">
 </head>
 <body>
 <header>
@@ -520,6 +520,6 @@ function applySim(){let q=new URLSearchParams(location.search).get('sim');if(q){
 setTimeout(applySim,300);
 try{const h=location.hash.slice(1);const t=(h==='calc'||h==='guia')?h:localStorage.getItem('vent_tab');if(t&&t!=='calc'&&t!=='sim')document.querySelector(`nav button[data-tab="${t}"]`).click()}catch(e){}
 </script>
-<script src="paciente.js?v=v152"></script>
+<script src="paciente.js?v=v153"></script>
 </body>
 </html>
