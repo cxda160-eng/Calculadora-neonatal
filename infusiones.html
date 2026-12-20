@@ -174,7 +174,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 .pump{background:var(--pump-grad);box-shadow:0 6px 18px -10px var(--pump-num)}
 .pump .rate{color:var(--pump-num)}
 </style>
-<link rel="stylesheet" href="tema.css?v=v151">
+<link rel="stylesheet" href="tema.css?v=v152">
 </head>
 <body>
 
@@ -274,6 +274,14 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
               </div>
             </div>
             <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin-top:6px"><input type="checkbox" id="solvTot"><span>El volumen que cargué es el <b>total final</b> de la jeringa (ya incluye el fármaco)</span></label>
+            <label style="display:flex;gap:8px;align-items:center;font-size:.85rem;margin-top:6px"><input type="checkbox" id="dos"><span><b>Dilución en dos pasos:</b> de esa primera mezcla tomé una parte y la volví a diluir</span></label>
+            <div id="dosF" hidden>
+              <div class="sub" style="margin:6px 0">Arriba va el <b>paso 1</b> (ampolla + SF). Acá, el <b>paso 2</b>: cuánto tomaste de esa dilución y cuánto SF le agregaste.</div>
+              <div class="row2">
+                <div class="field"><label for="dosX">Tomé de la dilución 1</label><div class="inrow"><input id="dosX" inputmode="decimal" autocomplete="off"><span>mL</span></div></div>
+                <div class="field"><label for="dosY">Más SF</label><div class="inrow"><input id="dosY" inputmode="decimal" autocomplete="off"><span>mL</span></div></div>
+              </div>
+            </div>
           </div>
           <div class="field" id="volField">
             <span class="lbl" style="font-size:.82rem;text-transform:none;letter-spacing:0;font-weight:500">Volumen final de la jeringa</span>
@@ -323,8 +331,8 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   <button role="tab" id="tVad" aria-selected="false">Vademécum</button>
 </nav>
 
-<script src="farmacos-vasoactivos.js?v=v151"></script>
-<script src="farmacos-infusiones.js?v=v151"></script>
+<script src="farmacos-vasoactivos.js?v=v152"></script>
+<script src="farmacos-infusiones.js?v=v152"></script>
 <script>
 const GROUPS={ino:{name:"Inotrópicos y vasoactivos",c:"var(--ino)"},pge:{name:"Ductus",c:"var(--pge)"},arr:{name:"Antiarrítmicos",c:"var(--arr)"},sed:{name:"Sedoanalgesia",c:"var(--sed)"}};
 // conc de ampolla y maxConc en mcg/mL (o mU/mL si base:'mU'); unit: 'min' = /kg/min, 'h' = /kg/h, 'bolo' = mg/kg/dosis
@@ -419,10 +427,11 @@ function update(src){
       <li>Cargar <b class="num">${fmt(preMl,2)} mL</b> de ${P.pre?P.pre.name:d.name+" (ampolla pura, "+d.amp.txt+")"}.</li>
       <li>Completar con <b>SF</b> hasta <b class="num">${fmt(S.vol,1)} mL</b> (${fmt(S.vol-preMl,2)} mL de SF).</li>
     </ol><div class="sub">Protocolo UCIN (jeringa de 24 mL): ${P.base}.</div>`:S.mode==="std"&&STD[d.id]?stdRecipe(c,per1):S.mode==="manual"?`
+${S.p1&&S.p1.x?dosTxt(c):`
     <ol class="steps">
       <li>Cargado: <b class="num">${fmt(ampMl,2)} mL</b> de ${d.name} (${d.amp.txt}) = ${fmt(toAmtU(amtMcg,d),3)} ${d.amtU}.</li>
       <li>Más <b class="num">${fmt(dilMl,2)} mL</b> de diluyente → <b class="num">${fmt(S.vol,1)} mL</b> en total.</li>
-    </ol>${manualTxt(c,ampMl,per1)}`:`
+    </ol>`}${manualTxt(c,ampMl,per1)}`:`
     <ol class="steps">
       <li>Cargar <b class="num">${fmt(ampMl,2)} mL</b> de ${d.name} (${d.amp.txt}).</li>
       <li>Completar con <b>${d.dil}</b> hasta <b class="num">${fmt(S.vol,1)} mL</b> (≈ ${fmt(dilMl,2)} mL de diluyente).</li>
@@ -476,6 +485,11 @@ function update(src){
 }
 
 
+function dosTxt(c){const d=S.drug,P=S.p1,c1=P.amt*big(d)/P.vol,dur=S.vol/rateOf(S.dose,c);
+  return `<ol class="steps">
+      <li><b>Paso 1 (dilución madre):</b> ${fmt(P.ampMl,2)} mL de ${d.name} (${fmt(P.amt,3)} ${d.amtU}) + ${fmt(P.vol-P.ampMl,2)} mL → <b class="num">${fmt(P.vol,1)} mL</b> a <b>${cTxt(c1,d)}</b>.</li>
+      <li><b>Paso 2:</b> tomar <b class="num">${fmt(P.x,2)} mL</b> de la dilución madre (= ${fmt(toAmtU(c1*P.x,d),3)} ${d.amtU}) + <b class="num">${fmt(P.y,2)} mL</b> de SF → <b class="num">${fmt(S.vol,1)} mL</b> a <b>${cTxt(c,d)}</b>.</li>
+    </ol><div class="sub">La concentración que pasa al paciente es la del paso 2. ${isFinite(dur)&&dur>0?`A esta velocidad la jeringa de ${fmt(S.vol,1)} mL dura <b>${fmt(dur,1)} h</b>${dur<12?" (prever el recambio)":""}.`:""}</div>`;}
 function manualTxt(c,ampMl,per1){const d=S.drug,cs=d.start*S.w*fac(d)/1,k=c/cs;
   const stdAmp=cs*S.vol/d.amp.c;
   return `<div class="sub" style="margin-top:8px"><b>Estándar para ${fmt(S.w*1000,0)} g</b> (dosis de inicio ${fmt(d.start,dpOf(d))} ${doseU(d)} a 1 mL/h): ${cTxt(cs,d)} → ${fmt(toAmtU(cs*S.vol,d),3)} ${d.amtU} (${fmt(stdAmp,2)} mL de ampolla) completando hasta ${fmt(S.vol,1)} mL.<br>${isFinite(k)&&k>0?(Math.abs(k-1)<0.05?"Tu jeringa coincide con la estándar.":`Tu jeringa está <b>${fmt(k>1?k:1/k,2)} veces más ${k>1?"concentrada":"diluida"}</b> que la estándar: 1 mL/h te da ${fmt(per1,dpOf(d))} en lugar de ${fmt(d.start,dpOf(d))} ${doseU(d)}.`):""}</div>`;}
@@ -537,10 +551,16 @@ S.amtIn="u";S.solv=null;S.solvTot=false;
 function manSync(){const d=S.drug,a=parse($("amt").value),v=parse($("solv").value);
   S.amtIn=$("amtSel").value;S.solvTot=$("solvTot").checked;$("solvL").textContent=S.solvTot?"Volumen total final":"Solvente agregado";
   const amtU=S.amtIn==="ml"?a*d.amp.c/big(d):a, ampMl=S.amtIn==="ml"?a:a*big(d)/d.amp.c;
-  S.amt=amtU;S.solv=v;S.vol=S.solvTot?v:(isFinite(ampMl)?ampMl:0)+v;S.manAmpMl=ampMl;}
+  S.amt=amtU;S.solv=v;S.vol=S.solvTot?v:(isFinite(ampMl)?ampMl:0)+v;S.manAmpMl=ampMl;
+  // dilución en dos pasos: el paso 1 queda como dilución madre y se toma una parte
+  S.dos=$("dos").checked;$("dosF").hidden=!S.dos;S.p1=null;
+  if(S.dos){const x=parse($("dosX").value),y=parse($("dosY").value)||0;
+    S.p1={amt:amtU,vol:S.vol,ampMl};
+    if(isFinite(x)&&x>0&&S.vol>0){S.amt=amtU*x/S.p1.vol;S.vol=x+y;S.p1.x=x;S.p1.y=y;}}}
 function manFill(){const d=S.drug;S.amt=manualDefault();const ampMl=S.amt*big(d)/d.amp.c;
-  $("amtSel").value="u";$("solvTot").checked=false;$("amt").value=fmt(S.amt,3);$("solv").value=fmt(Math.max(0,S.vol-ampMl),2);manSync();}
-["amt","solv"].forEach(id=>$(id).addEventListener("input",()=>{manSync();update("prep")}));
+  $("amtSel").value="u";$("solvTot").checked=false;$("dos").checked=false;$("dosX").value=$("dosY").value="";$("amt").value=fmt(S.amt,3);$("solv").value=fmt(Math.max(0,S.vol-ampMl),2);manSync();}
+["amt","solv","dosX","dosY"].forEach(id=>$(id).addEventListener("input",()=>{manSync();update("prep")}));
+$("dos").addEventListener("change",()=>{manSync();update("prep")});
 ["amtSel","solvTot"].forEach(id=>$(id).addEventListener("change",()=>{const d=S.drug;
   if(id==="amtSel"){const a=parse($("amt").value);if(isFinite(a))$("amt").value=fmt($("amtSel").value==="ml"?a*big(d)/d.amp.c:a*d.amp.c/big(d),3);}
   if(id==="solvTot"){const v=parse($("solv").value),am=S.manAmpMl||0;if(isFinite(v))$("solv").value=fmt($("solvTot").checked?v+am:Math.max(0,v-am),2);}
@@ -653,6 +673,6 @@ show(location.hash==="#vademecum"?"vademecum":"calcular");
 </script>
 
 
-<script src="paciente.js?v=v151"></script>
+<script src="paciente.js?v=v152"></script>
 </body>
 </html>
