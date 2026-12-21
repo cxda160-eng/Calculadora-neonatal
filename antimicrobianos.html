@@ -116,7 +116,7 @@ details.d.tkd summary .ds{color:var(--or-fg)}
 :root[data-theme="dark"]{--glow:#3a2c18;}
 body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repeat var(--bg)}
 </style>
-<link rel="stylesheet" href="tema.css?v=v153">
+<link rel="stylesheet" href="tema.css?v=v154">
 </head>
 <body>
 <div class="wrap">
@@ -147,6 +147,24 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     </div>
     <div id="crRes"></div>
     <div class="hint">Clearance = k × talla ÷ creatinina, con k 0,33 en prematuros (EG al nacer &lt; 37 sem) y 0,45 en término. Con el valor, buscá el ajuste «Insuf. renal» en las observaciones de cada fármaco. Con oliguria (&lt; 1 mL/kg/h) o creatinina en ascenso, el clearance estimado sobrestima la función real.</div>
+  </section>
+
+  <section class="card" id="s-vanco">
+    <h2>Vancocinemia (niveles de vancomicina)</h2>
+    <div class="grid">
+      <label for="vcD">Dosis actual <span class="u">mg/kg/dosis</span><input id="vcD" inputmode="decimal" autocomplete="off" placeholder="10"></label>
+      <label for="vcI">Intervalo <span class="u">h</span><select id="vcI"><option value="6">c/6 h</option><option value="8">c/8 h</option><option value="12" selected>c/12 h</option><option value="18">c/18 h</option><option value="24">c/24 h</option><option value="36">c/36 h</option><option value="48">c/48 h</option></select></label>
+      <label for="vcV">Valle medido <span class="u">µg/mL</span><input id="vcV" inputmode="decimal" autocomplete="off" placeholder="7"></label>
+      <label for="vcObj">Objetivo<select id="vcObj"><option value="h">Habitual: valle 8–12</option><option value="g">SAMR, meningitis, osteoarticular, endocarditis: 15–20</option></select></label>
+    </div>
+    <details class="ac"><summary>Opcional: con pico y valle, calcular el AUC₂₄</summary><div class="grid" style="padding:8px 0">
+      <label for="vcP">Pico medido <span class="u">µg/mL</span><input id="vcP" inputmode="decimal" autocomplete="off" placeholder="28"></label>
+      <label for="vcTp">Pico tomado a <span class="u">h del fin de la infusión</span><input id="vcTp" inputmode="decimal" autocomplete="off" placeholder="1"></label>
+      <label for="vcTi">Duración de la infusión <span class="u">h</span><input id="vcTi" inputmode="decimal" autocomplete="off" placeholder="1"></label>
+      <label for="vcMic">CIM <span class="u">µg/mL</span><input id="vcMic" inputmode="decimal" autocomplete="off" placeholder="1"></label>
+    </div></details>
+    <div id="vcRes"></div>
+    <div class="hint">Objetivos del Hospital Garrahan (MTD): valle previo a la dosis 8–12 µg/mL, 15–20 en SAMR, infección osteoarticular, meningitis y endocarditis; pico 60 min posinfusión 25–40; AUC/CIM ≥ 400. NeoFax 2026 recomienda guiarse por AUC (≈ 400–600 mg·h/L con CIM 1) más que por el valle solo. Muestra: c/24 h antes de la 2.ª dosis; c/12 h antes de la 3.ª; c/8 y c/6 h antes de la 4.ª. El ajuste es proporcional (cinética lineal) y orientativo: revisar creatinina y diuresis, y consensuar con Farmacia o Infectología. Repetir el nivel en el estado estable del nuevo esquema.</div>
   </section>
 
   <section class="card" id="s-src">
@@ -198,8 +216,8 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   </footer>
 </div>
 
-<script src="taketomo.js?v=v153"></script>
-<script src="neofax-atb-2026.js?v=v153"></script>
+<script src="taketomo.js?v=v154"></script>
+<script src="neofax-atb-2026.js?v=v154"></script>
 <script>
 // Tabla de dosis de antimicrobianos en neonatología – Versión 2026 (octubre) (Hospital de Pediatría J. P. Garrahan).
 // Columnas: c0 <1200 g 0–4 sem · c1 1200–2000 g 0–7 d · c2 1200–2000 g >7 d · c3 >2000 g 0–7 d · c4 >2000 g >7 d · c5 RNPT >45 sem EG o RNT >1 mes
@@ -377,6 +395,37 @@ let manualCol = null;
 
 
 /* ---------- Schwartz ---------- */
+// Vancocinemia: interpreta el valle, sugiere un ajuste proporcional y, si hay pico, calcula AUC₂₄ (Sawchuk-Zaske)
+function vanco(){
+  const D=num("vcD"),tau=+$("vcI").value,cv=num("vcV"),g=$("vcObj").value==="g",[lo,hi]=g?[15,20]:[8,12];
+  const cp=num("vcP"),tp=isFinite(num("vcTp"))?num("vcTp"):1,ti=isFinite(num("vcTi"))?num("vcTi"):1,mic=isFinite(num("vcMic"))?num("vcMic"):1;
+  const fm=(x,d)=>x.toLocaleString("es-AR",{maximumFractionDigits:d}),el=$("vcRes");
+  if(!(cv>0)){el.innerHTML='<div class="hint">Cargá el valle medido (y la dosis actual para el ajuste).</div>';return}
+  const tl=(k,v,s,m)=>`<div class="tile${m?" main":""}"><span class="k">${k}</span><span class="v">${v}</span>${s?`<span class="s" style="font-size:.78rem;color:var(--muted)">${s}</span>`:""}</div>`;
+  let h=`<div class="tiles">${tl("Valle",fm(cv,1)+" µg/mL",`objetivo ${lo}–${hi}`,1)}`,auc=NaN;
+  if(cp>cv&&tau>ti+tp){const dt=tau-ti-tp,ke=Math.log(cp/cv)/dt,cmax=cp*Math.exp(ke*tp),cmin=cv*Math.exp(-ke*0)/1;
+    const aucT=ti*(cmax+cmin)/2+(cmax-cmin)/ke;auc=aucT*24/tau;
+    h+=tl("AUC₂₄",fm(auc,0)+" mg·h/L",`AUC/CIM ${fm(auc/mic,0)} · t½ ${fm(Math.LN2/ke,1)} h`);}
+  h+="</div>";
+  const mid=(lo+hi)/2;let cls,msg;
+  if(cv<lo){cls="warn";msg=`<b>Valle bajo</b> (${fm(cv,1)} &lt; ${lo}).`;}
+  else if(cv<=hi){cls="ok";msg=`<b>Valle en rango</b> (${lo}–${hi}): mantener el esquema.`;}
+  else if(cv<=20||(!g&&cv<=15)){cls="warn";msg=`<b>Valle alto</b> (${fm(cv,1)} &gt; ${hi}).`;}
+  else{cls="crit";msg=`<b>Valle elevado</b> (${fm(cv,1)} µg/mL): riesgo de nefrotoxicidad. Suspender la próxima dosis, controlar creatinina y diuresis y repetir el nivel antes de reiniciar con dosis menor o intervalo más largo.`;}
+  if(isFinite(auc)){const ok=auc/mic>=400&&auc<=600;
+    if(auc/mic<400)msg+=` AUC/CIM ${fm(auc/mic,0)} (&lt; 400): exposición insuficiente.`;
+    else if(auc>600)msg+=` AUC ${fm(auc,0)} (&gt; 600): más riesgo renal sin beneficio.`;
+    else msg+=` AUC ${fm(auc,0)} en rango (400–600): ${cv<lo||cv>hi?"con AUC adecuado, el valle fuera de rango no obliga a cambiar":"mantener"}.`;
+    if(ok&&cls==="warn")cls="info";}
+  if(D>0&&cls!=="ok"&&cls!=="info"&&cv<=20){
+    const base=isFinite(auc)?500/auc:mid/cv,nd=D*base,ndR=Math.round(nd*2)/2;
+    msg+=` <b>Ajuste orientativo:</b> ${fm(D,1)} → <b>${fm(ndR,1)} mg/kg/dosis</b> c/${tau} h (proporcional ${isFinite(auc)?"al AUC objetivo 500":"al valle objetivo "+fm(mid,1)}).`;
+    if(nd>20)msg+=" Supera 20 mg/kg/dosis: preferir acortar el intervalo y consultar.";
+    if(cv>hi)msg+=` Alternativa: mantener ${fm(D,1)} mg/kg y alargar el intervalo.`;
+    else if(tau>6)msg+=` Alternativa: mantener ${fm(D,1)} mg/kg y acortar el intervalo (c/${tau} → c/${tau>=24?tau/2:tau>=12?8:6} h).`;}
+  el.innerHTML=h+`<div class="pill ${cls}">${msg}</div>`;}
+["vcD","vcV","vcP","vcTp","vcTi","vcMic"].forEach(id=>$(id).addEventListener("input",vanco));["vcI","vcObj"].forEach(id=>$(id).addEventListener("change",vanco));
+
 function renal(){const n=id=>{const v=parseFloat(String(document.getElementById(id).value).replace(",","."));return isFinite(v)?v:NaN};
   const cr=n("crCr"),t=n("crT");let eg=NaN;try{eg=(JSON.parse(localStorage.getItem("pac")||"{}")||{}).eg}catch(e){}
   const el=document.getElementById("crRes");if(!(cr>0&&t>0)){el.innerHTML="";return}
@@ -634,6 +683,7 @@ $('onlyDif').addEventListener('change', render);
 ['pPeso','pDias','pEG'].forEach(id => $(id).addEventListener('input', () => { manualCol = null; render(); }));
 render();
 </script>
-<script src="paciente.js?v=v153"></script>
+<script src="paciente.js?v=v154">vanco();
+</script>
 </body>
 </html>

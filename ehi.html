@@ -105,9 +105,9 @@ th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut
 .labt .its label.ok{background:var(--mint);color:var(--mint-fg);border-color:transparent}
 input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none}
 </style>
-<link rel="stylesheet" href="semaforo.css?v=v153">
+<link rel="stylesheet" href="semaforo.css?v=v154">
 <script>document.documentElement.classList.add("p-ehi")</script>
-<link rel="stylesheet" href="tema.css?v=v153">
+<link rel="stylesheet" href="tema.css?v=v154">
 </head>
 <body>
 <div class="wrap">
@@ -214,6 +214,18 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none}
     <div class="hist" id="cvHist"></div>
   </section>
 
+  <section class="card" id="s-pbniv">
+    <h2>Fenobarbitalemia (niveles de fenobarbital)</h2>
+    <div class="grid">
+      <label for="pbN">Nivel medido <span class="u">µg/mL</span><input id="pbN" inputmode="decimal" autocomplete="off" placeholder="18"></label>
+      <label for="pbObj">Indicación<select id="pbObj"><option value="c">Convulsiones: 15–40</option><option value="a">Abstinencia neonatal: 20–30</option></select></label>
+      <label for="pbM">Nivel deseado <span class="u">µg/mL</span><input id="pbM" inputmode="decimal" autocomplete="off" placeholder="25"></label>
+      <label for="pbVd">Volumen de distribución <span class="u">L/kg</span><input id="pbVd" inputmode="decimal" autocomplete="off" placeholder="1"></label>
+    </div>
+    <div id="pbRes"></div>
+    <p class="hint">Rango terapéutico NeoFax 2026: 15–40 µg/mL (abstinencia 20–30). Dosis adicional para subir el nivel = (nivel deseado − medido) × Vd; con Vd ≈ 1 L/kg (0,8–1 en el RN), <b>1 mg/kg sube ≈ 1 µg/mL</b>. Vida media muy larga (40–200 h en el RN, más en prematuros y en hipotermia): se acumula en las primeras 2 semanas y el momento de la muestra no es crítico (idealmente antes de una dosis). Carga total máx. 40 mg/kg. Con nivel alto o sedación excesiva: suspender el mantenimiento y repetir el nivel en 24–48 h.</p>
+  </section>
+
   <section class="card" id="s-ref">
     <h2>Paciente derivado</h2>
     <div class="grid">
@@ -305,6 +317,17 @@ const num=id=>{const s=String($(id).value).trim().replace(",",".").replace("−"
 const f=(n,d=1)=>isFinite(n)?n.toLocaleString("es-AR",{maximumFractionDigits:d}):"–";
 const tile=(k,v,s,m)=>`<div class="tile${m?" main":""}"><span class="k">${k}</span><span class="v">${v}</span>${s?`<span class="s">${s}</span>`:""}</div>`;
 const pill=(c,t)=>`<div class="pill ${c}">${t}</div>`;
+// Fenobarbitalemia: interpreta el nivel y calcula la dosis adicional = (deseado − medido) × Vd
+function pbNiv(){const n=num("pbN"),ab=$("pbObj").value==="a",[lo,hi]=ab?[20,30]:[15,40],vd=num("pbVd")>0?num("pbVd"):1;
+  const meta=num("pbM")>0?num("pbM"):(ab?25:25),kg=(typeof P!=="undefined"&&P.kg)||NaN,el=$("pbRes"),fx=(x,d)=>x.toLocaleString("es-AR",{maximumFractionDigits:d});
+  if(!(n>=0)||!String($("pbN").value).trim()){el.innerHTML='<div class="hint">Cargá el nivel medido.</div>';return}
+  let h=`<div class="tiles">${tile("Nivel",fx(n,1)+" µg/mL",`rango ${lo}–${hi}`,1)}`,msg,c;
+  if(n<lo){const mgk=Math.max(0,(meta-n)*vd);c="warn";
+    h+=tile("Dosis adicional",fx(mgk,1)+" mg/kg",kg?`${fx(mgk*kg,1)} mg para ${fx(kg,2)} kg`:`para llegar a ${fx(meta,0)} µg/mL`);
+    msg=`<b>Nivel bajo</b> (&lt; ${lo}). Para llevarlo a ${fx(meta,0)} µg/mL: ${fx(mgk,1)} mg/kg EV en 15–30 min. Revisar la dosis de mantenimiento (3–5 mg/kg/día) y que la carga total no supere 40 mg/kg.`;}
+  else if(n<=hi){c="ok";msg=`<b>Nivel en rango</b> (${lo}–${hi}). Si persisten las crisis con nivel adecuado, pasar al segundo fármaco en lugar de seguir subiendo el fenobarbital.`;}
+  else{c=n>50?"crit":"warn";msg=`<b>Nivel alto</b> (&gt; ${hi}): riesgo de sedación, hipotonía, depresión respiratoria e hipotensión. Suspender el mantenimiento y repetir el nivel en 24–48 h; por la vida media larga baja lentamente.`;}
+  el.innerHTML=h+"</div>"+pill(c,msg);}
 const LS={get(k,d){try{const v=localStorage.getItem("ehi_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("ehi_"+k,JSON.stringify(v))}catch(e){}}};
 let P={};
 function readPac(){try{return JSON.parse(localStorage.getItem("pac")||"{}")||{}}catch(e){return{}}}
@@ -607,6 +630,7 @@ window.CalcNeo={hasSummary:()=>true,buildSummary:()=>{const t=id=>{const e=docum
 
 function all(){cv();metas();lab();aAtlas();aRes();aHist();elig();crit();sarnat();conv();est();glu();ht();hist();reloj();ref()}
 setPac();ref();
+["pbN","pbM","pbVd"].forEach(id=>$(id).addEventListener("input",pbNiv));$("pbObj").addEventListener("change",pbNiv);pbNiv();
 </script>
 </body>
 </html>
