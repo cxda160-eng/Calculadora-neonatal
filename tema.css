@@ -24,3 +24,8 @@ body{font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 .card h2,section>h2{text-transform:none;letter-spacing:0;font-size:1.02rem;font-weight:700;line-height:1.3}
 .hint,p.hint{font-size:.875rem;line-height:1.45}
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}
+
+/* v155: rótulos de los recuadros de resultado en minúscula normal y con corte de palabra,
+   para que las palabras largas (p. ej. «Exanguinotransfusión») no se salgan del recuadro. */
+.tile .k,.tile>.k{text-transform:none;letter-spacing:.01em;font-size:.8rem;font-weight:600;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.tile{min-width:0}
