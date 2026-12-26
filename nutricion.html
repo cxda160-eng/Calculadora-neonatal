@@ -40,7 +40,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .tile .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .tile .v{font-family:var(--mono);font-size:1.45rem;font-weight:500;font-variant-numeric:tabular-nums}
 .tile .s{font-size:.75rem;color:var(--muted)}
-.tile.lav{background:var(--accent-soft)} .tile.mint{background:var(--mint)} .tile.peach{background:var(--peach)} .tile.sky{background:var(--sky)}
+.tile.lav{background:var(--accent-soft)} .tile.mint{background:var(--mint)} .tile.peach{background:var(--peach)} .tile.sky{background:var(--sky)} .tile.rose{background:#fbe1e6} .tile.lila{background:#e8e3f6} .tile.k6{grid-column:1/-1}
 .tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
 th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -113,7 +113,7 @@ td.st{font-family:var(--body);font-size:.78rem;font-weight:600}
 body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repeat var(--bg)}
 
 </style>
-<link rel="stylesheet" href="tema.css?v=v155">
+<link rel="stylesheet" href="tema.css?v=v156">
 </head>
 <body>
 <div class="wrap">
@@ -573,11 +573,15 @@ function calc(){
   const caMg=pk(b.ca)*20, pMmol=pk(b.p)/pfac, pMg=pMmol*30.97;
   const cGlu=b.vol?b.glu/b.vol*100:0, cAA=b.vol?b.aa/b.vol*100:0;
 
+  // orden pedido: líquidos, sodio, potasio, flujo de glucosa, aminoácidos, lípidos; las calorías al final
   $("tiles").innerHTML=`
-   <div class="tile lav"><span class="k">GIR</span><span class="v">${f(gir,1)}</span><span class="s">mg/kg/min</span></div>
-   <div class="tile mint"><span class="k">Calorías totales</span><span class="v">${f(kTot,0)}</span><span class="s">kcal/kg/día · ${f(kNP,0)} no proteicas</span></div>
-   <div class="tile peach"><span class="k">Proteínas</span><span class="v">${f(aa,2)}</span><span class="s">g/kg/día de aminoácidos</span></div>
-   <div class="tile sky"><span class="k">Líquidos totales</span><span class="v">${f(liq,0)}</span><span class="s">ml/kg/día</span></div>`;
+   <div class="tile sky"><span class="k">Líquidos totales</span><span class="v">${f(liq,0)}</span><span class="s">ml/kg/día</span></div>
+   <div class="tile mint"><span class="k">Sodio</span><span class="v">${f(pk(b.na),1)}</span><span class="s">mEq/kg/día</span></div>
+   <div class="tile lila"><span class="k">Potasio</span><span class="v">${f(pk(b.k),1)}</span><span class="s">mEq/kg/día</span></div>
+   <div class="tile lav"><span class="k">Flujo de glucosa</span><span class="v">${f(gir,1)}</span><span class="s">mg/kg/min</span></div>
+   <div class="tile peach"><span class="k">Aminoácidos</span><span class="v">${f(aa,2)}</span><span class="s">g/kg/día</span></div>
+   <div class="tile rose"><span class="k">Lípidos</span><span class="v">${f(lipTot,2)}</span><span class="s">g/kg/día${lipOn?` · ${f(lipML,1)} ml/kg/día`:""}</span></div>
+   <div class="tile k6" style="background:var(--sunk)"><span class="k">Calorías totales</span><span class="v">${f(kTot,0)}</span><span class="s">kcal/kg/día · ${f(kNP,0)} no proteicas</span></div>`;
 
   const rows=[
    ["Glucosa",glu,"g/kg/d",`${f(cGlu,1)} %`],
@@ -978,6 +982,6 @@ drawComp();drawRows();
 try{const mm=localStorage.getItem("nut_mod");if(mm==="en"||mm==="tot")$("modulo").querySelector(`[data-v="${mm}"]`).click();}catch(e){}
 calc();
 </script>
-<script src="paciente.js?v=v155"></script>
+<script src="paciente.js?v=v156"></script>
 </body>
 </html>
