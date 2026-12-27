@@ -106,6 +106,16 @@ body.fsx .views{position:fixed;inset:0;z-index:9999}
 .mas-f button{font:inherit;font-weight:700;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
 .chiprow{display:flex;gap:6px;max-width:1100px;width:100%;margin:0 auto}
 .chiprow .chip{flex:1;min-width:0;margin:0}
+.camstrip{display:flex;gap:6px;overflow-x:auto;max-width:1100px;width:100%;margin:6px auto 0;padding:0 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.camstrip::-webkit-scrollbar{display:none}
+.camstrip button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;font:inherit;font-size:.82rem;font-weight:600;padding:6px 12px;min-height:34px;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.camstrip button[aria-current="true"]{background:var(--neo);border-color:var(--neo);color:#fff}
+.camstrip .cs-all{color:var(--muted)}
+.camas .go{display:block!important}.camas .go small{display:block}
+.camas .go .warn{display:block;color:#b4532a;font-size:.74rem;font-weight:600}
+.camas .go .ex{display:block;color:var(--muted);font-size:.74rem}
+.camtools{display:flex;gap:6px;align-items:center}.camtools input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;background:var(--surface);color:var(--fg)}
+.camtools button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;font:inherit;font-size:.78rem;font-weight:700;padding:8px 10px;min-height:40px;cursor:pointer;white-space:nowrap}
 .cama{flex:none;display:flex;align-items:center;gap:5px;max-width:42%;min-height:42px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:700;font-size:.82rem;cursor:pointer}
 .cama span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mas-vid{display:flex;align-items:center;gap:8px;min-height:44px;margin:10px 0 0;padding:0 14px;border:1px solid var(--line);border-radius:12px;color:var(--accent);font-weight:600;text-decoration:none}
@@ -159,7 +169,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 .bar{background:var(--bar);border-bottom-color:transparent}
 .seg button[aria-selected="true"]{box-shadow:0 2px 8px -3px var(--c)}
 </style>
-<link rel="stylesheet" href="tema.css?v=v156">
+<link rel="stylesheet" href="tema.css?v=v157">
 </head>
 <body>
 
@@ -172,6 +182,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     </div>
   </div>
   <div class="chiprow"><button type="button" class="cama" id="pCama" aria-label="Cambiar de paciente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="7" cy="11" r="2"/></svg><span id="pCamaN">Paciente 1</span></button><button type="button" class="chip" id="pChip" aria-expanded="false" aria-controls="pacRow"><span id="pSum">Cargar paciente</span><b id="pChipL">Editar</b></button><button type="button" class="cama vacb" id="pVac" aria-label="Vaciar datos del paciente" title="Vaciar datos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg><span>Vaciar</span></button></div>
+  <div class="camstrip" id="camStrip" role="tablist" aria-label="Pacientes cargados" hidden></div>
 </header>
 <header class="bar">
   <div class="in">
@@ -221,7 +232,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   <p id="npTxt">Con la hora de nacimiento, los días y las horas de vida se calculan solos en todas las pestañas.</p>
 </div>
 <div class="bus" id="bus" hidden role="dialog" aria-label="Buscar">
-  <div class="bus-in"><div class="bus-top"><input id="busQ" type="search" placeholder="Fármaco, cálculo o sección…" autocomplete="off"><button type="button" id="busX" aria-label="Cerrar">✕</button></div>
+  <div class="bus-in"><div class="bus-top"><input id="busQ" type="search" placeholder="Fármaco, cálculo, sección o paciente…" autocomplete="off"><button type="button" id="busX" aria-label="Cerrar">✕</button></div>
   <div id="busR" class="bus-r"></div>
   <div class="bus-f"><span>Versión instalada: <b id="verTxt">—</b></span><button type="button" id="verUp">Buscar actualización</button></div></div>
 </div>
@@ -250,7 +261,8 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 <div class="mas" id="camas" hidden role="dialog" aria-label="Pacientes">
   <div class="mas-in camas">
     <div class="mas-h"><h2>Pacientes</h2><button type="button" class="ib" id="camX" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="mas-p">Cada paciente guarda sus propios datos: peso, EG, balance, EHI, escalas, crecimiento y lo que escribiste en cada calculadora. Tocá uno para pasar a él.</p>
+    <p class="mas-p">Cada paciente guarda sus propios datos: peso, EG, balance, EHI, escalas, crecimiento y lo que escribiste en cada calculadora. Tocá uno para pasar a él. Atajos: la fila de pacientes debajo de la barra, deslizar la barra a los costados para pasar al anterior o al siguiente, o buscarlo con la lupa.</p>
+    <div class="camtools" id="camT" hidden><input id="camQ" type="search" placeholder="Buscar cama o nombre" autocomplete="off" aria-label="Buscar paciente"><button type="button" id="camO" aria-label="Cambiar el orden">Orden: carga</button></div>
     <div id="camL" style="display:flex;flex-direction:column;gap:8px"></div>
     <button type="button" class="add" id="camAdd">+ Agregar paciente</button>
     <div class="bkp">
@@ -480,16 +492,39 @@ for(const k in TABS)document.getElementById(TABS[k][1]).addEventListener("click"
   const clearNow=()=>{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(PK.test(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))};
   const cur=()=>C.l.find(x=>x.id===C.a)||C.l[0];
   function resumen(snap){try{const p=JSON.parse((snap||{}).pac||"{}");const a=[];if(p.kg)a.push(p.kg>=10?String(+p.kg.toFixed(1)).replace(".",",")+" kg":Math.round(p.kg*1000)+" g");if(p.eg)a.push(String(p.eg).replace(".",",")+" sem");let d=p.dias;if(p.nac){const h=(Date.now()-Date.parse(p.nac))/36e5;if(h>=0)d=h/24}if(d!=null&&isFinite(d))a.push(d<60?Math.floor(d+1e-9)+" días":d<730?Math.floor(d/30.4375+0.01)+" meses":Math.floor(d/365.25+0.01)+" años");return a.join(" · ")||"Sin datos cargados"}catch(e){return ""}}
-  function paintName(){$("pCamaN").textContent=cur().nom}
+  // datos extra de cada paciente para el tablero: infusiones activas y aviso si falta la hora de nacimiento
+  function extra(snap){try{const p=JSON.parse((snap||{}).pac||"{}"),out=[];let w="";
+    let n=0;try{const a=JSON.parse((snap||{}).infAct||"[]");n=Array.isArray(a)?a.length:0}catch(e){}
+    if(n)out.push(n+" infusi"+(n>1?"ones":"ón")+" activa"+(n>1?"s":""));
+    if((snap||{}).np_presc)out.push("NP cargada");
+    if((snap||{}).balance)out.push("balance");
+    if(p.kg&&!p.nac)w="Sin hora de nacimiento: los días no avanzan solos";
+    return (out.length?`<span class="ex">${out.join(" · ")}</span>`:"")+(w?`<span class="warn">${w}</span>`:"")}catch(e){return ""}}
+  let ord=0;const ORD=["carga","nombre"];
+  function strip(){const e=$("camStrip");if(!e)return;e.hidden=C.l.length<2;if(e.hidden)return;
+    e.innerHTML=C.l.map(x=>`<button type="button" role="tab" data-g="${x.id}" aria-current="${x.id===C.a}" aria-selected="${x.id===C.a}">${x.nom.replace(/</g,"&lt;")}</button>`).join("")+`<button type="button" class="cs-all" id="csAll">Todos ▸</button>`;
+    e.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>go(b.dataset.g));$("csAll").onclick=open;
+    const a=e.querySelector('[aria-current="true"]');if(a)a.scrollIntoView({inline:"center",block:"nearest"})}
+  function paintName(){$("pCamaN").textContent=cur().nom;strip()}
   function reloadViews(){document.querySelectorAll(".views iframe[src]").forEach(f=>{f.setAttribute("src",f.dataset.src)});const P=window.CalcPac;if(P)P.paint(P.read());if(window.paciSum)window.paciSum()}
   function go(id){if(id===C.a){close();return}flushFrames(true);const c=cur();c.snap=snapNow();clearNow();const t=C.l.find(x=>x.id===id);if(t&&t.snap)for(const k in t.snap)try{localStorage.setItem(k,t.snap[k])}catch(e){}
     C.a=id;put(C);paintName();reloadViews();close();toast("Paciente: "+cur().nom)}
-  function list(){flushFrames(false);const live=snapNow();$("camL").innerHTML=C.l.map(x=>`<div class="row" aria-current="${x.id===C.a}"><button type="button" class="go" data-g="${x.id}"><b>${x.nom.replace(/</g,"&lt;")}</b><small>${resumen(x.id===C.a?live:x.snap)}</small></button><button type="button" class="sm" data-r="${x.id}">Nombre</button>${C.l.length>1?`<button type="button" class="sm" data-d="${x.id}" aria-label="Borrar ${x.nom.replace(/"/g,"")}">Borrar</button>`:""}</div>`).join("");
+  function list(){flushFrames(false);const live=snapNow(),nz=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),q=nz($("camQ").value).trim();$("camT").hidden=C.l.length<3;$("camO").textContent="Orden: "+ORD[ord];
+    let L=C.l.filter(x=>!q||nz(x.nom).includes(q));if(ord===1)L=[...L].sort((a,b)=>a.nom.localeCompare(b.nom,"es",{numeric:true}));
+    $("camL").innerHTML=(L.length?"":`<p class="mas-p">Ningún paciente coincide con «${$("camQ").value.replace(/</g,"&lt;")}».</p>`)+L.map(x=>{const sn=x.id===C.a?live:x.snap;return `<div class="row" aria-current="${x.id===C.a}"><button type="button" class="go" data-g="${x.id}"><b>${x.nom.replace(/</g,"&lt;")}</b><small>${resumen(sn)}</small>${extra(sn)}</button><button type="button" class="sm" data-r="${x.id}">Nombre</button>${C.l.length>1?`<button type="button" class="sm" data-d="${x.id}" aria-label="Borrar ${x.nom.replace(/"/g,"")}">Borrar</button>`:""}</div>`}).join("");
     $("camL").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>go(b.dataset.g));
     $("camL").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const x=C.l.find(y=>y.id===b.dataset.r);const n=prompt("Nombre o cama (ej.: Cama 3 · RN Pérez)",x.nom);if(n&&n.trim()){x.nom=n.trim().slice(0,40);put(C);paintName();list()}});
     $("camL").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const x=C.l.find(y=>y.id===b.dataset.d);if(!confirm(`¿Borrar ${x.nom} y todos sus datos?`))return;
       if(x.id===C.a){flushFrames(true);clearNow();C.l=C.l.filter(y=>y.id!==x.id);C.a=C.l[0].id;const t=C.l[0];if(t.snap)for(const k in t.snap)try{localStorage.setItem(k,t.snap[k])}catch(e){};put(C);paintName();reloadViews()}else{C.l=C.l.filter(y=>y.id!==x.id);put(C)}list()})}
-  function open(){list();bkPaint();$("camas").hidden=false}
+  function open(){$("camQ").value="";list();bkPaint();$("camas").hidden=false}
+  $("camQ").addEventListener("input",list);$("camO").onclick=()=>{ord=(ord+1)%ORD.length;list()};
+  // deslizar la barra del paciente: siguiente / anterior
+  (function(){const el=$("pChip");let x0=null,y0=0,sw=false;
+    el.addEventListener("touchstart",e=>{if(C.l.length<2)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;sw=false},{passive:true});
+    el.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+      if(Math.abs(dx)>60&&Math.abs(dy)<45){sw=true;const i=C.l.findIndex(c=>c.id===C.a),n=C.l.length;go(C.l[(i+(dx<0?1:-1)+n)%n].id)}},{passive:true});
+    el.addEventListener("click",e=>{if(sw){sw=false;e.stopImmediatePropagation();e.preventDefault()}},true)})();
+  window.Camas={list:()=>C.l.map(x=>({id:x.id,nom:x.nom,act:x.id===C.a})),go};
   function close(){$("camas").hidden=true}
   $("pCama").onclick=open;$("camX").onclick=close;$("camas").addEventListener("click",e=>{if(e.target.id==="camas")close()});
   $("camAdd").onclick=()=>{const id="c"+(C.n++);const nom="Paciente "+(C.l.length+1);C.l.push({id,nom,snap:{}});put(C);go(id);setTimeout(()=>{if(window.paciSum)window.paciSum();const r=$("pacRow");if(r&&r.hidden)$("pChip").click()},300)};
@@ -615,8 +650,11 @@ for(const k in TABS)document.getElementById(TABS[k][1]).addEventListener("click"
     const qs=[q];if(SYN[q]&&SYN[q]!==q)qs.push(SYN[q]);
     const best=new Map();qs.forEach((qq,i)=>IDX.forEach(r=>{const sc=score(r,qq);if(sc==null)return;const v=sc+(i?5:0);if(!best.has(r)||best.get(r)>v)best.set(r,v)}));
     const hits=[...best].map(([r,s])=>({r,s})).sort((a,b)=>a.s-b.s||a.r.txt.length-b.r.txt.length).slice(0,40);
-    if(!hits.length){R.innerHTML=`<p>Sin resultados para «${$("busQ").value.replace(/</g,"&lt;")}».</p>`;return}
-    R.innerHTML="";hits.forEach(({r})=>{const b=document.createElement("button");b.type="button";b.setAttribute("style",NAMES[r.k].st);
+    const pac=(window.Camas?Camas.list():[]).filter(x=>norm(x.nom).includes(q));
+    if(!hits.length&&!pac.length){R.innerHTML=`<p>Sin resultados para «${$("busQ").value.replace(/</g,"&lt;")}».</p>`;return}
+    R.innerHTML="";pac.forEach(x=>{const b=document.createElement("button");b.type="button";b.setAttribute("style","--c:var(--neo);--soft:var(--neo-soft)");
+      b.innerHTML=`<span class="tg">Paciente</span><span class="tx">${x.nom.replace(/</g,"&lt;")}<small>${x.act?"Paciente actual":"Pasar a este paciente"}</small></span>`;b.onclick=()=>{close();Camas.go(x.id)};R.appendChild(b)});
+    hits.forEach(({r})=>{const b=document.createElement("button");b.type="button";b.setAttribute("style",NAMES[r.k].st);
       b.innerHTML=`<span class="tg">${NAMES[r.k].n}</span><span class="tx">${r.txt.replace(/</g,"&lt;")}<small>${{tab:"Pestaña",sec:"Sección",opt:"Opción de lista",btn:"Botón",row:"Fila de tabla",lbl:"Campo"}[r.kind]}</small></span>`;b.onclick=()=>go(r);R.appendChild(b)})}
   function open(){IDX=null;let pend=0;for(const k in TABS){const f=$(TABS[k][0]);if(!f.getAttribute("src")){pend++;f.addEventListener("load",()=>{IDX=null;if($("busQ").value)run()},{once:true});loadTab(k)}}$("bus").hidden=false;$("busQ").value="";run();setTimeout(()=>$("busQ").focus(),30);verPaint()}
   function close(){$("bus").hidden=true}
