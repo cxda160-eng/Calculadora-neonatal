@@ -124,6 +124,10 @@ nav.tabs button[aria-selected="true"]{background:var(--surface-2);color:var(--fg
 #tbl td:first-child{font-size:1rem;padding-bottom:4px}
 #tbl td:nth-child(2)::before,#tbl td:nth-child(3)::before{content:attr(data-l) ": ";color:var(--muted);font-family:"Public Sans",system-ui,sans-serif;letter-spacing:0;font-weight:600;font-size:.82rem}
 #tbl td:nth-child(4){color:var(--muted);font-size:.9rem;margin-top:2px}}
+.indbox{margin-top:14px;border:1.5px solid var(--k,#c0563f);border-radius:14px;padding:12px 14px;background:var(--surface)}
+.indh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.indh b{font-size:1rem}
+.indh button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;font:inherit;font-size:.8rem;font-weight:700;padding:7px 12px;cursor:pointer}
+.indbox ol{margin:8px 0 8px 18px;padding:0;line-height:1.45}.indbox li{margin:4px 0}
 </style>
 <style id="tema-vivo">
 /* Tema "pastel vivo": redefine los tokens con colores más saturados, fondo con brillo de color y lectura principal con degradé */
@@ -134,7 +138,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 .pump{background:var(--pump-grad);box-shadow:0 6px 18px -10px var(--pump-num)}
 .pump .rate{color:var(--pump-num)}
 </style>
-<link rel="stylesheet" href="tema.css?v=v159">
+<link rel="stylesheet" href="tema.css?v=v160">
 </head>
 <body>
 
@@ -186,6 +190,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
           <div class="recipe" id="recipe"></div>
           <div class="alerts" id="alerts"></div>
           <div class="tablewrap" id="tbl"></div>
+          <div id="ind"></div>
           <div id="cmp"></div>
           <div class="src" id="src"></div>
         </section>
@@ -212,6 +217,7 @@ const fmt=(n,d=1)=>isFinite(n)?n.toLocaleString("es-AR",{maximumFractionDigits:d
 const f2=n=>fmt(n,n<10?2:1);
 const ACT={rnpt:0.9,rnt:0.75,lac:0.6};
 const G={w:3,cat:"rnt",act:0.75};
+let r_ind=null;
 const SRC={nfx:"NeoFax 2026 (dosis neonatales; revisado 01/12/2026).",guia:"Fuente: Medicina Interna Pediátrica. Guía Práctica, HNRG 2016.",neo:"Ajuste neonatal: referencia habitual en neonatología (no figura en la guía)."};
 const sel=(id,label,opts,def,show)=>({id,label,type:"sel",opts,def,show});
 const num=(id,label,unit,def,show,full)=>({id,label,unit,def,show,full});
@@ -305,7 +311,8 @@ const MODS=[
  }},
 /* ---------------- HIPERKALEMIA ---------------- */
 {id:"hiperk",name:"Hiperkalemia",group:"Potasio",c:"var(--k)",
- fields:[num("k","K⁺ plasmático","mEq/L",7),sel("ecg","ECG y clínica",[["no","Sin cambios en el ECG"],["si","Con cambios ECG o síntomas"]],"no")],
+ fields:[num("k","K⁺ plasmático","mEq/L",7),sel("ecg","ECG y clínica",[["no","Sin cambios en el ECG"],["si","Con cambios ECG o síntomas"]],"no"),
+  sel("acid","Acidosis metabólica",[["no","No / sin dato"],["si","Sí (pH < 7,25 o EB < −8)"]],"no"),sel("diu","Diuresis",[["si","Conservada (> 1 mL/kg/h)"],["no","Oliguria o anuria"]],"si")],
  calc(v){
   const A=[],R=[],S=[],w=G.w;
   // v159: escalones de las guías neonatales actuales (WoS 2026, Worcestershire 2025–26, Cochrane 2020)
@@ -330,9 +337,26 @@ const MODS=[
   else if(v.k>7)A.push(["","K⁺ > 7 sin cambios en el ECG: avisar al médico de planta e iniciar salbutamol o insulina-dextrosa."]);
   else if(v.k>6)A.push(["info","K⁺ > 6: es frecuente en el prematuro extremo en las primeras 48–72 h (hiperkalemia no oligúrica). Suspender aportes, confirmar y repetir en 4–6 h."]);
   if(v.k>7.5)A.push(["","Si persiste pese al tratamiento en un RN de término con buen pronóstico: consultar con Nefrología (diálisis o exanguinotransfusión)."]);
+  // indicación sugerida, escalonada por K⁺ y ECG
+  const I=[],urg=ecg||v.k>7.5,trat=urg||v.k>7,f1=x=>fmt(x,1),f2b=x=>fmt(x,2);
+  if(v.k>6){
+    I.push(`Suspender todo aporte de K⁺: pasar la NP / plan a Dx 10 % (± ClNa) al mismo ritmo. Suspender diuréticos ahorradores de K⁺ y nefrotóxicos.`);
+    I.push(`Monitor cardíaco continuo y ECG de 12 derivaciones.`);
+    if(urg)I.push(`Gluconato de calcio 10 %: ${f1(0.5*w)} mL (0,5 mL/kg) diluido en ${f1(2*w)} mL de SF (1 + 4), EV en 10 min con monitor, por vía separada. Repetir a los 10 min si persisten los cambios del ECG (máx. 3 dosis).`);
+    if(urg||v.acid==="si")I.push(`Bicarbonato de sodio 4,2 % (0,5 mEq/mL): ${f1(2*w)} mL (${f1(w)} mEq, 1 mEq/kg) EV en 10–15 min, por vía distinta del calcio y de la NP.`);
+    if(trat){
+      I.push(`Salbutamol: ${f1(4*w)} µg (4 µg/kg) EV en 10 min, diluido en Dx 5 % o SF. Puede repetirse a las 2 h.`);
+      I.push(`Insulina corriente: diluir 0,1 mL (10 U) en 9,9 mL de SF (1 U/mL); tomar ${f2b(0.1*w)} mL (${f2b(0.1*w)} U, 0,1 U/kg) + ${f1(10*w)} mL de Dx 10 % (10 mL/kg), EV en 30 min. Repetir hasta K⁺ < 7.`);
+      I.push(`Glucemia c/15 min las primeras 2 h y luego c/30 min hasta 6 h (suspender la insulina si < 72 mg/dL).`);
+    }
+    if(trat&&v.diu==="si")I.push(`Furosemida: ${f1(w)} mg (1 mg/kg) EV.`);
+    if(trat&&v.diu==="no")I.push(`Oliguria/anuria: interconsulta con Nefrología (diálisis o exanguinotransfusión si no responde).`);
+    I.push(trat?`Control de K⁺ a la 1–2 h del tratamiento y luego c/4–6 h; repetir ECG.`:`Repetir K⁺ en 4–6 h (muestra de flujo libre).`);
+  }
+  r_ind=I.length?{t:`Hiperkalemia K⁺ ${fmt(v.k,1)} mEq/L${ecg?" con cambios en el ECG":""} · ${fmt(w*1000,0)} g`,I}:null;
   A.push(["info","Evidencia: baja. Cochrane (Vemgal y Ohlsson, 2020) no puede hacer recomendaciones firmes por el tamaño de los estudios; las guías se basan en consenso."]);
   A.push(["info","Descartá pseudohiperkalemia: hemólisis de la muestra (frecuente en punción de talón), trombocitosis o leucocitosis marcadas."]);
-  return{main,R,S,A,T:{h:["Fármaco","Dosis","Para "+fmt(w,2)+" kg","Administración"],rows:T},src:"Actualizado 12/2026: West of Scotland Neonatal Guideline «Hyperkalaemia» (17/05/2026); Worcestershire Acute Hospitals NHS, Neonatal guideline «Hyperkalaemia» 2025–26; Vemgal P, Ohlsson A. Cochrane Database Syst Rev 2012 (ed. 2020), CD005257; "+SRC.nfx+" Base previa: "+SRC.guia.replace("Fuente: ","")};
+  return{main,R,S,A,I:r_ind,T:{h:["Fármaco","Dosis","Para "+fmt(w,2)+" kg","Administración"],rows:T},src:"Actualizado 12/2026: West of Scotland Neonatal Guideline «Hyperkalaemia» (17/05/2026); Worcestershire Acute Hospitals NHS, Neonatal guideline «Hyperkalaemia» 2025–26; Vemgal P, Ohlsson A. Cochrane Database Syst Rev 2012 (ed. 2020), CD005257; "+SRC.nfx+" Base previa: "+SRC.guia.replace("Fuente: ","")};
  }},
 /* ---------------- HIPOCALCEMIA ---------------- */
 {id:"hipoca",name:"Hipocalcemia",group:"Calcio",c:"var(--ca)",
@@ -488,6 +512,8 @@ function update(){
   const A=[...r.A];if(!(G.w>=0.3&&G.w<=15))A.unshift(["bad","Revisá el peso: está fuera del rango esperable."]);
   $("alerts").innerHTML=A.map(([t,x])=>`<div class="alert ${t}">${x}</div>`).join("");
   $("tbl").innerHTML=r.T?`<table><thead><tr>${r.T.h.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${r.T.rows.map(row=>`<tr><td data-l="${r.T.h[0]}"><b>${row[0]}</b></td><td data-l="${r.T.h[1]}">${row[1]}</td><td class="n" data-l="${r.T.h[2]}">${row[2]}</td><td data-l="${r.T.h[3]}">${row[3]}</td></tr>`).join("")}</tbody></table>`:"";
+  $("ind").innerHTML=r.I?`<div class="indbox"><div class="indh"><b>Indicación sugerida</b><button type="button" id="indCp">Copiar indicación</button></div><div class="sub">${r.I.t}</div><ol>${r.I.I.map(x=>`<li>${x}</li>`).join("")}</ol><div class="sub">Orientativa: revisar con el médico de planta y el protocolo de la unidad antes de indicar.</div></div>`:"";
+  if(r.I)$("indCp").onclick=()=>{const t=r.I.t+"\n"+r.I.I.map((x,i)=>`${i+1}. ${x}`).join("\n");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$("indCp").textContent="Copiada ✓";setTimeout(()=>$("indCp").textContent="Copiar indicación",1500)}).catch(()=>{prompt("Copiá la indicación:",t)})};
   $("src").textContent=r.src||"";
   $("cmp").innerHTML=compBlock(cur.id);
 }
@@ -559,6 +585,6 @@ buildSelect();renderFields();update();
 if(location.hash==="#formulas")show("ref");
 </script>
 
-<script src="paciente.js?v=v159"></script>
+<script src="paciente.js?v=v160"></script>
 </body>
 </html>
