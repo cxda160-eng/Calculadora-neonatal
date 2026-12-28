@@ -134,7 +134,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 .pump{background:var(--pump-grad);box-shadow:0 6px 18px -10px var(--pump-num)}
 .pump .rate{color:var(--pump-num)}
 </style>
-<link rel="stylesheet" href="tema.css?v=v158">
+<link rel="stylesheet" href="tema.css?v=v159">
 </head>
 <body>
 
@@ -308,22 +308,31 @@ const MODS=[
  fields:[num("k","K⁺ plasmático","mEq/L",7),sel("ecg","ECG y clínica",[["no","Sin cambios en el ECG"],["si","Con cambios ECG o síntomas"]],"no")],
  calc(v){
   const A=[],R=[],S=[],w=G.w;
-  const sev=v.k<=6?"Sin hiperkalemia":v.k<=6.5?"Leve":v.k<8?"Moderada":"Severa";
-  const main={v:sev,u:"",l:"Hiperkalemia",txt:1,meta:[`K⁺ ${fmt(v.k,1)} mEq/L`,"En < 1 año: hiperkalemia si K⁺ > 6 mEq/L"]};
+  // v159: escalones de las guías neonatales actuales (WoS 2026, Worcestershire 2025–26, Cochrane 2020)
+  const ecg=v.ecg==="si";
+  const sev=v.k<=6?"Sin hiperkalemia":ecg||v.k>7.5?"Urgencia":v.k>7?"Tratar":v.k>6.5?"Hiperkalemia":"Vigilar";
+  const main={v:sev,u:"",l:"Hiperkalemia",txt:1,meta:[`K⁺ ${fmt(v.k,1)} mEq/L`,"Normal 3,5–6 · > 6,5 hiperkalemia neonatal"]};
   R.push(["Gluconato de calcio 10%",`${fmt(0.5*w,1)}–${fmt(w,1)} mL`,1]);
-  S.push("Suspender todo aporte de K⁺ y drogas que lo eleven.","Con K⁺ > 6–6,5 mEq/L, ECG y monitor cardíaco.",
-    "1) Estabilizar la membrana (calcio) · 2) Desplazar K⁺ a la célula (bicarbonato, insulina-glucosa) · 3) Eliminar K⁺ (furosemida, diálisis; las resinas están contraindicadas en el RN).");
-  const T=[["Gluconato de calcio 10%","0,5–1 mL/kg",`${fmt(0.5*w,1)}–${fmt(w,1)} mL`,"EV lento en 5–10 min con monitor. Máx. 10–20 mL. Si la FC baja > 20–25%, frenar o suspender. Puede repetirse a los 5–10 min."],
-   ["Bicarbonato de sodio 4,2 % (0,5 mEq/mL)","1 mEq/kg (2 mL/kg)",`${fmt(w,1)} mEq = ${fmt(2*w,1)} mL`,"EV lento en 10–15 min, solo si hay acidosis metabólica. Máximo 50 mEq. No por la misma vía que el calcio. (NeoFax 2026)"],
-   ["Insulina corriente en infusión + dextrosa","0,1–0,2 U/kg/h + dextrosa 0,5 g/kg/h",`${fmt(0.1*w,2)}–${fmt(0.2*w,2)} U/h + ${fmt(0.5*w,2)} g/h de dextrosa`,`Infusión continua (NeoFax 2026). La dextrosa equivale a ≈ 8,3 mg/kg/min de glucosa (con Dx 10 %: ${fmt(5*w,1)} mL/h; considerar una concentración mayor por vía central). Ajustar según glucemia y K⁺ cada 1 h.`],
-   ["Furosemida","1–2 mg/kg/dosis",`${fmt(w,1)}–${fmt(2*w,1)} mg`,"EV cada 6–12 h."],
-   ["Resinas de intercambio (poliestireno sulfonato)","Contraindicadas en RN","—","NeoFax 2026: la vía rectal y la oral están contraindicadas en neonatos (riesgo de perforación colónica, sobre todo en < 1500 g). Solo se usan para pretratar la leche o la fórmula (0,4–1,5 g cada 100 mL)."]];
-  A.push(["bad","Resinas de intercambio (Kayexalate) contraindicadas por vía rectal y oral en neonatos: riesgo de perforación colónica (NeoFax 2026)."]);
-  A.push(["info","Alternativa de la guía pediátrica para la insulina: bolo de 0,1 U/kg + 5–10 mL/kg de Dx 10 % en 30–60 min. En neonatos NeoFax 2026 indica la infusión continua de la tabla."]);
-  if(v.k>6&&v.ecg==="si")A.push(["bad","Hiperkalemia con cambios ECG: gluconato de calcio inmediato y medidas de desplazamiento."]);
-  if(v.k>=8)A.push(["bad","Hiperkalemia severa: evaluar diálisis si hay insuficiencia renal o anuria."]);
+  if(v.k>7||v.ecg==="si")R.push(["Salbutamol EV (4 µg/kg)",`${fmt(4*w,1)} µg`],["Insulina bolo 0,1 U/kg + Dx 10 % 10 mL/kg",`${fmt(0.1*w,2)} U + ${fmt(10*w,1)} mL`]);
+  S.push("<b>K⁺ > 6:</b> confirmar con muestra de flujo libre (y K⁺ en el gas de la misma muestra). Suspender todo aporte de K⁺ (cambiar la NP por Dx 10 % ± ClNa), diuréticos ahorradores de K⁺ y nefrotóxicos. Monitor y ECG. Repetir el K⁺ cada 4–6 h.",
+    "<b>K⁺ > 7 sin cambios en el ECG:</b> avisar al médico de planta e iniciar el desplazamiento de K⁺ (salbutamol, insulina-dextrosa, bicarbonato).",
+    "<b>K⁺ > 7,5 o cambios en el ECG</b> (T picudas, QRS ancho, PR largo, sin onda P, bradicardia, TV/FV): urgencia. Primero gluconato de calcio y bicarbonato, después el resto.",
+    "Orden: 1) estabilizar la membrana (calcio, no baja el K⁺) · 2) desplazar K⁺ a la célula (salbutamol, insulina-dextrosa, bicarbonato; se pueden combinar) · 3) eliminar K⁺ (furosemida si hay diuresis; diálisis o exanguinotransfusión en casos refractarios).");
+  const T=[["Gluconato de calcio 10%","0,5–1 mL/kg",`${fmt(0.5*w,1)}–${fmt(w,1)} mL`,"EV lento en 5–10 min con monitor, por vía separada del bicarbonato y de la NP (por vía periférica, diluir 1 mL en 4 mL). No baja el K⁺: estabiliza el miocardio en ≈ 5 min. Repetir a los 10 min si persisten los cambios del ECG (máx. 3 dosis). Si la FC baja > 20–25 %, frenar. Con digoxina, pasar en 30 min. (HNRG 2016; WoS 2026; Worcestershire 2025–26: 0,5 mL/kg)"],
+   ["Salbutamol EV","4 µg/kg",`${fmt(4*w,1)} µg`,"EV en 5–10 min (diluido en Dx 5–10 % o SF). Efecto en ≈ 30 min; baja el K⁺ ≈ 1 mmol/L. Repetir a las 2 h o más si hace falta. También se usa nebulizado según el protocolo local. Efectos: taquicardia, hipertensión, hiperglucemia. (Worcestershire 2025–26; WoS 2026; Cochrane 2020)"],
+   ["Insulina corriente + dextrosa · bolo","0,1 U/kg en 10 mL/kg de Dx 10 %",`${fmt(0.1*w,2)} U en ${fmt(10*w,1)} mL de Dx 10 %`,"EV en 30 min; repetir hasta K⁺ < 7. Glucemia cada 15 min las primeras 2 h (objetivo 72–126 mg/dL) y cada 15–30 min por ≥ 6 h. Suspender si la glucemia < 72 mg/dL. (Worcestershire 2025–26; WoS 2026)"],
+   ["Insulina corriente + dextrosa · infusión","0,1–0,2 U/kg/h + dextrosa 0,5 g/kg/h",`${fmt(0.1*w,2)}–${fmt(0.2*w,2)} U/h + ${fmt(0.5*w,2)} g/h de dextrosa`,`Infusión continua (NeoFax 2026). La dextrosa equivale a ≈ 8,3 mg/kg/min de glucosa (con Dx 10 %: ${fmt(5*w,1)} mL/h; considerar una concentración mayor por vía central). Ajustar según glucemia y K⁺ cada 1 h.`],
+   ["Bicarbonato de sodio 4,2 % (0,5 mEq/mL)","1 mEq/kg (2 mL/kg)",`${fmt(w,1)} mEq = ${fmt(2*w,1)} mL`,"EV en 10–15 min con acidosis metabólica; en la urgencia (K⁺ > 7,5 o cambios en el ECG) puede darse aunque no haya acidosis. Evitar si el calcio está bajo. No por la misma vía que el calcio ni con la NP. Máx. 50 mEq. (NeoFax 2026; WoS 2026; Worcestershire 2025–26)"],
+   ["Furosemida","1–2 mg/kg/dosis",`${fmt(w,1)}–${fmt(2*w,1)} mg`,"EV cada 6–12 h. Requiere función renal; vigilar el balance. (HNRG 2016; Worcestershire 2025–26: 1 mg/kg)"],
+   ["Resinas de intercambio (poliestireno sulfonato)","Evitar en prematuros","—","NeoFax 2026: oral y rectal contraindicadas en neonatos por riesgo de perforación colónica (sobre todo < 1500 g); solo para pretratar la leche o la fórmula (0,4–1,5 g cada 100 mL). Las guías del Reino Unido las dejan como segunda línea rectal en el RN de término, evitándolas en prematuros extremos o de muy bajo peso, con riesgo de NEC, íleo o cirugía digestiva reciente."]];
+  if(v.k>6&&ecg)A.push(["bad","Cambios en el ECG: gluconato de calcio inmediato, luego bicarbonato y desplazamiento de K⁺ (salbutamol, insulina-dextrosa)."]);
+  else if(v.k>7.5)A.push(["bad","K⁺ > 7,5: tratar como urgencia aunque el ECG sea normal."]);
+  else if(v.k>7)A.push(["","K⁺ > 7 sin cambios en el ECG: avisar al médico de planta e iniciar salbutamol o insulina-dextrosa."]);
+  else if(v.k>6)A.push(["info","K⁺ > 6: es frecuente en el prematuro extremo en las primeras 48–72 h (hiperkalemia no oligúrica). Suspender aportes, confirmar y repetir en 4–6 h."]);
+  if(v.k>7.5)A.push(["","Si persiste pese al tratamiento en un RN de término con buen pronóstico: consultar con Nefrología (diálisis o exanguinotransfusión)."]);
+  A.push(["info","Evidencia: baja. Cochrane (Vemgal y Ohlsson, 2020) no puede hacer recomendaciones firmes por el tamaño de los estudios; las guías se basan en consenso."]);
   A.push(["info","Descartá pseudohiperkalemia: hemólisis de la muestra (frecuente en punción de talón), trombocitosis o leucocitosis marcadas."]);
-  return{main,R,S,A,T:{h:["Fármaco","Dosis","Para "+fmt(w,2)+" kg","Administración"],rows:T},src:SRC.nfx+" Medidas generales, calcio y furosemida: "+SRC.guia.replace("Fuente: ","")};
+  return{main,R,S,A,T:{h:["Fármaco","Dosis","Para "+fmt(w,2)+" kg","Administración"],rows:T},src:"Actualizado 12/2026: West of Scotland Neonatal Guideline «Hyperkalaemia» (17/05/2026); Worcestershire Acute Hospitals NHS, Neonatal guideline «Hyperkalaemia» 2025–26; Vemgal P, Ohlsson A. Cochrane Database Syst Rev 2012 (ed. 2020), CD005257; "+SRC.nfx+" Base previa: "+SRC.guia.replace("Fuente: ","")};
  }},
 /* ---------------- HIPOCALCEMIA ---------------- */
 {id:"hipoca",name:"Hipocalcemia",group:"Calcio",c:"var(--ca)",
@@ -550,6 +559,6 @@ buildSelect();renderFields();update();
 if(location.hash==="#formulas")show("ref");
 </script>
 
-<script src="paciente.js?v=v158"></script>
+<script src="paciente.js?v=v159"></script>
 </body>
 </html>
