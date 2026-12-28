@@ -29,3 +29,9 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])
    para que las palabras largas (p. ej. «Exanguinotransfusión») no se salgan del recuadro. */
 .tile .k,.tile>.k{text-transform:none;letter-spacing:.01em;font-size:.8rem;font-weight:600;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
 .tile{min-width:0}
+
+/* v158: en las tablas, cortar solo palabras que no entran (break-word) y no letra por letra:
+   «anywhere» dejaba columnas de una letra de ancho cuando otra columna tenía texto largo. */
+:root td,:root th{overflow-wrap:break-word;word-break:normal}
+:root td.n{white-space:normal}
+:root td.n:not(:has(br)){min-width:4.5em}
