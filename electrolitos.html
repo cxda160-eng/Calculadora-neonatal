@@ -138,7 +138,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 .pump{background:var(--pump-grad);box-shadow:0 6px 18px -10px var(--pump-num)}
 .pump .rate{color:var(--pump-num)}
 </style>
-<link rel="stylesheet" href="tema.css?v=v160">
+<link rel="stylesheet" href="tema.css?v=v161">
 </head>
 <body>
 
@@ -410,27 +410,33 @@ const MODS=[
  }},
 /* ---------------- BICARBONATO ---------------- */
 {id:"hco3",name:"Acidosis metabólica · bicarbonato",group:"Ácido-base",c:"var(--hco3)",
- fields:[num("hco3","HCO₃⁻ plasmático","mEq/L",9),num("ph","pH","",7.08),
-  sel("tipo","Tipo de acidosis",[["gap","Anión GAP aumentado · objetivo 12"],["hcl","Hiperclorémica / pérdidas · objetivo 15"]],"hcl"),
-  sel("vel","Corrección",[["rap","Rápida (0,3 × peso × Δ)"],["len","Lenta (0,6 × peso × Δ)"]],"rap"),
-  num("h","Tiempo de infusión","h",1),
-  sel("dosis","Dosis",[["mitad","Mitad de la dosis calculada y reevaluar · NeoFax 2026"],["total","Dosis calculada completa · guía pediátrica"]],"mitad"),
+ fields:[sel("met","Cálculo",[["eb","Déficit de base: 0,3 × peso × EB · neonatal"],["hco3","Por HCO₃⁻: 0,3 × peso × (objetivo − actual)"]],"eb"),
+  num("eb","Déficit de base (EB, sin el signo −)","mEq/L",10,v=>v.met==="eb"),
+  num("hco3","HCO₃⁻ plasmático","mEq/L",9),num("ph","pH","",7.08),
+  sel("tipo","Tipo de acidosis",[["hcl","Hiperclorémica / pérdida de HCO₃⁻ (renal, digestiva) · objetivo 15"],["gap","Anión GAP aumentado (láctica, asfixia, sepsis) · objetivo 12"]],"hcl"),
+  num("h","Tiempo de infusión","h",2),
+  sel("dosis","Dosis",[["mitad","Mitad de la dosis calculada y reevaluar · neonatal"],["total","Dosis calculada completa"]],"mitad"),
   sel("dil","Dilución",[["2","4,2 % (0,5 mEq/mL; 1 M diluido 1:1) · neonatal"],["6","1/6 M (0,166 mEq/mL) · guía pediátrica"]],"2")],
  calc(v){
-  const A=[],R=[],S=[];const obj=v.tipo==="gap"?12:15, d=obj-v.hco3, fac=v.vel==="rap"?0.3:0.6;
-  if(!(d>0))return{main:{v:"—",u:"",l:`HCO₃⁻ ≥ ${obj} mEq/L: sin corrección`},R,S,A,src:SRC.guia};
-  const meqCalc=fac*G.w*d, meq=v.dosis==="total"?meqCalc:meqCalc/2, dil=v.dil==="6"?5*meq:meq, tot=meq+dil, rate=tot/v.h, c=v.dil==="6"?0.166:0.5;
-  const main={v:f2(rate),u:"mL/h",l:"Bicarbonato de sodio diluido",meta:[`${fmt(tot,1)} mL en ${fmt(v.h,1)} h`,`${fmt(meq,1)} mEq HCO₃⁻`]};
-  R.push(["Concentración final",fmt(c,3)+" mEq/mL",1],["HCO₃⁻ a infundir",fmt(meq,1)+" mEq"+(v.dosis==="total"?"":` (mitad de ${fmt(meqCalc,1)} mEq calculados)`)],["Bicarbonato de Na 1 M (1 mL = 1 mEq)",fmt(meq,1)+" mL"],["HCO₃⁻ objetivo",obj+" mEq/L"]);
-  S.push(`Cargar <b>${fmt(meq,1)} mL</b> de bicarbonato de sodio 1 M.`,`Diluir con <b>${fmt(dil,1)} mL</b> de agua destilada o Dx 5% (total ${fmt(tot,1)} mL).`,`Infundir a <b>${f2(rate)} mL/h</b> en ${fmt(v.h,1)} h.`,
-    `Alternativa de la guía: 1–2 mL/kg de solución 1/6 M (${fmt(G.w,1)}–${fmt(2*G.w,1)} mL) en 30–60 min, que sube el HCO₃⁻ ≈ 5 mEq/L.`);
-  if(v.vel==="rap"&&(v.h<1||v.h>2))A.push(["","La corrección rápida se pasa en 1–2 h."]);
-  if(v.vel==="len"&&v.h<12)A.push(["","La corrección lenta se pasa en 12–24 h."]);
-  if(isFinite(v.ph)&&v.ph>=7.1&&v.hco3>=10)A.push(["info","La guía indica corrección con pH < 7,10 y/o HCO₃⁻ < 10 mEq/L. Entre 7,10 y 7,20, según causa y clínica."]);
-  if(v.dosis==="mitad")A.push(["info","NeoFax 2026: administrar la mitad de la dosis calculada y reevaluar con un nuevo estado ácido-base antes de dar el resto."]);
-  if(v.dil==="6")A.push(["","La dilución 1/6 M es la de la guía pediátrica; en neonatos se usa habitualmente el bicarbonato al 4,2 % (0,5 mEq/mL)."]);
-  A.push(["","En prematuros evitar infusiones rápidas e hipertónicas (riesgo de hemorragia intraventricular). Asegurar ventilación adecuada y corregir antes la hipocalcemia."]);
-  return{main,R,S,A,src:SRC.nfx+" Objetivos, velocidad e indicación: "+SRC.guia.replace("Fuente: ","")};
+  // v161: fórmula neonatal por déficit de base (WoS, ANMF, LHSC, CHEO), máx. 1 mEq/kg/h y advertencias de evidencia
+  const A=[],R=[],S=[],w=G.w,obj=v.tipo==="gap"?12:15,eb=v.met==="eb";
+  const delta=eb?v.eb:obj-v.hco3;
+  if(!(delta>0))return{main:{v:"—",u:"",l:eb?"Sin déficit de base: sin corrección":`HCO₃⁻ ≥ ${obj} mEq/L: sin corrección`},R,S,A,src:SRC.nfx};
+  const meqCalc=0.3*w*delta, meq=v.dosis==="total"?meqCalc:meqCalc/2, dil=v.dil==="6"?5*meq:meq, tot=meq+dil, rate=tot/v.h, c=v.dil==="6"?0.166:0.5;
+  const mkh=meq/w/v.h, hMin=meq/w;
+  const main={v:f2(rate),u:"mL/h",l:"Bicarbonato de sodio diluido",meta:[`${fmt(tot,1)} mL en ${fmt(v.h,1)} h`,`${fmt(meq,1)} mEq HCO₃⁻ · ${fmt(mkh,2)} mEq/kg/h`]};
+  R.push(["Concentración final",fmt(c,3)+" mEq/mL",1],["HCO₃⁻ a infundir",fmt(meq,1)+" mEq"+(v.dosis==="total"?"":` (mitad de ${fmt(meqCalc,1)} mEq calculados)`)],["Bicarbonato de Na 1 M (8,4 %; 1 mL = 1 mEq)",fmt(meq,1)+" mL"],["Fórmula",eb?`0,3 × ${fmt(w,2)} kg × EB ${fmt(v.eb,1)}`:`0,3 × ${fmt(w,2)} kg × (${obj} − ${fmt(v.hco3,1)})`],["Velocidad",fmt(mkh,2)+" mEq/kg/h (máx. 1)"]);
+  S.push(`Cargar <b>${fmt(meq,1)} mL</b> de bicarbonato de sodio 1 M (8,4 %).`,`Diluir con <b>${fmt(dil,1)} mL</b> de agua estéril (o Dx 5 %) → total ${fmt(tot,1)} mL a ${fmt(c,3)} mEq/mL.`,`Infundir a <b>${f2(rate)} mL/h</b> en ${fmt(v.h,1)} h, por vía separada del calcio, las catecolaminas y la NP.`,
+    `Repetir el estado ácido-base al terminar y antes de dar el resto. Controlar Na⁺, K⁺ y Ca²⁺ iónico.`);
+  if(mkh>1)A.push(["bad",`Supera 1 mEq/kg/h: pasar en ${fmt(Math.ceil(hMin*2)/2,1)} h o más (máx. 1 mEq/kg/h).`]);
+  if(v.h<1)A.push(["bad","Fuera de la reanimación, no pasar en menos de 30–60 min; en prematuros preferir 2–4 h (riesgo de hemorragia intraventricular)."]);
+  if(v.tipo==="gap")A.push(["","Anión GAP aumentado (láctica, asfixia, sepsis): primero tratar la causa (perfusión, ventilación, infección). El bicarbonato no es de rutina; reservarlo para la acidosis grave que persiste pese a eso."]);
+  else A.push(["info","Indicación más sólida: pérdida de bicarbonato (renal o digestiva) y acidosis tubular. Para la acidosis leve o crónica, considerar acetato en la NP (1–3 mmol/kg/día, ANMF 2023)."]);
+  if(isFinite(v.ph)&&v.ph>=7.2)A.push(["info","pH ≥ 7,20: en general no se corrige con bicarbonato; tratar la causa y reevaluar."]);
+  A.push(["","Asegurar ventilación adecuada: el bicarbonato genera CO₂ y puede empeorar la acidosis intracelular. En acidosis respiratoria o mixta, corregir primero la ventilación. En la reanimación, solo con ventilación y circulación adecuadas. Corregir antes la hipocalcemia."]);
+  if(v.dil==="6")A.push(["","La dilución 1/6 M es la de la guía pediátrica; en neonatos se usa habitualmente el 4,2 % (0,5 mEq/mL) o menos."]);
+  A.push(["info","Evidencia: insuficiente para el uso rutinario en la UCIN (Boscarino y col., J Pers Med 2026, metaanálisis; Cochrane, Lawn y col. 2005). El ensayo BASE (Reino Unido) está en curso."]);
+  return{main,R,S,A,src:"Actualizado 12/2026: West of Scotland Neonatal Parenteral Drug Monograph «Sodium bicarbonate»; ANMF Consensus Group «Sodium bicarbonate», Newborn use only 2021 y «Sodium acetate» 2023; LHSC NICU Drug Manual «Sodium bicarbonate»; CHEO Neonatal Drug Therapy Manual (rev. 12/2023); Boscarino G, Esposito S, Terrin G. J Pers Med 2026;16:26; "+SRC.nfx+" Objetivos de HCO₃⁻ y dilución 1/6 M: "+SRC.guia.replace("Fuente: ","")};
  }},
 /* ---------------- GLUCOSA ---------------- */
 {id:"glu",name:"Glucosa · flujo e hipoglucemia",group:"Glucosa",c:"var(--glu)",
@@ -586,6 +592,6 @@ buildSelect();renderFields();update();
 if(location.hash==="#formulas")show("ref");
 </script>
 
-<script src="paciente.js?v=v160"></script>
+<script src="paciente.js?v=v161"></script>
 </body>
 </html>
