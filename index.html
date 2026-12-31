@@ -169,7 +169,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 .bar{background:var(--bar);border-bottom-color:transparent}
 .seg button[aria-selected="true"]{box-shadow:0 2px 8px -3px var(--c)}
 </style>
-<link rel="stylesheet" href="tema.css?v=v162">
+<link rel="stylesheet" href="tema.css?v=v163">
 </head>
 <body>
 
@@ -198,6 +198,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
       <button role="tab" id="bEle" aria-selected="false" style="--c:var(--ele);--soft:var(--ele-soft)"><i></i><span class="l">Electrolitos</span><span class="s">Electr.</span></button>
       <button role="tab" id="bNut" aria-selected="false" style="--c:var(--nut);--soft:var(--nut-soft)"><i></i><span class="l">Nutrición</span><span class="s">Nutric.</span></button>
       <button role="tab" id="bLab" aria-selected="false" style="--c:var(--lab);--soft:var(--lab-soft)"><i></i><span class="l">Laboratorio</span><span class="s">Lab</span></button>
+      <button role="tab" id="bHem" aria-selected="false" style="--c:var(--ecg);--soft:var(--ecg-soft)"><i></i><span class="l">Hemodinamia</span><span class="s">Hemod.</span></button>
       <button role="tab" id="bDuc" aria-selected="false" style="--c:var(--duc);--soft:var(--duc-soft)"><i></i><span class="l">Ductus</span><span class="s">Ductus</span></button>
       <button role="tab" id="bEcg" aria-selected="false" style="--c:var(--ecg);--soft:var(--ecg-soft)"><i></i><span class="l">Cardiología</span><span class="s">Cardio</span></button>
       <button role="tab" id="bNeo" aria-selected="false" style="--c:var(--neo);--soft:var(--neo-soft)"><i></i><span class="l">Neonatología clínica</span><span class="s">Neo</span></button>
@@ -244,6 +245,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   <iframe id="vNut" allow="fullscreen" allowfullscreen data-src="nutricion.html" title="Nutrición parenteral" hidden></iframe>
   <iframe id="vIns" allow="fullscreen" allowfullscreen data-src="insulina.html" title="Infusión de insulina" hidden></iframe>
   <iframe id="vLab" allow="fullscreen" allowfullscreen data-src="laboratorio.html" title="Laboratorio: valores corregidos" hidden></iframe>
+  <iframe id="vHem" data-src="hemo.html" title="Hemodinamia neonatal" hidden></iframe>
   <iframe id="vDuc" allow="fullscreen" allowfullscreen data-src="ductus.html" title="Ductus arterioso" hidden></iframe>
   <iframe id="vEcg" allow="fullscreen" allowfullscreen data-src="cardio.html" title="Cardiología" hidden></iframe>
   <iframe id="vAtb" allow="fullscreen" allowfullscreen data-src="antimicrobianos.html" title="Antimicrobianos neonatales" hidden></iframe>
@@ -320,7 +322,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   </div>
 </div>
 <script>
-const TABS={duc:["vDuc","bDuc"],inf:["vInf","bInf"],ele:["vEle","bEle"],sed:["vSed","bSed"],nut:["vNut","bNut"],ins:["vIns","bIns"],lab:["vLab","bLab"],ecg:["vEcg","bEcg"],atb:["vAtb","bAtb"],neo:["vNeo","bNeo"],cre:["vCre","bCre"],nfx:["vNfx","bNfx"],ehi:["vEhi","bEhi"],bal:["vBal","bBal"],hoj:["vHoj","bHoj"],vaf:["vVaf","bVaf"],ven:["vVen","bVen"],fue:["vFue","bFue"]};
+const TABS={hem:["vHem","bHem"],duc:["vDuc","bDuc"],inf:["vInf","bInf"],ele:["vEle","bEle"],sed:["vSed","bSed"],nut:["vNut","bNut"],ins:["vIns","bIns"],lab:["vLab","bLab"],ecg:["vEcg","bEcg"],atb:["vAtb","bAtb"],neo:["vNeo","bNeo"],cre:["vCre","bCre"],nfx:["vNfx","bNfx"],ehi:["vEhi","bEhi"],bal:["vBal","bBal"],hoj:["vHoj","bHoj"],vaf:["vVaf","bVaf"],ven:["vVen","bVen"],fue:["vFue","bFue"]};
 const loadTab=k=>{const f=document.getElementById(TABS[k][0]);if(f&&!f.getAttribute("src")&&f.dataset.src)f.setAttribute("src",f.dataset.src)};
 const show=k=>{loadTab(k);for(const [key,[v,b]] of Object.entries(TABS)){const on=key===k;
   document.getElementById(v).hidden=!on;document.getElementById(b).setAttribute("aria-selected",on)}if(window.onTab)window.onTab(k);};
@@ -331,6 +333,7 @@ document.getElementById("bNut").onclick=()=>show("nut");
 document.getElementById("bIns").onclick=()=>show("ins");
 document.getElementById("bLab").onclick=()=>show("lab");
 document.getElementById("bEcg").onclick=()=>show("ecg");
+document.getElementById("bHem").onclick=()=>show("hem");
 document.getElementById("bDuc").onclick=()=>show("duc");
 document.getElementById("bAtb").onclick=()=>show("atb");
 document.getElementById("bNeo").onclick=()=>show("neo");
@@ -434,7 +437,7 @@ for(const k in TABS)document.getElementById(TABS[k][1]).addEventListener("click"
   const $=id=>document.getElementById(id);
   const META={};for(const k in TABS){const b=$(TABS[k][1]);META[k]={n:(b.querySelector(".l")||b).textContent.trim(),s:(b.querySelector(".s")||b).textContent.trim(),st:b.getAttribute("style")||""}}
   META.neo.n="Neonatología clínica";META.ecg.s="Cardio";META.bal.s="Balance";META.ehi.s="EHI";
-  const GROUPS=[["Fármacos",["inf","sed","atb","ins","nfx"]],["Paciente",["hoj","bal"]],["Cálculos",["ele","nut","lab","ven","vaf"]],["Clínica",["ecg","duc","neo","cre","ehi"]],["Referencias",["fue"]]];
+  const GROUPS=[["Fármacos",["inf","sed","atb","ins","nfx"]],["Paciente",["hoj","bal"]],["Cálculos",["ele","nut","lab","ven","vaf"]],["Clínica",["hem","ecg","duc","neo","cre","ehi"]],["Referencias",["fue"]]];
   let FAV;try{FAV=JSON.parse(localStorage.getItem("favs")||"null")}catch(e){}
   if(!Array.isArray(FAV)||!FAV.length)FAV=["inf","atb","bal","ehi"];FAV=FAV.filter(k=>TABS[k]).slice(0,4);
   let cur="inf";
@@ -453,7 +456,7 @@ for(const k in TABS)document.getElementById(TABS[k][1]).addEventListener("click"
   function closeMas(){$("mas").hidden=true}
   $("masX").onclick=closeMas;$("mas").addEventListener("click",e=>{if(e.target.id==="mas")closeMas()});
   $("masUp").onclick=()=>$("verUp").click();
-  window.onTab=k=>{cur=k;const h=$("nhT");h.innerHTML=`<i></i>${META[k].n}`;h.setAttribute("style",META[k].st);nav();try{const d=$(TABS[k][0]).contentDocument;if(d)d.title}catch(e){}};
+  window.onTab=k=>{cur=k;if(k==="hem"||k==="hoj")try{$(TABS[k][0]).contentWindow.dispatchEvent(new Event("focus"))}catch(e){}const h=$("nhT");h.innerHTML=`<i></i>${META[k].n}`;h.setAttribute("style",META[k].st);nav();try{const d=$(TABS[k][0]).contentDocument;if(d)d.title}catch(e){}};
   $("nhBus").onclick=()=>$("bBus").click();
   /* resumen del paciente */
   const fmt=(n,d)=>String(+n.toFixed(d)).replace(".",",");
@@ -617,7 +620,7 @@ for(const k in TABS)document.getElementById(TABS[k][1]).addEventListener("click"
   const $=id=>document.getElementById(id);
   const norm=t=>String(t||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[«»"“”]/g,"").replace(/\s+/g," ").trim();
   // sinónimos y siglas de guardia → texto que existe en la app
-  const SYN={"en y":"compatibilidad","y":"compatibilidad",incompatibilidad:"compatibilidad",incompatible:"compatibilidad",vancocinemia:"vancocinemia","niveles de vancomicina":"vancocinemia",fenobarbitalemia:"fenobarbitalemia","niveles de fenobarbital":"fenobarbitalemia",ductus:"ductus",pda:"ductus",dap:"ductus",ibuprofeno:"ibuprofeno",indometacina:"indometacina",gir:"glucosa",vig:"glucosa","flujo de glucosa":"glucosa",fototerapia:"bilirrubina",luminoterapia:"bilirrubina",ictericia:"bilirrubina",bili:"bilirrubina",ta:"tension arterial",tension:"tension arterial",presion:"tension arterial","presion arterial":"tension arterial",hipotension:"tension arterial",p3:"tension arterial",percentil:"tension arterial",tubo:"via aerea",tet:"via aerea",intubar:"via aerea",cateter:"via aerea",umbilical:"via aerea",adrenalina:"adrenalina",rcp:"reanimacion",reanimacion:"reanimacion",vafo:"vafo",hfo:"vafo",oscilatoria:"vafo",simv:"simv",cpap:"cpap",nippv:"nippv","ca/p":"calcio y fosforo","percentil 3":"tension arterial","tubo endotraqueal":"via aerea",dart:"dexametasona",kaiser:"sepsis precoz",eos:"sepsis precoz",corioamnionitis:"sepsis precoz",nec:"enterocolitis",ecn:"enterocolitis",bell:"enterocolitis",rop:"retinopatia",fondo:"retinopatia","fondo de ojo":"retinopatia",vsr:"inmunizaciones",bcg:"inmunizaciones",vacunas:"inmunizaciones",nirsevimab:"inmunizaciones",palivizumab:"inmunizaciones",tsh:"tiroidea",tiroides:"tiroidea",calostro:"lactancia",hiv:"ecografia cerebral","eco cerebral":"ecografia cerebral",papile:"ecografia cerebral",otoemisiones:"pesquisas",oximetria:"pesquisas",snappe:"snappe","vthf no alcanzado":"alarma",alarma:"alarma",dexa:"dexametasona",corticoides:"dexametasona",displasia:"dexametasona",dbp:"dexametasona",fosforo:"calcio y fosforo",np:"parenteral",npt:"parenteral",hidratacion:"parenteral",transfusion:"globulos rojos",plaquetas:"plaquetas",tsv:"taquicardia",arritmia:"taquicardia",ecg:"ecg",eco:"eco",hipotermia:"encefalopatia",ehi:"encefalopatia",abstinencia:"finnegan",sindrome:"finnegan",vanco:"vancomicina",genta:"gentamicina",ampi:"ampicilina"};
+  const SYN={hppn:"hemodinamia",htpp:"hemodinamia",shock:"hemodinamia","bajo gasto":"hemodinamia",sifilis:"sifilis",vdrl:"sifilis",chagas:"chagas",vih:"vih",azt:"vih",hbsag:"hepatitis b",lumen:"organizador de vias",vias:"organizador de vias",picc:"organizador de vias","en y":"compatibilidad","y":"compatibilidad",incompatibilidad:"compatibilidad",incompatible:"compatibilidad",vancocinemia:"vancocinemia","niveles de vancomicina":"vancocinemia",fenobarbitalemia:"fenobarbitalemia","niveles de fenobarbital":"fenobarbitalemia",ductus:"ductus",pda:"ductus",dap:"ductus",ibuprofeno:"ibuprofeno",indometacina:"indometacina",gir:"glucosa",vig:"glucosa","flujo de glucosa":"glucosa",fototerapia:"bilirrubina",luminoterapia:"bilirrubina",ictericia:"bilirrubina",bili:"bilirrubina",ta:"tension arterial",tension:"tension arterial",presion:"tension arterial","presion arterial":"tension arterial",hipotension:"tension arterial",p3:"tension arterial",percentil:"tension arterial",tubo:"via aerea",tet:"via aerea",intubar:"via aerea",cateter:"via aerea",umbilical:"via aerea",adrenalina:"adrenalina",rcp:"reanimacion",reanimacion:"reanimacion",vafo:"vafo",hfo:"vafo",oscilatoria:"vafo",simv:"simv",cpap:"cpap",nippv:"nippv","ca/p":"calcio y fosforo","percentil 3":"tension arterial","tubo endotraqueal":"via aerea",dart:"dexametasona",kaiser:"sepsis precoz",eos:"sepsis precoz",corioamnionitis:"sepsis precoz",nec:"enterocolitis",ecn:"enterocolitis",bell:"enterocolitis",rop:"retinopatia",fondo:"retinopatia","fondo de ojo":"retinopatia",vsr:"inmunizaciones",bcg:"inmunizaciones",vacunas:"inmunizaciones",nirsevimab:"inmunizaciones",palivizumab:"inmunizaciones",tsh:"tiroidea",tiroides:"tiroidea",calostro:"lactancia",hiv:"vih","eco cerebral":"ecografia cerebral",papile:"ecografia cerebral",otoemisiones:"pesquisas",oximetria:"pesquisas",snappe:"snappe","vthf no alcanzado":"alarma",alarma:"alarma",dexa:"dexametasona",corticoides:"dexametasona",displasia:"dexametasona",dbp:"dexametasona",fosforo:"calcio y fosforo",np:"parenteral",npt:"parenteral",hidratacion:"parenteral",transfusion:"globulos rojos",plaquetas:"plaquetas",tsv:"taquicardia",arritmia:"taquicardia",ecg:"ecg",eco:"eco",hipotermia:"encefalopatia",ehi:"encefalopatia",abstinencia:"finnegan",sindrome:"finnegan",vanco:"vancomicina",genta:"gentamicina",ampi:"ampicilina"};
   const NAMES={};for(const k in TABS){const b=$(TABS[k][1]);NAMES[k]={n:(b.querySelector(".l")||b).textContent.trim(),st:b.getAttribute("style")||""}}
   const STOP=/^(calcular |copiar |guardar |ver )|^(borrar|calcular|copiar|guardar|nuevo|reiniciar|pausa|seguir|listo|ahora|cerrar|ver|mas|menos|si|no|ok|—|-|\+|−|g|kg|ml|h|min)$/;
   let IDX=null;

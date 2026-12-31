@@ -60,9 +60,9 @@ tr.hit td{background:var(--mint);color:var(--mint-fg);font-weight:700}
 ul.l{margin:0;padding-left:18px}ul.l li{margin:3px 0}
 .hint{font-size:.78rem;color:var(--muted);margin:0}
 </style>
-<link rel="stylesheet" href="semaforo.css?v=v162">
+<link rel="stylesheet" href="semaforo.css?v=v163">
 <script>document.documentElement.classList.add("p-neofax")</script>
-<link rel="stylesheet" href="tema.css?v=v162">
+<link rel="stylesheet" href="tema.css?v=v163">
 </head>
 <body>
 <div class="wrap">
@@ -74,9 +74,9 @@ ul.l{margin:0;padding-left:18px}ul.l li{margin:3px 0}
   <div class="card" id="pacCard"><h2>Paciente</h2><div class="pac" id="pac"></div><p class="hint" id="pacHint">Se toma de la barra superior.</p></div>
   <main id="main"></main>
 </div>
-<script src="farmacos-vasoactivos.js?v=v162"></script>
-<script src="neofax-data.js?v=v162"></script>
-<script src="neofax-index.js?v=v162"></script>
+<script src="farmacos-vasoactivos.js?v=v163"></script>
+<script src="neofax-data.js?v=v163"></script>
+<script src="neofax-index.js?v=v163"></script>
 <script>
 "use strict";
 const D=window.NEOFAX, IDX=window.NEOFAX_INDEX;
@@ -179,7 +179,8 @@ function ficha(d,keepScroll){
    <div class="pill warn">Resumen propio de NeoFax ${d.ed||"nov. 2024"}. Verificá en la pág. ${d.pg} antes de indicar, y ajustá a la clínica, la función renal y los protocolos de tu servicio.</div></div>
    ${d.adm&&d.adm.length?`<div class="card"><h2>Administración</h2><ul class="l">${d.adm.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
    ${d.prep&&d.prep.length?`<div class="card"><h2>Preparación</h2><ul class="l">${d.prep.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
-   ${d.mon&&d.mon.length?`<div class="card"><h2>Controles</h2><ul class="l">${d.mon.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}`;
+   ${d.mon&&d.mon.length?`<div class="card"><h2>Controles</h2><ul class="l">${d.mon.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+   <div class="card"><h2>Lactancia</h2><p style="margin:0">Si la madre toma ${esc(d.n)}: el riesgo para el lactante está en <a href="https://www.e-lactancia.org/" target="_blank" rel="noopener">e-lactancia.org</a> (APILAM). Buscalo por el nombre. No se refiere al uso en el recién nacido.</p></div>`;
   $("#bk").onclick=()=>{st.drug=null;lista()};
   $$("[data-conc]").forEach(i=>i.onchange=()=>{const v=parseFloat(i.value.replace(",","."));if(v>0)st.conc[i.dataset.conc]=v;ficha(d,true)});
   if(keepScroll)window.scrollTo(0,y);

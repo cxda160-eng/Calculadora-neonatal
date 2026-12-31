@@ -147,6 +147,12 @@ details.more summary{cursor:pointer;font-size:.85rem;color:var(--accent);font-we
 .csrc{font-size:.74rem;color:var(--muted)}
 /* Compatibilidad en Y */
 .cyH{margin:0;font-size:1.05rem}
+.actAv{display:grid;gap:6px;margin-top:10px}.actAv div{padding:10px 12px;border-radius:10px;font-size:.88rem;font-weight:600;background:var(--surface-2);color:var(--muted)}
+.actAv .I{background:var(--sem-r-bg,#fde3e1);color:var(--sem-r-fg,#8f1d14)}.actAv .V{background:var(--sem-a-bg,#fff3c4);color:var(--sem-a-fg,#6b4d00)}
+.vaR{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.vaR input,.vaR select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--surface-2);color:inherit;font:inherit;min-width:0;width:100%}
+.vaR button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit}
+.vaO{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px}.vaO b{font-size:1rem}.vaO small{color:var(--muted);font-size:.82rem}
 #cyPanel{display:grid;gap:10px}#cyPanel p{margin:0}
 .cySug,.cySel,.cySeg{display:flex;flex-wrap:wrap;gap:6px}
 .cySug:empty,.cySel:empty{display:none}
@@ -202,7 +208,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 .pump{background:var(--pump-grad);box-shadow:0 6px 18px -10px var(--pump-num)}
 .pump .rate{color:var(--pump-num)}
 </style>
-<link rel="stylesheet" href="tema.css?v=v162">
+<link rel="stylesheet" href="tema.css?v=v163">
 </head>
 <body>
 
@@ -362,8 +368,17 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
         <input class="search" id="cyQ" type="search" autocomplete="off" placeholder="Agregar droga (ej. vanco, heparina)" aria-label="Agregar droga">
         <div class="cySug" id="cySug"></div>
         <button type="button" class="actBtn" id="cyAct">Traer infusiones activas del paciente</button>
+        <div class="cySeg" id="cyNP"></div>
         <div class="cySel" id="cySel"></div>
         <div id="cyRes" aria-live="polite"></div>
+      </section>
+      <section class="panel" data-novac id="vaPanel">
+        <h2 class="cyH">Organizador de vías</h2>
+        <p class="sub" style="margin:0">Reparte las drogas elegidas arriba entre los lúmenes venosos disponibles, separando las incompatibles. Es una propuesta para revisar, no una indicación.</p>
+        <div id="vaL" class="grid"></div>
+        <button type="button" class="actBtn" id="vaMas">+ Agregar lumen</button>
+        <button type="button" class="actBtn p" id="vaGo">Proponer distribución</button>
+        <div id="vaRes" class="grid" aria-live="polite"></div>
       </section>
       <section class="panel">
         <h2 class="cyH">Matriz de infusiones</h2>
@@ -373,7 +388,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
         <p class="sub cyHint">Deslizá la tabla hacia los costados y hacia abajo para ver el resto.</p>
         <div class="cyWrap" tabindex="0"><table class="cyT" id="cyT"></table></div>
       </section>
-      <p class="disc">Fuente: Compatibilidad de medicamentos administrados en Y, Área Farmacia, Hospital J. P. Garrahan (versión 2020). Se expresa según el solvente de elección y depende de la concentración. La tabla evalúa pares: que cada par sea compatible no asegura la mezcla de tres o más drogas. No incluye nutrición parenteral, lípidos ni adenosina. «No probada» no significa compatible. Ante la duda, vía separada y consulta a Farmacia.</p>
+      <p class="disc">Fuente: Compatibilidad de medicamentos administrados en Y, Área Farmacia, Hospital J. P. Garrahan (versión 2020). Se expresa según el solvente de elección y depende de la concentración. La tabla evalúa pares: que cada par sea compatible no asegura la mezcla de tres o más drogas. No incluye adenosina. Nutrición parenteral y lípidos: Gostyńska y col., Pharmaceutics 2024 (revisión de estudios neonatales y pediátricos; ninguno de la mejor calidad) y, para lípidos, CHEO Neonatal Drug Therapy Manual. Esos resultados valen para la mezcla y la concentración estudiadas y no se pueden trasladar a otra NP: siempre que se pueda, la NP va por un lumen propio. «No probada» no significa compatible. Ante la duda, vía separada y consulta a Farmacia.</p>
     </div>
   </main>
 </div>
@@ -384,9 +399,9 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   <button role="tab" id="tComp" data-v="-comp" aria-selected="false">Compatib.</button>
 </nav>
 
-<script src="farmacos-vasoactivos.js?v=v162"></script>
-<script src="farmacos-infusiones.js?v=v162"></script>
-<script src="compat-y.js?v=v162"></script>
+<script src="farmacos-vasoactivos.js?v=v163"></script>
+<script src="farmacos-infusiones.js?v=v163"></script>
+<script src="compat-y.js?v=v163"></script>
 <script>
 const GROUPS={ino:{name:"Inotrópicos y vasoactivos",c:"var(--ino)"},pge:{name:"Ductus",c:"var(--pge)"},arr:{name:"Antiarrítmicos",c:"var(--arr)"},sed:{name:"Sedoanalgesia",c:"var(--sed)"}};
 // conc de ampolla y maxConc en mcg/mL (o mU/mL si base:'mU'); unit: 'min' = /kg/min, 'h' = /kg/h, 'bolo' = mg/kg/dosis
@@ -699,6 +714,7 @@ function actPaint(){const a=actGet(),kg=S.w;
   $("actList").innerHTML=a.map((x,i)=>{tot+=+x.rate||0;const di=DILS[x.dil]||DILS.AD;
     return `<div class="actI"><div><b>${x.n.replace(/</g,"&lt;")}</b><small>${x.dose?x.dose+" · ":""}${x.conc?x.conc+" · ":""}${di.n}</small></div><span class="r">${fmt(+x.rate,2)} mL/h</span><button type="button" data-del="${i}" aria-label="Quitar ${x.n.replace(/"/g,"")}">✕</button></div>`}).join("")+
     `<div class="actTot"><span>Total infusiones</span><span>${fmt(tot,2)} mL/h${kg>0?` · ${fmt(tot*24/kg,1)} mL/kg/día`:""}</span></div>`;
+  const av=COMPAT.aviso(a);if(av.length)$("actList").insertAdjacentHTML("beforeend",`<div class="actAv" role="alert">${av.map(([k,t])=>`<div class="${k}">${t}</div>`).join("")}</div>`);
   $("actList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const a2=actGet();const [rm]=a2.splice(+b.dataset.del,1);actPut(a2);actPaint();actToast(rm)});}
 function actToast(rm){const t=document.createElement("div");t.className="vacToast";t.innerHTML=`<span>Quitada: ${rm.n.replace(/</g,"&lt;")}</span>`;const u=document.createElement("button");u.type="button";u.textContent="Deshacer";u.onclick=()=>{const a=actGet();a.push(rm);actPut(a);actPaint();t.remove()};t.appendChild(u);document.body.appendChild(t);setTimeout(()=>t.remove(),6000)}
 $("actAdd").onclick=()=>{const d=S.drug;if(d.bolusOnly){alert("Esta medicación es en bolo: no se agrega como infusión.");return}
@@ -715,10 +731,11 @@ const CY_ALIAS={"Alprostadil":"pge1 prostaglandina","Fenitoína":"difenilhidanto
 const CY_ATB=["Aciclovir","Amikacina","Ampicilina","Ampicilina-sulbactam","Anfotericina B complejo lipídico","Anfotericina B","Anfotericina B liposomal","Anidulafungina","Caspofungin","Cefalotina","Cefotaxima","Ceftazidima","Ceftriaxona","Cefuroxima","Ciprofloxacina","Claritromicina","Clindamicina","Colistin","Daptomicina","Estreptomicina","Fluconazol","Foscarnet","Ganciclovir","Gentamicina","Imipenem","Linezolid","Meropenem","Metronidazol","Penicilina G sódica","Pentamidina","Piperacilina-tazobactam","Rifampicina","Tigeciclina","TMP-SMX","Vancomicina","Voriconazol","Zidovudina"];
 const CY_GR={inf:["Infusiones",CY_INF],atb:["Antimicrobianos",CY_ATB],otr:["Electrolitos y otros",COMPAT.n.filter(x=>!CY_INF.includes(x)&&!CY_ATB.includes(x))]};
 const CY={sel:[],falta:[],gr:"inf"};
+const CY_TODAS=COMPAT.n.concat(COMPAT.esp);
 const cyTxt=p=>COMPAT.T[p.r]+(p.alt?` (la tabla también la da como «${COMPAT.T[p.alt].toLowerCase()}» según se lea; se usa el dato más prudente)`:"");
 function cyAdd(n){if(!CY.sel.includes(n))CY.sel.push(n);$("cyQ").value="";cySug();cyPaint()}
 function cySug(){const q=cyN($("cyQ").value.trim());
-  const l=q?COMPAT.n.filter(n=>!CY.sel.includes(n)&&(cyN(n)+" "+(CY_ALIAS[n]||"")).split(/[ -]/).concat(cyN(n)).some(w=>w.startsWith(q))).slice(0,8):[];
+  const l=q?CY_TODAS.filter(n=>!CY.sel.includes(n)&&(cyN(n)+" "+(CY_ALIAS[n]||"")).split(/[ -]/).concat(cyN(n)).some(w=>w.startsWith(q))).slice(0,8):[];
   $("cySug").innerHTML=l.map(n=>`<button type="button" data-n="${n}">+ ${n}</button>`).join("")||(q?'<span class="sub">No figura en la tabla: consultá al farmacéutico.</span>':"");
   $("cySug").querySelectorAll("button").forEach(b=>b.onclick=()=>cyAdd(b.dataset.n))}
 function cyPaint(){
@@ -731,11 +748,40 @@ function cyPaint(){
   if(!P.length){$("cyRes").innerHTML=falta+(CY.sel.length?'<p class="sub">Agregá otra droga para comparar.</p>':"");return}
   const w=P[0][2].r,n=cnt(w),pl=n>1?"es":"";
   const msg={I:`No pasar juntas: ${n} par${pl} incompatible${n>1?"s":""}.`,V:`Precaución: ${n} par${pl} con compatibilidad variable según la concentración.`,U:`Precaución: ${n} par${pl} con dato incierto.`,N:`${n} par${pl} sin probar: no asumir que son compatibles.`,C:P.length>1?"Todos los pares figuran como compatibles.":"El par figura como compatible."}[w];
-  $("cyRes").innerHTML=falta+`<div class="cyB ${w}">${msg}</div>`+P.map(([a,b,p])=>`<div class="cyR"><div>${a} + ${b}${p.alt?`<small>La tabla también la da como «${COMPAT.T[p.alt].toLowerCase()}» según se lea; se usa el dato más prudente.</small>`:""}</div><span class="t ${p.r}">${COMPAT.T[p.r]}</span></div>`).join("")}
+  $("vaRes").innerHTML="";
+  $("cyRes").innerHTML=falta+`<div class="cyB ${w}">${msg}</div>`+P.map(([a,b,p])=>`<div class="cyR"><div>${a} + ${b}${p.alt?`<small>La tabla también la da como «${COMPAT.T[p.alt].toLowerCase()}» según se lea; se usa el dato más prudente.</small>`:""}${p.np?`<small>Fuente: ${p.np}. Depende de la mezcla de NP.</small>`:""}</div><span class="t ${p.r}">${COMPAT.T[p.r]}</span></div>`).join("")}
 $("cyQ").addEventListener("input",cySug);
 $("cyAct").onclick=()=>{const a=actGet();CY.falta=[];if(!a.length){$("cyRes").innerHTML='<p class="sub">El paciente no tiene infusiones activas cargadas en «Calcular».</p>';return}
-  a.forEach(x=>{const t=cyN(x.n);const m=COMPAT.n.filter(n=>{const k=cyN(n);return t===k||t.startsWith(k+" ")||t===cyN(n.split(" ")[0])&&COMPAT.n.filter(z=>cyN(z.split(" ")[0])===t).length===1}).sort((p,q)=>q.length-p.length)[0];
-    if(m){if(!CY.sel.includes(m))CY.sel.push(m)}else CY.falta.push(x.n)});cyPaint()};
+  const r=COMPAT.activas(a);r.ds.forEach(m=>{if(!CY.sel.includes(m))CY.sel.push(m)});CY.falta=r.faltan;cyPaint()};
+$("cyNP").innerHTML=COMPAT.esp.map(n=>`<button type="button" data-n="${n}">+ ${n}</button>`).join("");
+$("cyNP").querySelectorAll("button").forEach(b=>b.onclick=()=>cyAdd(b.dataset.n));
+// ---------- Organizador de vías ----------
+const VA={l:[{n:"Umbilical venoso",t:"c"},{n:"Periférica 1",t:"p"}]};
+// Preferencia de vía central: textos de VIA (NeoFax 2026, Taketomo) más la NP
+const VA_CEN=["Adrenalina","Noradrenalina","Dopamina","Vasopresina","Amiodarona"].concat([COMPAT.esp[0],COMPAT.esp[1]]);
+const VA_VAS=["Adrenalina","Noradrenalina","Dopamina","Dobutamina","Milrinona","Vasopresina","Alprostadil"];
+const VA_P={I:1000,U:12,N:10,V:9,C:0};
+function vaPaint(){$("vaL").innerHTML=VA.l.map((x,i)=>`<div class="vaR"><input data-i="${i}" data-k="n" value="${x.n.replace(/"/g,"&quot;")}" aria-label="Nombre del lumen ${i+1}"><select data-i="${i}" data-k="t" aria-label="Tipo de lumen ${i+1}"><option value="c"${x.t==="c"?" selected":""}>Central</option><option value="p"${x.t==="p"?" selected":""}>Periférica</option></select><button type="button" data-x="${i}" aria-label="Quitar lumen ${i+1}">✕</button></div>`).join("");
+  $("vaL").querySelectorAll("[data-k]").forEach(e=>e.oninput=()=>{VA.l[+e.dataset.i][e.dataset.k]=e.value;$("vaRes").innerHTML=""});
+  $("vaL").querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(VA.l.length>1){VA.l.splice(+b.dataset.x,1);vaPaint();$("vaRes").innerHTML=""}});
+  $("vaMas").hidden=VA.l.length>=6}
+$("vaMas").onclick=()=>{VA.l.push({n:"Lumen "+(VA.l.length+1),t:"c"});vaPaint();$("vaRes").innerHTML=""};
+// Búsqueda exhaustiva con poda: minimiza primero los pares incompatibles y después los dudosos
+function vaResolver(ds,ls){const costo=(d,k,g)=>{let c=ls[k].t==="p"&&VA_CEN.includes(d)?25:0;for(const x of g)c+=VA_P[COMPAT.par(d,x).r]+(COMPAT.esp.includes(d)!==COMPAT.esp.includes(x)?8:0);return c+(g.length?1:0)};
+  const orden=ds.slice().sort((a,b)=>ds.reduce((s,x)=>s+(x!==b?VA_P[COMPAT.par(b,x).r]:0),0)-ds.reduce((s,x)=>s+(x!==a?VA_P[COMPAT.par(a,x).r]:0),0));
+  let best=null,bc=Infinity;const g=ls.map(()=>[]);
+  (function rec(i,c){if(c>=bc)return;if(i===orden.length){bc=c;best=g.map(x=>x.slice());return}
+    const op=ls.map((_,k)=>[costo(orden[i],k,g[k]),k]).sort((a,b)=>a[0]-b[0]);const vis=new Set();
+    for(const [q,k] of op){if(!g[k].length){if(vis.has(ls[k].t))continue;vis.add(ls[k].t)}g[k].push(orden[i]);rec(i+1,c+q);g[k].pop()}})(0,0);
+  return best}
+$("vaGo").onclick=()=>{const ds=CY.sel.slice();if(ds.length<2){$("vaRes").innerHTML='<p class="sub">Elegí arriba al menos dos drogas, o traé las infusiones activas.</p>';return}
+  if(ds.length>12){$("vaRes").innerHTML='<p class="sub">El organizador admite hasta 12 drogas.</p>';return}
+  const g=vaResolver(ds,VA.l);let mal=0;
+  const H=g.map((x,k)=>{const L=VA.l[k],P=[];x.forEach((a,i)=>x.slice(i+1).forEach(b=>{const r=COMPAT.par(a,b).r;if(r!=="C")P.push([a,b,r])}));mal+=P.filter(p=>p[2]==="I").length;
+    const per=L.t==="p"?x.filter(d=>VA_CEN.includes(d)):[],vas=x.filter(d=>VA_VAS.includes(d));
+    return `<div class="vaO"><b>${L.n.replace(/</g,"&lt;")||"Lumen"} <small>${L.t==="c"?"central":"periférica"}</small></b><div>${x.length?x.join(" + "):'<span class="sub">Libre: bolos y medicación intermitente</span>'}</div>${P.map(p=>`<div class="cyR"><div>${p[0]} + ${p[1]}</div><span class="t ${p[2]}">${COMPAT.T[p[2]]}</span></div>`).join("")}${per.length?`<div class="cyB V">Preferir vía central: ${per.join(", ")}.</div>`:""}${vas.length?"<small>Lleva vasoactivos: no pasar bolos ni lavados por este lumen.</small>":""}</div>`}).join("");
+  $("vaRes").innerHTML=(CY.falta.length?`<div class="cyB V">Sin ubicar, no están en la tabla: ${CY.falta.map(x=>x.replace(/</g,"&lt;")).join(", ")}.</div>`:"")+(mal?`<div class="cyB I">Con ${VA.l.length} lúmenes queda${mal>1?"n":""} ${mal} par${mal>1?"es":""} incompatible${mal>1?"s":""} junto${mal>1?"s":""}. Hace falta otro acceso.</div>`:'<div class="cyB C">Ningún par incompatible comparte lumen.</div>')+H+'<small class="sub">Solo accesos venosos. Un par compatible no asegura la mezcla de tres o más drogas. Confirmar con Farmacia y enfermería antes de cambiar una vía.</small>'};
+vaPaint();
 function cyMat(){const L={I:"I",V:"V",C:"C",U:"?",N:"–"},rows=CY_GR[CY.gr][1];
   $("cyGr").innerHTML=Object.entries(CY_GR).map(([k,g])=>`<button type="button" data-g="${k}" aria-pressed="${k===CY.gr}">${g[0]}</button>`).join("");
   $("cyGr").querySelectorAll("button").forEach(b=>b.onclick=()=>{CY.gr=b.dataset.g;$("cyDet").textContent="Tocá una celda para ver el par.";cyMat()});
@@ -756,6 +802,6 @@ show({"#vademecum":"vademecum","#compatibilidad":"compatibilidad"}[location.hash
 </script>
 
 
-<script src="paciente.js?v=v162"></script>
+<script src="paciente.js?v=v163"></script>
 </body>
 </html>

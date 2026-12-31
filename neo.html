@@ -76,7 +76,7 @@ tr.sel td{background:var(--accent-soft);font-weight:700}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:.88rem}
 footer{font-size:.75rem;color:var(--muted);text-align:center}
 </style>
-<link rel="stylesheet" href="tema.css?v=v162">
+<link rel="stylesheet" href="tema.css?v=v163">
 </head>
 <body>
 <div class="wrap">
@@ -104,6 +104,7 @@ footer{font-size:.75rem;color:var(--muted);text-align:center}
     <button type="button" data-v="sep" aria-pressed="false">Sepsis y NEC</button>
     <button type="button" data-v="sc" aria-pressed="false">Puntajes</button>
     <button type="button" data-v="seg" aria-pressed="false">Seguimiento</button>
+    <button type="button" data-v="exp" aria-pressed="false">RN expuesto</button>
   </div>
 
 
@@ -249,6 +250,29 @@ footer{font-size:.75rem;color:var(--muted);text-align:center}
         <tr><td>Sobrante de una toma</td><td>descartar dentro de las 2 h</td></tr></table>
       <p class="hint">Volúmenes orientativos para el bebé de término sano; en el prematuro se indica por kg (ver Nutrición → Enteral). Conservación: CDC (actualizado 2024); para el prematuro internado seguí el protocolo del lactario de tu unidad, que suele ser más estricto. Calostro orofaríngeo: 0,1–0,2 mL en cada mejilla cada 2–3 h desde el primer día.</p>
     </section>
+  </div>
+
+  <!-- ===================== RN EXPUESTO ===================== -->
+  <div class="mod" id="m-exp" hidden>
+    <section class="card"><h2>Sífilis</h2>
+      <div class="grid"><label for="xsM" style="grid-column:1/-1">Tratamiento materno<select id="xsM"><option value="">Elegir</option><option value="si">Adecuado</option><option value="no">Ausente o inadecuado</option></select></label><label for="xsS">Clínica del RN<select id="xsS"><option value="">Elegir</option><option value="no">Asintomático</option><option value="si">Con síntomas</option></select></label><label for="xsTm">VDRL/RPR madre<select id="xsTm"><option value="">—</option><option value="0">No reactiva</option><option value="1">1:1</option><option value="2">1:2</option><option value="4">1:4</option><option value="8">1:8</option><option value="16">1:16</option><option value="32">1:32</option><option value="64">1:64</option><option value="128">1:128</option><option value="256">1:256</option><option value="512">1:512</option></select></label><label for="xsTr">VDRL/RPR del RN<select id="xsTr"><option value="">—</option><option value="0">No reactiva</option><option value="1">1:1</option><option value="2">1:2</option><option value="4">1:4</option><option value="8">1:8</option><option value="16">1:16</option><option value="32">1:32</option><option value="64">1:64</option><option value="128">1:128</option><option value="256">1:256</option><option value="512">1:512</option></select></label><label for="xsE" style="grid-column:1/-1">Hemograma, TGO/TGP y Rx de huesos largos<select id="xsE"><option value="">Pendientes</option><option value="n">Todos normales</option><option value="a">Alguno alterado</option></select></label></div>
+      <div class="res" id="rSif"></div>
+      <p class="hint">Adecuado: penicilina benzatínica según el estadio, iniciada al menos 30 días antes del parto. Las dos VDRL/RPR, del mismo momento y con la misma técnica.</p>
+    </section>
+    <section class="card"><h2>Hepatitis B</h2>
+      <div class="grid"><label for="xhM">HBsAg materno<select id="xhM"><option value="">Elegir</option><option value="pos">Positivo</option><option value="des">Desconocido</option><option value="neg">Negativo</option></select></label></div>
+      <div class="res" id="rHb"></div>
+    </section>
+    <section class="card"><h2>Chagas</h2>
+      <div class="grid"><label for="xcM">Madre con infección confirmada<select id="xcM"><option value="">Elegir</option><option value="si">Sí</option><option value="no">No</option></select></label><label for="xcP">PCR o micrométodo del RN<select id="xcP"><option value="">Pendiente</option><option value="neg">Negativo</option><option value="pos">Positivo</option></select></label></div>
+      <div class="res" id="rCh"></div>
+    </section>
+    <section class="card"><h2>VIH</h2>
+      <div class="grid"><label for="xvR" style="grid-column:1/-1">Situación materna<select id="xvR"><option value="">Elegir</option><option value="bajo">Buena adherencia y carga viral &lt; 50 cerca del parto</option><option value="m1">Con TARV, carga viral 50 a &lt; 1000</option><option value="m2">Sin TARV efectivo, o carga viral ≥ 1000</option><option value="m3">Diagnóstico periparto</option><option value="m4">Infección aguda en embarazo o lactancia</option></select></label></div>
+      <div class="res" id="rVih"></div>
+      <p class="hint">Consultar siempre con Infectología. Dudas de transmisión vertical: transmisionvertical@msal.gov.ar.</p>
+    </section>
+    <p class="hint">Fuente: Algoritmos de diagnóstico y tratamiento para el control de las infecciones perinatales por VIH, sífilis, hepatitis B y Chagas. ETMI-Plus, Ministerio de Salud de la Nación, edición 2025 (págs. 18–19, 24–25, 28, 30–31 y 47). Lo que no sale de ahí está aclarado. Los cuatro son eventos de notificación obligatoria (SNVS 2.0).</p>
   </div>
 
   <!-- ===================== REANIMACIÓN ===================== -->
@@ -471,11 +495,72 @@ const pill = (cls, t) => `<div class="pill ${cls}"><span>${t}</span></div>`;
 const empty = t => `<div class="empty">${t}</div>`;
 
 let modo = 'rcp';
-try { const m = localStorage.getItem('neo_mod'); if (['rcp','bili','tx','sep','sc','seg'].includes(m)) modo = m; } catch (e) {}
+try { const m = localStorage.getItem('neo_mod'); if (['rcp','bili','tx','sep','sc','seg','exp'].includes(m)) modo = m; } catch (e) {}
 function setModo(m){ modo = m; document.querySelectorAll('#modo button,#modo2 button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m));
-  ['rcp','bili','tx','sep','sc','seg'].forEach(k => $('m-' + k).hidden = k !== m); try { localStorage.setItem('neo_mod', m); } catch (e) {} }
+  ['rcp','bili','tx','sep','sc','seg','exp'].forEach(k => $('m-' + k).hidden = k !== m); try { localStorage.setItem('neo_mod', m); } catch (e) {} }
 document.querySelectorAll('#modo button,#modo2 button').forEach(b => b.onclick = () => setModo(b.dataset.v));
 setModo(modo);
+document.querySelectorAll('#m-exp select').forEach(x => x.addEventListener('change', () => calc()));
+
+/* ---- RN expuesto (ETMI-Plus 2025) ---- */
+function expuesto(w, eg, hs){
+  const s = id => $(id).value, dd = hs / 24, U = n => f(n, 0), kg = w > 0;
+  const PV = '<b>Seguimiento:</b> control clínico mensual, VDRL/RPR a los 1, 3, 6 y 12 meses o hasta negativizar, y evaluación oftalmológica y auditiva. Retratar si sigue reactiva después de los 6 meses (no tratado) o de los 12 (tratado).';
+  /* Sífilis */
+  {const M = s('xsM'), S = s('xsS'), E = s('xsE'), tm = s('xsTm') === '' ? NaN : +s('xsTm'), tr = s('xsTr') === '' ? NaN : +s('xsTr');
+   const q = tm > 0 && isFinite(tr) ? tr / tm : tr === 0 ? 0 : NaN, raro = tm === 0 && tr > 0;
+   const EV = () => {let int = !isFinite(dd) ? 'c/12 h con ≤ 7 días de vida, c/8 h con más de 7 días' : dd <= 7 ? 'c/12 h (≤ 1 semana de vida); pasar a c/8 h después de la semana' : 'c/8 h (> 1 semana de vida)';
+     return pill('crit', `<b>Penicilina G sódica EV 50 000 U/kg/dosis${kg ? ` = ${U(50000 * w)} U` : ''}</b>, ${int}, durante 10 días.`) + pill('info', 'Completar: punción lumbar (citoquímico y VDRL), Rx de huesos largos, orina, hemograma, hepatograma y ecografía cerebral y abdominal.') + pill('info', PV)};
+   let h = '';
+   if (!M || !S) h = empty('Elegí el tratamiento materno y la clínica del RN.');
+   else if (S === 'si') h = pill('crit', '<b>RN con síntomas:</b> tratamiento endovenoso.') + EV();
+   else if (q > 4) h = pill('crit', `<b>Título del RN ${U(q)} veces el materno</b> (&gt; 4): evaluación anormal.`) + EV();
+   else if (E === 'a') h = pill('crit', '<b>Evaluación alterada:</b> tratamiento endovenoso.') + EV();
+   else if (raro) h = pill('warn', 'RN reactivo con madre no reactiva: repetir ambas muestras (posible fenómeno de prozona) y consultar a Infectología antes de decidir.');
+   else if (!isFinite(q)) h = empty('Cargá las dos VDRL/RPR para comparar los títulos.');
+   else if (M === 'si') h = pill('ok', '<b>Sin tratamiento.</b> Madre adecuadamente tratada, RN asintomático y título hasta 4 veces el materno.') + pill('info', PV);
+   else if (E === 'n') h = pill('warn', `<b>Penicilina benzatínica IM 50 000 U/kg${kg ? ` = ${U(50000 * w)} U` : ''}, dosis única.</b> Madre sin tratamiento adecuado, con evaluación completa normal. Nunca por vía endovenosa.`) + pill('info', PV);
+   else h = pill('warn', '<b>Falta completar la evaluación:</b> hemograma, TGO/TGP y Rx de huesos largos. De eso depende si va benzatínica (normal) o penicilina G sódica 10 días (alterada).');
+   if (q === 4 && S === 'no') h = pill('warn', 'Relación de títulos exactamente 4 veces: la guía argentina pide más de 4; los CDC consideran probable con 4 o más. Definir con Infectología.') + h;
+   $('rSif').innerHTML = h;}
+  /* Hepatitis B */
+  {const M = s('xhM'); let h = '';
+   if (!M) h = empty('Elegí el HBsAg materno.');
+   else if (M === 'neg') h = pill('ok', 'Vacuna antihepatitis B en las primeras 12 h de vida. Sin gammaglobulina.');
+   else {
+     h = dd > 7 ? pill('warn', '<b>Vacuna antihepatitis B</b> si no la recibió; la gammaglobulina ya no corresponde. Consultar a Infectología.') : pill('crit', `<b>Vacuna y gammaglobulina anti-HB (HBIG) dentro de las 12 h</b>, IM en muslos distintos.${M === 'des' ? ' Con HBsAg desconocido, pedirlo urgente: vacunar ya y definir la HBIG con el resultado y el peso (en &lt; 2000 g no esperar más de 12 h; AAP).' : ''}`);
+     if (isFinite(hs)) h += hs <= 12 ? pill('info', `Lleva ${U(hs)} h de vida: quedan ${U(12 - hs)} h para el plazo ideal.`) : hs <= 72 ? pill('warn', `Lleva ${U(hs)} h de vida: aplicar la HBIG cuanto antes, conserva eficacia máxima hasta las 72 h.`) : dd <= 7 ? pill('warn', `Lleva ${f(dd, 1)} días: pasó la ventana de mayor eficacia (72 h), pero todavía se puede aplicar hasta los 7 días.`) : pill('crit', 'Más de 7 días de vida: no aplicar HBIG.');
+     h += (dd > 7 ? '' : pill('info', 'Dosis habitual de HBIG: 0,5 mL IM (AAP; la guía argentina no indica la dosis: verificar el prospecto).')) + (kg && w < 2 ? pill('info', 'Menor de 2000 g: la dosis de vacuna al nacer no cuenta para el esquema (AAP); completar 3 más.') : '');
+     if (M === 'pos') h += pill('info', '<b>Control:</b> anti-HBs y anti-HBc entre los 9 y 12 meses. La lactancia no está contraindicada.');
+   }
+   $('rHb').innerHTML = h;}
+  /* Chagas */
+  {const M = s('xcM'), P = s('xcP'); let h = '';
+   if (!M) h = empty('Elegí si la madre tiene infección confirmada.');
+   else if (M === 'no') h = pill('ok', 'Sin estudio por transmisión vertical.');
+   else if (P === 'pos') h = pill('crit', '<b>Infección confirmada: iniciar tratamiento.</b>') + (kg ? `<div class="tiles">${tile('Benznidazol VO', `${f(2.5 * w, 1)}–${f(5 * w, 1)}<small>mg c/12 h</small>`, '5–10 mg/kg/día en 2 tomas', 'main')}${tile('Nifurtimox VO (alternativa)', `${f(10 * w / 3, 1)}–${f(20 * w / 3, 1)}<small>mg c/8 h</small>`, '10–20 mg/kg/día en 3 tomas')}</div>` : pill('info', 'Benznidazol 5–10 mg/kg/día en 2 tomas, o nifurtimox 10–20 mg/kg/día en 3 tomas.')) + ((isFinite(eg) && eg < 37) || (kg && w < 2.5) ? pill('warn', 'Prematuro o bajo peso: empezar con dosis bajas (se puede dar en una sola toma diaria) y subir cada 48–72 h con control de hemograma hasta la dosis terapéutica.') : '') + pill('info', 'Dar después de la toma de leche. Duración habitual: 60 días (no figura en estos algoritmos; confirmarla en la guía nacional de Chagas).');
+   else h = pill(P === 'neg' ? 'info' : 'warn', P === 'neg' ? '<b>Negativo no descarta:</b> serología por 2 técnicas a partir de los 10 meses. Si es negativa, alta; si es positiva, tratar.' : '<b>Pedir PCR en tiempo real</b> (técnica aprobada por ANMAT) o micrométodo antes del alta o lo más cerca posible del nacimiento.');
+   $('rCh').innerHTML = h;}
+  /* VIH */
+  {const R = s('xvR'); let h = '';
+   if (!R) h = empty('Elegí la situación materna.');
+   else {
+     const sem = dd / 7, mg = (x, i) => `${f(x, 1)} mg/kg c/${i} h${kg ? ` = <b>${f(x * w, 1)} mg</b>` : ''}`, D = [];
+     if (!isFinite(eg) || !isFinite(dd)) D.push('Cargá EG y edad para ver las dosis.');
+     else if (sem > 6) D.push('Más de 6 semanas de vida: la profilaxis neonatal ya no corresponde; definir con Infectología.');
+     else {
+       const azt = eg >= 35 ? 4 : eg >= 30 ? (sem < 2 ? 2 : 3) : (sem < 4 ? 2 : 3);
+       D.push(`<b>Zidovudina (AZT) VO:</b> ${mg(azt, 12)}. Sin vía oral: EV al 75 % de esa dosis${kg ? ` (${f(azt * .75 * w, 1)} mg)` : ''}, mismo intervalo.${eg >= 30 && eg < 35 && sem >= 2 && sem < 4 ? ' La guía no detalla de la 2.ª a la 4.ª semana en 30–34 semanas de EG; se usa la dosis de la tabla Garrahan 2026.' : ''}`);
+       if (R !== 'bajo') {
+         D.push(eg >= 32 ? `<b>Lamivudina (3TC) VO:</b> ${mg(sem < 4 ? 2 : 4, 12)}.` : '<b>Lamivudina:</b> sin dosis establecida en &lt; 32 semanas; definir con Infectología.');
+         D.push(eg >= 37 && (!kg || w > 2) ? `<b>Raltegravir VO:</b> ${sem < 1 ? mg(1.5, 24) : sem < 4 ? mg(3, 12) : mg(6, 12)}. Evaluar demorarlo 24 h si la madre lo recibió en las 24 h previas al parto.` : '<b>Raltegravir:</b> solo con ≥ 37 semanas y más de 2 kg al nacer. Alternativa con nevirapina: definir con Infectología.');
+       }
+     }
+     h = (R === 'bajo' ? pill('info', '<b>Bajo riesgo:</b> AZT sola, 2 o 4 semanas según la historia de supresión viral materna.') : pill('crit', '<b>Mediano o alto riesgo:</b> AZT 6 semanas + lamivudina y raltegravir 2 a 6 semanas.' + (R === 'm1' ? ' Con carga viral 50 a &lt; 1000, considerar la adherencia y si el descenso fue adecuado.' : '')))
+       + D.map(x => pill('info', x)).join('') + pill('info', '<b>Carga viral o PCR:</b> 48–72 h, 14–21 días, 6–8 semanas y 12–16 semanas de vida; serología después de los 18 meses. Una positiva exige confirmar con segunda muestra.') + pill('warn', 'Lactancia materna: no recomendada en Argentina. Hay orientaciones para casos con supresión sostenida en el Anexo 1 de la guía.');
+   }
+   $('rVih').innerHTML = h;}
+}
 
 function calc(){
   const w = vg('nPeso'), eg = v('nEG'), hs = v('nHoras');
@@ -576,6 +661,7 @@ function calc(){
   {const pre=(isFinite(eg)&&eg<37)||(gN>0&&gN<2500);
    $('rTsh').innerHTML=pre?pill('warn','<b>Repetir la pesquisa de TSH a las 2–4 semanas de vida</b>'+(isFinite(dvS)&&dvS<14?` (faltan ≈ ${Math.round(14-dvS)} días para las 2 semanas)`:'')+(gN>0&&gN<1500?'; en &lt; 1500 g muchos programas repiten también a las 4–6 semanas o al alcanzar 1500 g.':'.')):pill('ok','Sin indicación de repetir la pesquisa por EG o peso (salvo gemelos del mismo sexo, enfermedad crítica o exposición a yodo).');}
 
+  expuesto(w, eg, hs);
   /* ---- Bilirrubina ---- */
   const tsb = v('bTsb'), alb = v('bAlb');
   const risk = ['rk1','rk2','rk3','rk4'].some(id => $(id).checked) || (isFinite(alb) && alb < 2.5);
@@ -689,6 +775,6 @@ document.querySelectorAll('[data-sc]').forEach(x => x.addEventListener('change',
 calc();
 window.customSummary = null;
 </script>
-<script src="paciente.js?v=v162"></script>
+<script src="paciente.js?v=v163"></script>
 </body>
 </html>

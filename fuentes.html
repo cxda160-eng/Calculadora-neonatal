@@ -42,7 +42,7 @@ td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;overfl
 td:first-child{font-weight:700;white-space:nowrap}
 .hint{font-size:.8rem;color:var(--muted);margin:0}
 </style>
-<link rel="stylesheet" href="tema.css?v=v162">
+<link rel="stylesheet" href="tema.css?v=v163">
 </head>
 <body>
 <div class="wrap">
@@ -73,7 +73,7 @@ td:first-child{font-weight:700;white-space:nowrap}
       <span class="t t5">Estudio</span><span>Ensayo clínico o serie de casos puntual. Respaldo acotado a la población estudiada.</span>
       <span class="t t6">Fórmula</span><span>Fórmula fisiológica o estimación. Útil para orientar; puede ser poco confiable en neonatos.</span>
     </div>
-    <div class="nav"><a href="#inf">Infusiones</a><a href="#sed">Sedoanalgesia</a><a href="#atb">Antimicrobianos</a><a href="#ins">Insulina</a><a href="#ele">Electrolitos</a><a href="#nut">Nutrición</a><a href="#lab">Laboratorio</a><a href="#ecg">Cardiología</a><a href="#neo">Neonatología clínica</a><a href="#cre">Crecimiento</a><a href="#nfx">NeoFax</a><a href="#ehi">Encefalopatía</a><a href="#bal">Balance</a><a href="#ven">Ventilación</a><a href="#vaf">VAFO</a><a href="#ver">Versiones</a></div>
+    <div class="nav"><a href="#inf">Infusiones</a><a href="#sed">Sedoanalgesia</a><a href="#atb">Antimicrobianos</a><a href="#ins">Insulina</a><a href="#ele">Electrolitos</a><a href="#nut">Nutrición</a><a href="#lab">Laboratorio</a><a href="#ecg">Cardiología</a><a href="#neo">Neonatología clínica</a><a href="#cre">Crecimiento</a><a href="#nfx">NeoFax</a><a href="#ehi">Encefalopatía</a><a href="#bal">Balance</a><a href="#ven">Ventilación</a><a href="#vaf">VAFO</a><a href="#hem">Hemodinamia</a><a href="#exp">RN expuesto</a><a href="#rev">Revisión externa</a><a href="#ver">Versiones</a></div>
   </section>
 
   <section class="card" id="inf">
@@ -83,7 +83,7 @@ td:first-child{font-weight:700;white-space:nowrap}
       <li><span class="t t2">Protocolo</span><span>Protocolo de Sedoanalgesia, UCIN Hospital J. A. Fernández (2021): diluciones estándar de fentanilo, morfina, midazolam y clonidina en jeringa de 24 mL.</span></li>
       <li><span class="t t3">Compendio</span><span>Rangos de dosis e información de fármacos resumidos de referencias neonatales habituales (NeoFax / Micromedex, Lexicomp neonatal).</span></li>
       <li><span class="t t3">Compendio</span><span>Vasopresina: dosis por indicación según Micromedex NeoFax 2026 (Merative), monografía «Vasopressin» (hipotensión, HPPN refractaria, poscirugía cardíaca con bypass, shock vasodilatado refractario). Comparada con Taketomo 18.ª ed. (págs. 1457–1458) y con el Vademécum Neonatal 2019 (Travaglianti M., Edifarma), dosis en U/kg/min.</span></li>
-      <li><span class="t t2">Protocolo</span><span>Compatibilidad en Y: «Compatibilidad de medicamentos administrados en Y», Área Farmacia, Hospital J. P. Garrahan, versión 2020 (garrahan.gov.ar/tablas), 93 fármacos.</span></li>
+      <li><span class="t t2">Protocolo</span><span>Compatibilidad en Y: «Compatibilidad de medicamentos administrados en Y», Área Farmacia, Hospital J. P. Garrahan, versión 2020 (garrahan.gov.ar/tablas), 93 fármacos. Nutrición parenteral y lípidos: Gostyńska A y col., Pharmaceutics 2024;16:264, y CHEO Neonatal Drug Therapy Manual (SMOFlipid 20 %).</span></li>
     </ul>
     <div class="lim"><b>Límites:</b> los rangos son orientativos. La concentración y la vía (central o periférica) deben ajustarse al protocolo de la unidad. Los fármacos que no figuran en la tabla de compatibilidad no tienen datos.</div>
   </section>
@@ -241,7 +241,32 @@ td:first-child{font-weight:700;white-space:nowrap}
   </section>
 
       <tr><td>v150</td><td>Diseño: nuevo tema «Azul clínico». Fondo, tarjetas, bordes y textos en gris azulado igual en todas las pestañas (antes cada una tenía su fondo de color), y colores de sección más sobrios. El modo oscuro y los colores del semáforo de alertas no cambian.</td></tr>
+  <section class="card" id="hem">
+    <h3>Hemodinamia</h3>
+    <ul class="src">
+      <li><span class="t t2">Protocolo</span><span>HPPN: Multidisciplinary Consensus Recommendations for the Diagnosis and Management of PPHN. Children’s Hospital of Philadelphia, mayo de 2026.</span></li>
+      <li><span class="t t1">Guía / consenso</span><span>Shock séptico: Surviving Sepsis Campaign, Children 2026 (Intensive Care Med 2026, doi:10.1007/s00134-026-08360-2), consultada por su resumen y resumen ejecutivo. Algoritmo ACCM 2017 a través de NeoFax 2026.</span></li>
+      <li><span class="t t1">Guía / consenso</span><span>Posoperatorio: Acute Cardiac Care for Neonatal Heart Disease. Pediatrics 2022;150(Supl. 2):e2022056415J, consultada por sus recomendaciones publicadas.</span></li>
+      <li><span class="t t5">Estudio</span><span>Wynn JL, Wong HR. Pathophysiology and treatment of septic shock in neonates. Clin Perinatol 2010;37:439-79. Wernovsky G y col. Circulation 1995;92:2226-35.</span></li></ul>
+    <div class="lim"><b>Límites:</b> el escenario Ductus es orientación fisiológica, sin una guía única. La evidencia de los vasoactivos en neonatos es escasa y las guías difieren entre sí.</div>
+  </section>
+
+  <section class="card" id="exp">
+    <h3>RN expuesto</h3>
+    <ul class="src"><li><span class="t t1">Guía / consenso</span><span>Ministerio de Salud de la Nación. Algoritmos de diagnóstico y tratamiento para el control de las infecciones perinatales por VIH, sífilis, hepatitis B y Chagas. Iniciativa ETMI-Plus, edición 2025.</span></li></ul>
+    <div class="lim"><b>No figuran en esa guía:</b> la dosis de HBIG (0,5 mL, AAP), la duración de 60 días en Chagas y el criterio de los CDC para títulos de 4 veces.</div>
+  </section>
+
+  <section class="card" id="rev">
+    <h3>Revisión externa</h3>
+    <p class="hint">Quién revisó cada módulo, además del autor. Mientras diga «Pendiente», nadie más lo verificó.</p>
+    <table><tbody id="revT"></tbody></table>
+    <button type="button" id="revB" style="font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--accent);cursor:pointer">Copiar planilla de revisión</button>
+    <p class="hint" id="revM" aria-live="polite"></p>
+  </section>
+
   <section class="card" id="ver">
+      <tr><td>v163</td><td><b>Alertas de incompatibilidad</b> al agregar infusiones activas y en la Hoja del día. <b>Organizador de vías</b> en Compatib.: reparte las drogas entre los lúmenes. <b>Nutrición parenteral y lípidos</b> en el control de compatibilidad. Nueva pestaña <b>Hemodinamia</b> (HPPN, shock séptico, ductus y posoperatorio) con el VIS de las infusiones activas. Neonatología clínica: <b>RN expuesto</b> a sífilis, hepatitis B, Chagas y VIH (ETMI-Plus 2025). NeoFax: acceso a e-lactancia. Fuentes: registro de revisión externa.</td></tr>
       <tr><td>v162</td><td>Infusiones: nueva pestaña <b>Compatibilidad en Y</b>. Se eligen las drogas que van por la misma vía (o se traen las infusiones activas) y muestra cada par, primero los incompatibles; matriz de las infusiones frente a antimicrobianos, electrolitos y otros. Tabla completa del Garrahan 2020 (93 fármacos), ahora también para amiodarona, vasopresina y clonidina. Al releer la tabla se corrigieron 11 pares: noradrenalina con cefalotina (incompatible) y amiodarona (variable); dobutamina con cefotaxima (incompatible), clindamicina (compatible) y amiodarona (variable); dopamina con bicarbonato (incompatible) y ampicilina (incierta); fentanilo con amiodarona (variable); midazolam con hidrocortisona (incompatible) y furosemida (variable); adrenalina con voriconazol (dato contradictorio en la tabla: no probada). Ventilación: el aviso de surfactante pasa a la guía europea 2025 (FiO₂ ≥ 0,30, antes &gt; 0,30; ecografía pulmonar; profilaxis selectiva en &lt; 28 semanas).</td></tr>
       <tr><td>v161</td><td>Electrolitos · acidosis metabólica (bicarbonato) actualizada: fórmula neonatal por déficit de base (0,3 × peso × EB; por HCO₃⁻ como alternativa, sin el factor 0,6 pediátrico), media dosis y reevaluar, control de velocidad máx. 1 mEq/kg/h con el tiempo mínimo, advertencia de tratar la causa en la acidosis con anión GAP aumentado, acetato en la NP como alternativa y nivel de evidencia. Fuentes: West of Scotland Neonatal Drug Monograph; ANMF «Sodium bicarbonate» 2021 y «Sodium acetate» 2023; LHSC NICU Drug Manual; CHEO Neonatal Drug Therapy Manual (rev. 12/2023); Boscarino, Esposito y Terrin, J Pers Med 2026 (metaanálisis); NeoFax 2026.</td></tr>
       <tr><td>v160</td><td>Electrolitos · hiperkalemia: nueva <b>Indicación sugerida</b> escalonada por K⁺, ECG, acidosis y diuresis (suspender aportes, monitor, calcio diluido 1 + 4, bicarbonato, salbutamol, insulina en bolo con su dilución a 1 U/mL y la dextrosa, controles de glucemia y K⁺, furosemida o Nefrología), con botón para copiarla. Basada en las mismas fuentes de la v159. Aviso: insulina solo EV, la vía subcutánea no se recomienda en la hiperkalemia (ISMP Nurse AdviseERR, marzo 2018; ANMF Consensus Group «Insulin for hyperkalaemia», Newborn use only 2024; Canterbury DHB, Neonatal Drug Information Sheet «Insulin – Hyperkalaemia»), y nota de purgar la tubuladura por la adsorción de la insulina al plástico.</td></tr>
@@ -356,6 +381,11 @@ td:first-child{font-weight:700;white-space:nowrap}
 
   <p class="hint">Si encontrás un error o una fuente desactualizada, anotá la pestaña, el dato y la fuente correcta para corregirlo en la próxima versión.</p>
 </div>
+<script src="revisiones.js?v=v163"></script>
+<script>(function(){const E=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  document.getElementById("revT").innerHTML=REV_MODULOS.map(m=>{const r=REVISIONES.filter(x=>x.t===m);return `<tr><td style="white-space:normal">${E(m)}</td><td>${r.length?r.map(x=>`${E(x.por)} · ${E(x.f)} · ${E(x.v)}${x.nota?" · "+E(x.nota):""}`).join("<br>"):"Pendiente"}</td></tr>`}).join("");
+  document.getElementById("revB").onclick=async()=>{const t="REVISIÓN EXTERNA · Calculadora Neonatal "+document.getElementById("verApp").textContent+"\nRevisor/a y especialidad:\nFecha:\n\nMódulo | Correcto (sí/no) | Error encontrado | Fuente correcta\n"+REV_MODULOS.map(m=>m+" |  |  | ").join("\n");
+    try{await navigator.clipboard.writeText(t);document.getElementById("revM").textContent="Planilla copiada: pegala en un mensaje o documento para quien revise."}catch(e){document.getElementById("revM").textContent="No se pudo copiar en este equipo."}}})();</script>
 <script>(async()=>{try{const k=(await caches.keys()).map(x=>/^calc-neonatal-v(\d+)$/.exec(x)).filter(Boolean).map(m=>+m[1]);if(k.length)document.getElementById("verApp").textContent="v"+Math.max(...k)}catch(e){}})();</script>
 </body>
 </html>

@@ -48,7 +48,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
 .toast.on{opacity:1}
 @media print{body{background:#fff;color:#000;padding:0;font-size:12px}.card{border:1px solid #bbb;break-inside:avoid;padding:10px}.btns,.card h2 a,.noprint{display:none!important}textarea{border:0;background:#fff;min-height:0}}
 </style>
-<link rel="stylesheet" href="tema.css?v=v162">
+<link rel="stylesheet" href="tema.css?v=v163">
 </head>
 <body>
 <div class="wrap">
@@ -101,6 +101,8 @@ textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:
   <p class="note">Se arma con lo cargado en Nutrición, Infusiones y Balance de este paciente. Es un resumen de apoyo: verificar cada indicación con el protocolo de la unidad y doble chequeo antes de pasarla a la historia clínica.</p>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<style>.cyAv{padding:9px 11px;border-radius:10px;font-size:.86rem;font-weight:600;margin-top:6px;background:var(--surface-2);color:var(--muted)}.cyAv.I{background:var(--sem-r-bg,#fde3e1);color:var(--sem-r-fg,#8f1d14)}.cyAv.V{background:var(--sem-a-bg,#fff3c4);color:var(--sem-a-fg,#6b4d00)}</style>
+<script src="compat-y.js?v=v163"></script>
 <script>
 const $=id=>document.getElementById(id);
 const J=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
@@ -129,8 +131,8 @@ function render(){
   // Infusiones
   let IA=J("infAct");if(!Array.isArray(IA))IA=[];
   if(IA.length){const tot=IA.reduce((a,x)=>a+(+x.rate||0),0);
-    $("hInf").innerHTML=IA.map(x=>`<div class="inf"><b>${esc(x.n)}</b><span class="r">${fmt(+x.rate,2)} mL/h</span><small>${[x.dose,x.conc,DIL[x.dil]].filter(Boolean).map(esc).join(" · ")}</small></div>`).join("")+`<div class="tot"><span>Total</span><span>${fmt(tot,2)} mL/h${P.kg?" · "+fmt(tot*24/P.kg,1)+" mL/kg/día":""}</span></div>`;
-    L.push("","INFUSIONES");IA.forEach(x=>L.push(`- ${x.n}: ${[x.dose,x.conc].filter(Boolean).join(", ")}${x.dose||x.conc?" · ":""}${fmt(+x.rate,2)} mL/h (${DIL[x.dil]||""})`));L.push(`Total infusiones: ${fmt(tot,2)} mL/h${P.kg?" = "+fmt(tot*24/P.kg,1)+" mL/kg/día":""}`)}
+    $("hInf").innerHTML=IA.map(x=>`<div class="inf"><b>${esc(x.n)}</b><span class="r">${fmt(+x.rate,2)} mL/h</span><small>${[x.dose,x.conc,DIL[x.dil]].filter(Boolean).map(esc).join(" · ")}</small></div>`).join("")+(window.COMPAT?COMPAT.aviso(IA).map(([k,t])=>`<div class="cyAv ${k}">${t}</div>`).join(""):"")+`<div class="tot"><span>Total</span><span>${fmt(tot,2)} mL/h${P.kg?" · "+fmt(tot*24/P.kg,1)+" mL/kg/día":""}</span></div>`;
+    if(window.COMPAT)COMPAT.aviso(IA).filter(x=>x[0]==="I").forEach(x=>L.push("","⚠ "+x[1]));L.push("","INFUSIONES");IA.forEach(x=>L.push(`- ${x.n}: ${[x.dose,x.conc].filter(Boolean).join(", ")}${x.dose||x.conc?" · ":""}${fmt(+x.rate,2)} mL/h (${DIL[x.dil]||""})`));L.push(`Total infusiones: ${fmt(tot,2)} mL/h${P.kg?" = "+fmt(tot*24/P.kg,1)+" mL/kg/día":""}`)}
   else $("hInf").innerHTML='<div class="empty">Sin infusiones activas. En Infusiones, calculá cada una y tocá «+ Agregar esta infusión».</div>';
   // Enteral
   const en=N&&N.en?N.en.trim():"";
@@ -168,6 +170,6 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()})
 window.customSummary=()=>{render();return TXT};
 render();setInterval(()=>{if(!document.hidden)render()},60000);
 </script>
-<script src="paciente.js?v=v162"></script>
+<script src="paciente.js?v=v163"></script>
 </body>
 </html>

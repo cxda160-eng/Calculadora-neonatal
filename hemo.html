@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hemodinamia neonatal – UCIN</title>
+<style>
+body{margin:0}
+/* Base común de Ductus/Laboratorio — tarjetas por herramienta (VIS, QTc, interpretación, score de Schwartz, cómo medir); acento rojo coral para Cardiología */
+:root{ --bg:#f7f6fc; --surface:#ffffff; --sunk:#f6eeee; --line:#efdcdc; --fg:#2e3147; --muted:#6c7090; --accent:#b8323f; --accent-soft:#fde0e0; --mint:#dcf2ec; --mint-fg:#2b6a60; --peach:#fff4d6; --peach-fg:#86590a; --rose:#ffe3e8; --rose-fg:#a12d40; --sky:#e6f0fb; --sky-fg:#2f5f93;
+  --b-ok:#bfe8d6; --b-bord:#ffe2a6; --b-long:#ffc2c2; --b-high:#f08a8a; --b-short:#c9dcf7;
+  --body:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"Azeret Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){ --bg:#181a27; --surface:#202436; --sunk:#2a2f45; --line:#363c56; --fg:#eceefa; --muted:#a7abc7; --accent:#ff9f9f; --accent-soft:#3e2228; --mint:#1e3a3b; --mint-fg:#a6ecdc; --peach:#3b3014; --peach-fg:#ffdc8f; --rose:#43202a; --rose-fg:#ffb9c4; --sky:#1f2f45; --sky-fg:#b5d3f5;
+  --b-ok:#24584a; --b-bord:#6a5420; --b-long:#7a3236; --b-high:#a5434a; --b-short:#2c4a74; color-scheme:dark; }}
+:root[data-theme="dark"]{ --bg:#181a27; --surface:#202436; --sunk:#2a2f45; --line:#363c56; --fg:#eceefa; --muted:#a7abc7; --accent:#ff9f9f; --accent-soft:#3e2228; --mint:#1e3a3b; --mint-fg:#a6ecdc; --peach:#3b3014; --peach-fg:#ffdc8f; --rose:#43202a; --rose-fg:#ffb9c4; --sky:#1f2f45; --sky-fg:#b5d3f5;
+  --b-ok:#24584a; --b-bord:#6a5420; --b-long:#7a3236; --b-high:#a5434a; --b-short:#2c4a74; color-scheme:dark; }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px calc(40px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+header h1{font-weight:700;font-size:1.25rem;letter-spacing:-.01em;margin:0}
+header p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.btns{display:flex;gap:6px}
+.btn{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:6px 12px;border-radius:999px;cursor:pointer}
+nav.jump{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+nav.jump a{flex:none;display:inline-flex;align-items:center;min-height:38px;font-size:.8rem;text-decoration:none;color:var(--accent);background:var(--accent-soft);padding:5px 13px;border-radius:999px;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:10px}
+.card h2{margin:0;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.card h3{margin:6px 0 0;font-size:.95rem;font-weight:700;padding-top:12px;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
+label .u{font-family:var(--mono);font-size:.7rem;opacity:.8}
+input,select{font:inherit;font-family:var(--mono);font-size:1rem;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+select{font-family:var(--body);font-size:.9rem}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;background:var(--sunk);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:.84rem;padding:8px 6px;border-radius:8px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.segrow{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:560px){.segrow{grid-template-columns:1fr 1fr}}
+.segrow .lbl{font-size:.8rem;color:var(--muted);margin-bottom:4px;display:block}
+.hint{font-size:.78rem;color:var(--muted);margin:0}
+.res{display:flex;flex-direction:column;gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.tile{background:var(--sunk);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.tile .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tile .v{font-family:var(--mono);font-size:1.25rem;font-weight:500;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:.8rem;color:var(--muted);margin-left:3px}
+.tile .s{font-size:.75rem;color:var(--muted)}
+.tile.main{background:var(--accent-soft)}
+.tile.main .v{font-size:2.1rem;font-weight:700;color:var(--accent)}
+.pill{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;font-size:.86rem}
+.pill.warn{background:var(--peach);color:var(--peach-fg)}
+.pill.crit{background:var(--rose);color:var(--rose-fg)}
+.pill.ok{background:var(--mint);color:var(--mint-fg)}
+.pill.info{background:var(--sky);color:var(--sky-fg)}
+.empty{font-size:.82rem;color:var(--muted);font-style:italic}
+/* Escala de QTc */
+.gauge{position:relative;padding-top:26px}
+.gbar{display:flex;height:16px;border-radius:8px;overflow:hidden}
+.gbar span{display:block;height:100%}
+.gmark{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;font-family:var(--mono);font-size:.78rem;font-weight:700;color:var(--fg)}
+.gmark::after{content:"";width:2px;height:26px;background:var(--fg);margin-top:2px}
+.gticks{position:relative;height:16px;font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.gticks span{position:absolute;transform:translateX(-50%)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.74rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* Tabla de z-scores */
+table.zt{width:100%;border-collapse:collapse;font-size:.85rem}
+.taTag{display:inline-block;font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:4px;white-space:nowrap}.taTag.ok{background:#e3f4e8;color:#1e6b38}.taTag.warn,.taTag.low{background:#fdf0d5;color:#8a5a00}.taTag.crit{background:#fde2e0;color:#a61b12}
+.zt th{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.zt th:first-child,.zt td:first-child{text-align:left}
+.zt td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.zt td:first-child{font-family:var(--body);white-space:normal}
+.zt tr.grp td{font-family:var(--body);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);font-weight:600;padding-top:12px}
+.zt input{width:64px;padding:5px 6px;font-size:.9rem;text-align:right}
+.zt .zv{font-weight:700}
+.zt .zr{color:var(--muted);font-size:.72rem}
+.zt .zv.hi{color:var(--rose-fg);background:var(--rose);border-radius:6px}
+.zt .zv.lo{color:var(--sky-fg);background:var(--sky);border-radius:6px}
+/* Vistas y ECG */
+.seg.big button{font-size:.95rem;min-height:44px}
+.view{display:flex;flex-direction:column;gap:16px}
+.pmw{display:flex;gap:6px;align-items:stretch}.pmw input{flex:1;min-width:0}.pmb{flex:none;min-width:46px;border:1px solid var(--line,#cfd8e3);border-radius:10px;background:var(--surface,#fff);color:inherit;font:700 1.15rem/1 system-ui,sans-serif;cursor:pointer}.pmb:active{transform:scale(.96)}
+.ejewrap{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+@media (min-width:600px){.ejewrap{grid-template-columns:260px 1fr}}
+#hexa svg{width:100%;max-width:300px;display:block;margin:0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:.8rem;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.atlas{display:flex;flex-direction:column;gap:10px}
+.agrp{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-top:6px}
+details.ac{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+details.ac summary{cursor:pointer;padding:10px 12px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:8px}
+details.ac summary::-webkit-details-marker{display:none}
+details.ac summary::after{content:"+";color:var(--accent);font-weight:700}
+details.ac[open] summary::after{content:"−"}
+.abody{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
+.strips{display:flex;gap:6px}
+.abody ul{margin:0;padding-left:18px;font-size:.88rem;display:flex;flex-direction:column;gap:3px}
+.abody .perla{font-size:.84rem;background:var(--sky);color:var(--sky-fg);padding:8px 10px;border-radius:10px}
+.nv.hi{color:var(--rose-fg);background:var(--rose);border-radius:6px;font-weight:700}
+.nv.lo{color:var(--sky-fg);background:var(--sky);border-radius:6px;font-weight:700}
+/* Score */
+.crit-list{display:flex;flex-direction:column;gap:2px}
+.crit-g{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:8px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-bottom:1px solid var(--line);font-size:.9rem;color:var(--fg);flex-direction:row;cursor:pointer}
+.ck input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--accent)}
+.ck .t{flex:1}
+.ck .p{font-family:var(--mono);font-weight:700;color:var(--accent);white-space:nowrap}
+.ck.off{opacity:.45}
+.ck .note{display:block;font-size:.75rem;color:var(--muted)}
+.score{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--accent-soft);border-radius:12px;padding:12px 14px}
+.score .v{font-family:var(--mono);font-size:2rem;font-weight:700;color:var(--accent)}
+ul.tips{margin:0;padding-left:18px;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+/* Eco funcional */
+.evw .eimg{background:#0b0b10;border-radius:12px;min-height:150px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.evw .eimg img{width:100%;height:auto;display:block}
+.eimg-empty{display:flex;flex-direction:column;gap:4px;text-align:center;color:#c9c9d6;font-size:.82rem;padding:18px}
+.eimg-empty b{color:#fff;font-size:.9rem}
+.eact{display:flex;gap:8px;flex-wrap:wrap}
+.ebtn{flex-direction:row;color:var(--accent);font-weight:600;border-color:var(--accent-soft)}
+.esonda{margin:0;font-size:.88rem}
+.ecols{display:grid;grid-template-columns:1fr;gap:6px}
+@media (min-width:560px){.ecols{grid-template-columns:1fr 1fr}}
+a.ego{color:var(--accent)}
+#rEgc .tiles,#viewEco section[id^="e-"] .tiles{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+#rEgc .tile.main .v,#viewEco section[id^="e-"] .tile.main .v{font-size:1.7rem}
+#rEgc .tile .v small,#viewEco section[id^="e-"] .tile .v small{white-space:nowrap}
+#eSep button{font-size:.8rem}
+#tqP,#tqAde,#feVA{flex-wrap:wrap}
+#feVA button{flex:1 1 30%;font-size:.8rem}
+.aarl{display:flex;flex-direction:column}
+.aar{padding:9px 2px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.aar-v{font-size:.72rem;color:var(--muted);background:var(--sunk);padding:1px 7px;border-radius:999px;margin-left:4px}
+.aar-d{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:.9rem}
+.aar-d b{color:var(--accent)}
+.aar-t{font-size:.8rem;color:var(--muted)}
+.aar-w{font-size:.78rem;color:var(--peach-fg)}
+#tqP button,#tqAde button{flex:1 1 30%;font-size:.8rem}
+footer{font-size:.75rem;color:var(--muted)}
+footer a{color:var(--accent)}
+.zv.nw{color:var(--sem-a-tx,#9a5b00);font-size:.72rem;font-weight:600;white-space:nowrap}
+.zgo{margin-left:6px;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:2px 8px;font:inherit;font-weight:600;cursor:pointer}
+.jump .jg{font:700 .68rem/1 "Public Sans",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#667);align-self:center;padding:0 2px 0 6px;white-space:nowrap}
+h2.grp{margin:22px 4px 6px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted,#667)}
+</style>
+<style>
+.seg{flex-wrap:wrap}.seg button{min-height:44px;flex:1 1 40%}
+.stp{margin:0;padding-left:20px;display:grid;gap:8px;font-size:.92rem}
+.dg{display:grid;gap:8px}.dr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.dr b{font-size:.95rem}.dr small{grid-column:1/-1;color:var(--muted);font-size:.82rem}
+.lnk{font:inherit;font-weight:600;font-size:.86rem;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--accent);cursor:pointer}
+.lks{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:.72rem;font-weight:600;color:var(--muted);white-space:nowrap}
+</style>
+<link rel="stylesheet" href="tema.css?v=v163">
+</head>
+<body>
+<div class="wrap">
+  <header><div><h1>Hemodinamia neonatal</h1><p>Guía por escenario, con las infusiones activas del paciente y acceso a cada cálculo.</p></div></header>
+  <section class="card" id="s-est">
+    <h2>Estado actual</h2>
+    <div class="grid">
+      <label for="hPAS">PA sistólica <span class="u">mmHg</span><input id="hPAS" inputmode="decimal" autocomplete="off"></label>
+      <label for="hPAD">PA diastólica <span class="u">mmHg</span><input id="hPAD" inputmode="decimal" autocomplete="off"></label>
+      <label for="hPAM">PA media <span class="u">mmHg</span><input id="hPAM" inputmode="decimal" autocomplete="off" placeholder="se estima"></label>
+      <label for="hLac">Lactato <span class="u">mmol/L</span><input id="hLac" inputmode="decimal" autocomplete="off"></label>
+      <label for="hDiu">Diuresis <span class="u">mL/kg/h</span><input id="hDiu" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <div class="res" id="rEst"></div>
+    <p class="hint">La presión sola no alcanza: valorar también relleno capilar, frecuencia cardíaca, diuresis, lactato y ecocardiograma funcional.</p>
+  </section>
+  <section class="card">
+    <h2>Escenario</h2>
+    <div class="seg" id="hEsc" role="group" aria-label="Escenario"><button type="button" data-v="hppn" aria-pressed="true">HPPN</button><button type="button" data-v="sep" aria-pressed="false">Shock séptico</button><button type="button" data-v="duc" aria-pressed="false">Ductus</button><button type="button" data-v="pos" aria-pressed="false">Posoperatorio</button></div>
+    <div class="res" id="rEsc"></div>
+  </section>
+</div>
+<script src="compat-y.js?v=v163"></script>
+<script>
+const $=id=>document.getElementById(id);
+const v=id=>{const n=parseFloat(String($(id).value).trim().replace(",","."));return isFinite(n)?n:NaN};
+const f=(n,d=1)=>isFinite(n)?n.toLocaleString("es-AR",{maximumFractionDigits:d}):"–";
+const J=(k,z)=>{try{const x=JSON.parse(localStorage.getItem(k)||"null");return x==null?z:x}catch(e){return z}};
+const pac=()=>{const p=J("pac",{})||{};if(p.nac){const h=(Date.now()-Date.parse(p.nac))/36e5;if(h>=0)p.dias=h/24}return p};
+const pill=(c,t)=>`<div class="pill ${c}"><span>${t}</span></div>`;
+const tile=(k,val,s,c)=>`<div class="tile ${c||""}"><span class="k">${k}</span><span class="v">${val}</span>${s?`<span class="s">${s}</span>`:""}</div>`;
+let esc="hppn";try{const e=localStorage.getItem("hemo_esc");if(["hppn","sep","duc","pos"].includes(e))esc=e}catch(e){}
+// VIS a partir de las infusiones activas: cada dosis se guarda como texto «0,1 mcg/kg/min»
+const FV={Dopamina:1,Dobutamina:1,Adrenalina:100,Noradrenalina:100,Milrinona:10,Vasopresina:10000};
+function vis(){let t=0;const u=[],no=[];const l=J("infAct",[]);(Array.isArray(l)?l:[]).forEach(x=>{const d=COMPAT.de(x.n);if(!d||!FV[d])return;
+  const m=/^([\d.,]+)\s*(mcg|U)\/kg\/min$/.exec(String(x.dose||"").trim());const n=m?parseFloat(m[1].replace(",",".")):NaN;
+  if(!m||!isFinite(n)||(m[2]==="U")!==(d==="Vasopresina")){no.push(d);return}t+=n*FV[d];u.push(`${d} ${m[1]}`)});return {t,u,no}}
+function estado(){const p=pac(),s=v("hPAS"),d=v("hPAD");let m=v("hPAM"),est=false;if(!isFinite(m)&&isFinite(s)&&isFinite(d)){m=d+(s-d)/3;est=true}
+  const V=vis();let h='<div class="tiles">';
+  if(isFinite(m))h+=tile("PA media",`${f(m,0)}<small>mmHg</small>`,est?"estimada: PAD + ⅓ de la diferencial":"medida");
+  h+=tile("VIS actual",V.u.length?f(V.t,1):"0",V.u.length?V.u.join(" · "):"sin vasoactivos en infusiones activas")+"</div>";
+  if(V.no.length)h+=pill("warn",`No sumé ${V.no.join(", ")}: la dosis cargada no está en la unidad del VIS.`);
+  const egc=p.eg>0?p.eg+(p.dias||0)/7:NaN;
+  if(isFinite(s)&&isFinite(d)&&d>=s)h+=pill("warn","La diastólica no puede ser igual o mayor que la sistólica: revisá los valores.");
+  if(isFinite(m)&&p.eg>0&&p.eg<37&&!(p.dias>7))h+=m<p.eg?pill("warn",`PA media ${f(m,0)} por debajo de la EG en semanas (${f(p.eg,0)}). Es una regla orientativa de los primeros días: tratar según perfusión, no por el número solo.`):pill("ok",`PA media ${f(m,0)}: no menor que la EG en semanas (${f(p.eg,0)}). Regla orientativa de los primeros días.`);
+  const L=v("hLac"),D=v("hDiu");const a=[];if(L>2)a.push(`lactato ${f(L,1)} mmol/L`);if(D<1)a.push(`diuresis ${f(D,1)} mL/kg/h`);
+  if(a.length)h+=pill("warn",`Posible hipoperfusión: ${a.join(" y ")}. En las primeras 24 h de vida ambos valores pueden ser fisiológicos: importa la tendencia.`);
+  const av=COMPAT.aviso(J("infAct",[])||[]).filter(x=>x[0]==="I");av.forEach(x=>h+=pill("crit",x[1]));
+  $("rEst").innerHTML=h}
+const dr=(n,dose,note,id,tag)=>`<div class="dr"><b>${n}</b>${id?`<button type="button" class="lnk" data-inf="${id}">Calcular</button>`:"<span></span>"}<span>${dose}</span><span class="tag">${tag||""}</span>${note?`<small>${note}</small>`:""}</div>`;
+const li=a=>`<ol class="stp">${a.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+const go=(b,t,q)=>`<button type="button" class="lnk" data-go="${b}"${q?` data-q="${q}"`:""}>${t}</button>`;
+function escenario(){const p=pac(),w=p.kg,ml=(a,b)=>w>0?` = ${f(a*w,0)}${b!=null?"–"+f(b*w,0):""} mL`:"";const hc=w>0?` = ${f(w,1)} mg`:"";
+  const E={
+  hppn:()=>pill("info","<b>Metas (RN de término):</b> SpO₂ preductal 93–97 %, PaCO₂ 45–55, pH 7,30–7,40 y PA media 45–55 mmHg. Priorizar la entrega de oxígeno, no normalizar la presión a cualquier costo.")
+    +li(["Reclutar el pulmón y corregir la causa. Evitar la hipocapnia.","<b>Ecocardiograma antes o junto con el óxido nítrico:</b> si hay disfunción sistólica grave del VI, no usarlo.","<b>Óxido nítrico 20 ppm</b> con función del VI conservada. Evaluar a los 30–60 min (PaO₂ +20 mmHg o SpO₂ +5 %). No subir de rutina por encima de 20 ppm.",`Volumen solo si hay hipovolemia real: cristaloide 5–10 mL/kg${ml(5,10)} en 10–30 min.`,"Sin respuesta, con disfunción ventricular o vasoactivos en aumento: contactar temprano a un centro con ECMO."])
+    +'<div class="dg">'+dr("Adrenalina","0,03–0,1 mcg/kg/min","Primera elección en este consenso.","adrenalina","recomendación fuerte")+dr("Vasopresina","0,0002–0,0012 U/kg/min","= 12–72 mU/kg/h. Hipotensión persistente. Vigilar natremia.","vasopresina","fuerte")+dr("Milrinona","0,25–1 mcg/kg/min, sin carga","Disfunción del VI o biventricular. Puede bajar la presión.","milrinona","fuerte")+dr("Noradrenalina","0,02–0,5 mcg/kg/min","Hipotensión refractaria; evidencia limitada en HPPN.","noradrenalina","orientación")+dr("Alprostadil","0,01–0,1 mcg/kg/min","Disfunción del VD con ductus restrictivo o cerrándose.","alprostadil","condicional")+dr("Hidrocortisona",`1 mg/kg${hc} c/6 h, 48 h`,"Si suben los vasoactivos o no responde a adrenalina.","","fuerte")+"</div>"
+    +pill("warn","Dopamina: no preferida en este consenso; si se usa, hasta 5–10 mcg/kg/min.")
+    +`<div class="lks">${go("bLab","Índice de oxigenación")}${go("bEcg","Presión pulmonar por eco")}${go("bVaf","VAFO")}</div>`
+    +'<p class="hint">Fuente: Multidisciplinary Consensus Recommendations for PPHN, Children’s Hospital of Philadelphia, mayo de 2026. Es el consenso de un centro, pensado sobre todo para recién nacidos de término o cercanos. Los rangos de la pestaña Infusiones (NeoFax) pueden ser más amplios.</p>',
+  sep:()=>li([`Hemocultivo y <b>antibióticos dentro de la primera hora</b> si hay shock.`,`<b>Término:</b> bolos de cristaloide de 10–20 mL/kg${ml(10,20)}, reevaluando después de cada uno; en centros con terapia intensiva, hasta 40–60 mL/kg en la primera hora. Frenar ante hepatomegalia, rales o más requerimiento de oxígeno.`,`<b>Prematuro:</b> mucha más cautela: un bolo de 10–20 mL/kg${ml(10,20)}, a pasar en 30–60 minutos y, si no alcanza, pasar a vasoactivos. El exceso de volumen es dañino.`,"Si persiste la mala perfusión, iniciar vasoactivo sin esperar a completar volumen. Corregir glucemia y calcio iónico.","Ecocardiograma funcional para distinguir hipovolemia, disfunción ventricular, vasoplejía y HPPN asociada."])
+    +'<div class="dg">'+dr("Adrenalina","0,05–0,3 mcg/kg/min","Conviene si hay disfunción miocárdica o extremidades frías. Puede subir lactato y glucemia.","adrenalina","ACCM 2017")+dr("Noradrenalina",p.eg>35?"inicio 0,2–0,5 mcg/kg/min":"0,05–1 mcg/kg/min","Conviene si predomina la vasodilatación. Inicio 0,2–0,5 en EG > 35 semanas (NeoFax 2026).","noradrenalina","NeoFax")+dr("Dobutamina","5–15 mcg/kg/min","Asociada, si hay disfunción con presión conservada.","dobutamina","NeoFax")+dr("Vasopresina","inicio 0,001–0,002, máx. 0,02 U/kg/min","Shock vasodilatado refractario.","vasopresina","NeoFax")+dr("Hidrocortisona","con Endocrinología o protocolo local","No de rutina si se estabiliza con volumen y vasoactivos.","","SSC 2026")+"</div>"
+    +pill("warn","<b>Las guías no coinciden:</b> la campaña Surviving Sepsis 2026 no encontró evidencia para preferir adrenalina o noradrenalina como primera opción. El algoritmo ACCM 2017 empezaba con dopamina &lt; 10 mcg/kg/min.")
+    +`<div class="lks">${go("bAtb","Antibióticos")}${go("bNeo","Riesgo de sepsis (Kaiser)")}${go("bEcg","TA y eco funcional")}</div>`
+    +'<p class="hint">Fuentes: Surviving Sepsis Campaign, Children 2026 (Intensive Care Med 2026; es pediátrica, no específica de prematuros); Wynn y Wong, Clin Perinatol 2010 (bolo en el prematuro); ACCM 2017 y NeoFax 2026 para las dosis.</p>',
+  duc:()=>li(["Confirmar por eco que sea hemodinámicamente significativo: tamaño, dirección del flujo, relación AI/Ao y flujo diastólico sistémico.","Presión diastólica baja con pulsos saltones sugiere robo ductal: buscar compromiso renal, intestinal y cerebral.","No perseguir la presión con vasoconstrictores: subir la resistencia sistémica puede aumentar el paso de sangre al pulmón.","Evitar lo que baja la resistencia pulmonar sin necesidad: hiperoxia e hiperventilación. Sostener una PEEP adecuada.","Evitar el exceso de volumen.","<b>Antes de cerrarlo, descartar cardiopatía ductus dependiente</b> y flujo de derecha a izquierda."])
+    +`<div class="lks">${go("bDuc","Cierre farmacológico")}${go("bEcg","Qp:Qs y presión pulmonar")}${go("bBal","Balance")}</div>`
+    +(p.eg>0&&p.eg<37?"":pill("warn","En el RN de término, un ductus persistente obliga a pensar en HPPN o cardiopatía estructural."))
+    +'<p class="hint">Orientación fisiológica general: no resume una guía en particular. La decisión de cerrar el ductus es individual y las guías difieren.</p>',
+  pos:()=>pill("info","<b>Bajo gasto posoperatorio:</b> suele aparecer entre las 6 y 18 h de la salida de bomba. Buscar taquicardia, oliguria, frialdad, lactato en ascenso y diferencia arteriovenosa amplia.")
+    +li(["Descartar primero lo reparable: lesión residual, taponamiento, arritmia (JET, pérdida de sincronía AV), hipertensión pulmonar, sangrado y neumotórax.","Optimizar precarga con volúmenes chicos, temperatura, sedación, hemoglobina y calcio iónico.","Ecocardiograma precoz si no evoluciona como se espera.","Sin respuesta: hablar temprano con el equipo quirúrgico y de ECMO."])
+    +'<div class="dg">'+dr("Milrinona","0,25–0,75 mcg/kg/min","De elección para prevenir el bajo gasto en pacientes de riesgo. Ajustar en insuficiencia renal.","milrinona","Clase I")+dr("Calcio","según calcio iónico","Puede mejorar el gasto sin taquicardia.","","Clase IIa")+dr("Adrenalina","0,05–0,3 mcg/kg/min","Disfunción con hipotensión. Usar la menor dosis eficaz.","adrenalina","")+dr("Vasopresina","inicio 0,0003 U/kg/min (0,00008–0,0012)","Vasoplejía. Tiene menos efecto cronotrópico que las catecolaminas.","vasopresina","NeoFax")+"</div>"
+    +`<div class="lks">${go("bEcg","VIS y arritmias posoperatorias")}${go("bEle","Calcio")}${go("bBal","Balance")}</div>`
+    +'<p class="hint">Fuentes: Acute Cardiac Care for Neonatal Heart Disease (Pediatrics 2022;150 Supl. 2) para milrinona y calcio; Wernovsky y col., Circulation 1995, para el momento del bajo gasto; NeoFax 2026 para las dosis.</p>'};
+  document.querySelectorAll("#hEsc button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===esc));
+  $("rEsc").innerHTML=(w>0?"":pill("warn","Cargá el peso en la barra del paciente para ver volúmenes y dosis totales."))+E[esc]();
+  const P=window.parent;
+  $("rEsc").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{try{P.document.getElementById(b.dataset.go).click()}catch(e){}});
+  $("rEsc").querySelectorAll("[data-inf]").forEach(b=>b.onclick=()=>{try{P.document.getElementById("bInf").click();const w=P.document.getElementById("vInf").contentWindow,s=w.document.getElementById("drugSel");w.show("calcular");s.value=b.dataset.inf;s.dispatchEvent(new w.Event("change",{bubbles:true}))}catch(e){}})}
+document.querySelectorAll("#hEsc button").forEach(b=>b.onclick=()=>{esc=b.dataset.v;try{localStorage.setItem("hemo_esc",esc)}catch(e){}escenario()});
+["hPAS","hPAD","hPAM","hLac","hDiu"].forEach(i=>$(i).addEventListener("input",estado));
+function todo(){estado();escenario()}todo();
+window.addEventListener("message",e=>{if(e.data&&e.data.type==="pac")setTimeout(todo,80)});
+window.addEventListener("storage",todo);
+document.addEventListener("visibilitychange",todo);window.addEventListener("focus",todo);
+</script>
+<script src="paciente.js?v=v163"></script>
+</body>
+</html>

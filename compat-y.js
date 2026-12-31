@@ -12,5 +12,34 @@
   // r = resultado (el más conservador); alt = el otro valor si la tabla se contradice
   function par(a,b){let i=ix[a],j=ix[b];if(i==null||j==null||i===j)return null;if(i<j)[i,j]=[j,i];
     const r=f[i-1][j],v=D[i+"-"+j];return {r,alt:v?(v[0]===r?v[1]:v[0]):null}}
-  window.COMPAT={n,T,par,dif};
+  /* Nutrición parenteral y lípidos. Fuentes: G = Gostyńska A y col., Pharmaceutics 2024;16:264 (revisión de estudios con NP neonatal y pediátrica);
+     H = CHEO Neonatal Drug Therapy Manual, SMOFlipid 20 % (solo lípidos). «V» = compatible con algunas mezclas y no con otras, o estudios que se contradicen.
+     Los resultados valen para la mezcla y la concentración estudiadas: no se pueden trasladar a otra NP. Lo que no figura, no tiene datos. */
+  const NP2="NP sin lípidos (2 en 1)",NP3="NP con lípidos (3 en 1)",LIP="Lípidos solos";
+  const G={
+    [NP2]:{I:["Aciclovir","Amiodarona","Fenobarbital","Rifampicina"],V:["Alprostadil","Aminofilina","Ampicilina","Furosemida","Heparina","Sildenafil"],
+      C:["Amikacina","Ampicilina-sulbactam","Gluconato de calcio","Cefotaxima","Ceftazidima","Clindamicina","Dexametasona","Dexmedetomidina","Dobutamina","Dopamina","Enalaprilato","Adrenalina","Fentanilo","Fluconazol","Gentamicina","Hidrocortisona","Metoclopramida","Metronidazol","Midazolam","Milrinona","Morfina","Ranitidina","Rocuronio","Vancomicina","Vasopresina","Zidovudina"]},
+    [NP3]:{I:["Ampicilina"],V:["Ceftazidima","Fluconazol","Furosemida","Metronidazol","Paracetamol"],C:["Cefotaxima","Clindamicina","Dexametasona","Dopamina","Fentanilo","Hidrocortisona","Morfina","Vancomicina"]},
+    [LIP]:{I:[],V:["Alprostadil","Gentamicina","Rocuronio"],C:["Ampicilina","Ampicilina-sulbactam","Dexmedetomidina","Furosemida","Heparina","Milrinona","Sildenafil"]}};
+  const H=["Paracetamol","Cefotaxima","Dobutamina","Dopamina","Adrenalina","Fentanilo","Insulina regular","Meropenem","Metronidazol","Midazolam","Morfina","Noradrenalina","Piperacilina-tazobactam"];
+  const esp=[NP2,NP3,LIP];
+  function parNP(d,e){for(const k of ["I","V","C"])if(G[e][k].includes(d))return {r:k,alt:null,np:"Gostyńska 2024"};
+    if(e===LIP&&H.includes(d))return {r:"C",alt:null,np:"CHEO"};return {r:"N",alt:null,np:""}}
+  function par2(a,b){const x=esp.includes(a),y=esp.includes(b);if(a===b)return null;if(x&&y)return {r:"N",alt:null,np:""};
+    if(x)return ix[b]==null?null:parNP(b,a);if(y)return ix[a]==null?null:parNP(a,b);return par(a,b)}
+  // nombre escrito en una infusión activa → fármaco de la tabla
+  const nor=t=>String(t).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  function de(nom){const t=nor(nom);return n.filter(x=>{const k=nor(x);return t===k||t.startsWith(k+" ")||(t===nor(x.split(" ")[0])&&n.filter(z=>nor(z.split(" ")[0])===t).length===1)}).sort((p,q)=>q.length-p.length)[0]||null}
+  // pares entre las infusiones activas del paciente
+  function activas(l){const ds=[],faltan=[];(l||[]).forEach(x=>{const d=de(x.n);if(d){if(!ds.includes(d))ds.push(d)}else faltan.push(x.n)});
+    const P=[];ds.forEach((a,i)=>ds.slice(i+1).forEach(b=>P.push({a,b,r:par(a,b).r})));return {ds,faltan,P}}
+  const HE=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  function aviso(l){const {P,faltan}=activas(l),g=k=>P.filter(p=>p.r===k).map(p=>p.a+" + "+p.b);
+    const I=g("I"),V=g("V").concat(g("U")),N=g("N"),o=[];
+    if(I.length)o.push(["I","No pasar por la misma vía: "+I.join("; ")+"."]);
+    if(V.length)o.push(["V","Compatibilidad variable o incierta: "+V.join("; ")+"."]);
+    if(N.length)o.push(["N","Sin datos entre sí: "+N.join("; ")+"."]);
+    if(faltan.length&&(P.length||l.length>1))o.push(["N","No están en la tabla: "+HE(faltan.join(", "))+"."]);
+    return o}
+  window.COMPAT={n,T,par:par2,dif,esp,de,activas,aviso};
 })();
