@@ -82,7 +82,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--l
 .fld.off{display:none}
 @media (prefers-color-scheme: dark){.seg button{background:#2c2640;color:#c9b6ff}.seg button[aria-pressed=true]{background:#c9b6ff;color:#17141f}.mdesc{background:#28223a}}
 </style>
-<link rel="stylesheet" href="tema.css?v=v161">
+<link rel="stylesheet" href="tema.css?v=v162">
 </head>
 <body>
 <header>
@@ -280,7 +280,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--l
       <li><b>Cafeína</b> antes de extubar en menores de 32 semanas. Extubar a <b>CPAP</b> con presión algo mayor (7–9 cmH₂O) o a <b>NIPPV</b>, que reduce la reintubación.</li>
       <li>Si falla la extubación por SDR evolutivo o DBP, valorar corticoides posnatales según el protocolo de la unidad.</li>
     </ul>
-    <p class="note">Basado en: European Consensus Guidelines on the Management of RDS, actualización 2022 (Sweet DG y col., Neonatology 2023); Klingenberg C y col., guía práctica de volumen garantizado (J Perinatol 2011) y revisión Cochrane de ventilación con volumen objetivo (2017); Keszler M y col. sobre VT en menores de 800 g (Arch Dis Child 2009); guías de ventilación con volumen objetivo del NHS. Rangos orientativos: ajustar al protocolo de la unidad.</p>
+    <p class="note">Basado en: European Consensus Guidelines on the Management of RDS 2025 (Sweet DG y col., Neonatology 2026) para surfactante y actualización 2022 (Neonatology 2023) para el resto; Klingenberg C y col., guía práctica de volumen garantizado (J Perinatol 2011) y revisión Cochrane de ventilación con volumen objetivo (2017); Keszler M y col. sobre VT en menores de 800 g (Arch Dis Child 2009); guías de ventilación con volumen objetivo del NHS. Rangos orientativos: ajustar al protocolo de la unidad.</p>
   </div>
 
   <div class="card" id="dartCard">
@@ -411,7 +411,7 @@ function sugerir(s,map,te,oi,osi){
   }
   // oxigenación
   if(s.fio2!=null){
-    if(k==='cpap'&&s.fio2>30&&(s.peep||0)>=6)out.push(card('warn',`FiO₂ ${s.fio2}% con CPAP ${fx(s.peep,0)}`,'Si hay SDR, la guía europea 2022 indica surfactante con FiO₂ &gt; 0,30 y CPAP ≥ 6 cmH₂O (umbral más bajo en los muy inmaduros).'));
+    if(k==='cpap'&&s.fio2>=30&&(s.peep||0)>=6)out.push(card('warn',`FiO₂ ${s.fio2}% con CPAP ${fx(s.peep,0)}`,'Si hay SDR que empeora, la guía europea 2025 sugiere surfactante con FiO₂ ≥ 0,30 y CPAP ≥ 6 cmH₂O (MAP ≥ 6 en soporte no invasivo), o antes si la ecografía pulmonar indica déficit. En &lt; 28 semanas con signos tempranos de SDR, considerar profilaxis selectiva en la primera hora. Si respira espontáneamente, preferir catéter fino (LISA). Poractant: 200 mg/kg de inicio.'));
     else if(s.fio2>40&&inv)out.push(card('warn',`FiO₂ ${s.fio2}%`,`Volumen pulmonar probablemente bajo: subí la PEEP de a 1 cmH₂O${s.peep?` (a ${fx(s.peep+1,0)})`:''} y controlá la Rx (8–9 costillas). Si hay SDR, considerá surfactante. Con PIP alta o IO ≥ 15, considerá VAFO.`));
     else if(s.fio2<=25&&inv&&map!=null&&map<=8)out.push(card('ok','Cerca de extubar',`FiO₂ ≤ 25 % y MAP ${fx(map,1)}: revisá la Guía (criterios de extubación, cafeína, CPAP/NIPPV post-extubación).`));
   }
@@ -520,6 +520,6 @@ function applySim(){let q=new URLSearchParams(location.search).get('sim');if(q){
 setTimeout(applySim,300);
 try{const h=location.hash.slice(1);const t=(h==='calc'||h==='guia')?h:localStorage.getItem('vent_tab');if(t&&t!=='calc'&&t!=='sim')document.querySelector(`nav button[data-tab="${t}"]`).click()}catch(e){}
 </script>
-<script src="paciente.js?v=v161"></script>
+<script src="paciente.js?v=v162"></script>
 </body>
 </html>
