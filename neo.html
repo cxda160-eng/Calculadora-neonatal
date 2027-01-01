@@ -76,13 +76,13 @@ tr.sel td{background:var(--accent-soft);font-weight:700}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:.88rem}
 footer{font-size:.75rem;color:var(--muted);text-align:center}
 </style>
-<link rel="stylesheet" href="tema.css?v=v163">
+<link rel="stylesheet" href="tema.css?v=v164">
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Neonatología clínica</h1>
-    <p>Reanimación, bilirrubina, transfusiones, sepsis precoz y NEC, puntajes de dificultad respiratoria y gravedad, y seguimiento del prematuro (ROP, eco cerebral, vacunas, TSH, pesquisas). El peso y la EG se toman de la barra de paciente.</p>
+    <p>Reanimación, bilirrubina, transfusiones, sepsis precoz y NEC, Apgar, puntajes de dificultad respiratoria y gravedad, glucemia según las horas de vida y seguimiento del prematuro (ROP, eco cerebral, vacunas, TSH, pesquisas). El peso y la EG se toman de la barra de paciente.</p>
   </header>
 
   <div class="card">
@@ -105,6 +105,7 @@ footer{font-size:.75rem;color:var(--muted);text-align:center}
     <button type="button" data-v="sc" aria-pressed="false">Puntajes</button>
     <button type="button" data-v="seg" aria-pressed="false">Seguimiento</button>
     <button type="button" data-v="exp" aria-pressed="false">RN expuesto</button>
+    <button type="button" data-v="glu" aria-pressed="false">Glucemia</button>
   </div>
 
 
@@ -149,6 +150,19 @@ footer{font-size:.75rem;color:var(--muted);text-align:center}
   <!-- ===================== PUNTAJES ===================== -->
   <div class="mod" id="m-sc" hidden>
     <section class="card">
+      <h2>Apgar</h2>
+      <div class="modsel" id="apgMin" role="group" aria-label="Minuto de vida" style="position:static;margin:0 0 10px"><button type="button" data-m="1" aria-pressed="true">1 min</button><button type="button" data-m="5" aria-pressed="false">5 min</button><button type="button" data-m="10" aria-pressed="false">10 min</button><button type="button" data-m="15" aria-pressed="false">15 min</button><button type="button" data-m="20" aria-pressed="false">20 min</button></div>
+      <div class="grid" style="grid-template-columns:1fr"><label class="sc">Frecuencia cardíaca<select data-apg><option value="0">0 · ausente</option><option value="1">1 · menos de 100 lpm</option><option value="2">2 · 100 lpm o más</option></select></label>
+<label class="sc">Esfuerzo respiratorio<select data-apg><option value="0">0 · ausente</option><option value="1">1 · débil, irregular o lento</option><option value="2">2 · bueno, llanto fuerte</option></select></label>
+<label class="sc">Tono muscular<select data-apg><option value="0">0 · flácido</option><option value="1">1 · alguna flexión de miembros</option><option value="2">2 · movimientos activos</option></select></label>
+<label class="sc">Irritabilidad refleja<select data-apg><option value="0">0 · sin respuesta</option><option value="1">1 · mueca</option><option value="2">2 · llanto, tos o estornudo</option></select></label>
+<label class="sc">Color<select data-apg><option value="0">0 · cianosis o palidez generalizada</option><option value="1">1 · cuerpo rosado, extremidades cianóticas</option><option value="2">2 · completamente rosado</option></select></label>
+</div>
+      <div class="res" id="rApg"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px"><button type="button" id="apgClr" style="font:inherit;font-size:.82rem;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:8px 12px;cursor:pointer">Reiniciar Apgar</button></div>
+      <p class="hint">Elegí el minuto y marcá los 5 signos; cada minuto guarda su puntaje. 7–10 tranquilizador · 4–6 moderadamente anormal · 0–3 bajo. Si a los 5 min es menor de 7, seguir puntuando cada 5 min hasta los 20 min. No se usa para decidir el inicio de la reanimación y por sí solo no predice el pronóstico neurológico. En el prematuro, tono, irritabilidad y color dependen de la madurez. Fuente: AAP Committee on Fetus and Newborn y ACOG. The Apgar Score. Pediatrics 2015;136:819–22.</p>
+    </section>
+    <section class="card">
       <h2>Silverman-Andersen</h2>
       <div class="grid" style="grid-template-columns:1fr"><label class="sc">Movimientos tórax-abdomen<select data-sc="sil"><option value="0">0 · rítmicos y regulares</option><option value="1">1 · tórax inmóvil, abdomen se mueve</option><option value="2">2 · disociación (balanceo)</option></select></label>
 <label class="sc">Tiraje intercostal<select data-sc="sil"><option value="0">0 · no</option><option value="1">1 · apenas visible</option><option value="2">2 · marcado</option></select></label>
@@ -185,6 +199,28 @@ footer{font-size:.75rem;color:var(--muted);text-align:center}
 </div>
       <div class="res" id="rSnp"></div>
       <p class="hint">Richardson DK y col. J Pediatr 2001;138:92–100. Rango 0–162. Mayor puntaje, mayor riesgo de muerte; sirve para comparar gravedad entre pacientes y unidades, no para decidir conductas individuales. La mortalidad asociada a cada valor depende de la población: no se muestra un porcentaje.</p>
+    </section>
+  </div>
+
+  <!-- ===================== GLUCEMIA SEGÚN HORAS DE VIDA ===================== -->
+  <div class="mod" id="m-glu" hidden>
+    <section class="card">
+      <h2>Glucemia según las horas de vida</h2>
+      <p class="hint" style="margin-top:-4px">Usa las horas de vida, la EG y el peso de la barra del paciente. Para el RN de 34 semanas o más.</p>
+      <div class="grid">
+        <label for="gGlu">Glucemia <span class="u">mg/dL</span><input id="gGlu" inputmode="decimal" autocomplete="off" placeholder="38"></label>
+        <label for="gSin">Signos de hipoglucemia<select id="gSin"><option value="no">No, asintomático</option><option value="si">Sí (temblores, hipotonía, apneas, convulsiones…)</option></select></label>
+        <label for="gCtl">Control<select id="gCtl"><option value="pri">Primer control</option><option value="rep">Control después de alimentar o dar gel</option></select></label>
+        <label for="gRie">Factor de riesgo<select id="gRie"><option value="si">Sí: 34–36 sem, PEG, GEG o hijo de madre diabética</option><option value="no">No: control por indicación clínica</option></select></label>
+      </div>
+      <div class="res" id="rGlu"></div>
+      <div class="tablewrap" style="margin-top:10px"><table id="tGlu"><thead><tr><th>Horas de vida</th><th class="n">Tratar si (AAP)</th><th class="n">Zona gris (AAP)</th><th class="n">Objetivo (PES)</th></tr></thead><tbody>
+        <tr data-r="0"><td>0–4 h</td><td class="n">&lt; 25</td><td class="n">25–40</td><td class="n">&gt; 50</td></tr>
+        <tr data-r="1"><td>4–24 h</td><td class="n">&lt; 35</td><td class="n">35–45</td><td class="n">&gt; 50</td></tr>
+        <tr data-r="2"><td>24–48 h</td><td class="n">&lt; 45</td><td class="n">—</td><td class="n">&gt; 50</td></tr>
+        <tr data-r="3"><td>&gt; 48 h</td><td class="n">&lt; 45</td><td class="n">—</td><td class="n">&gt; 60</td></tr>
+      </tbody></table></div>
+      <p class="hint">Valores en mg/dL. Con signos de hipoglucemia y glucemia &lt; 40 mg/dL: glucosa EV a cualquier edad. La AAP apunta a ≥ 45 mg/dL antes de cada toma; la PES usa objetivos más altos, sobre todo después de las 48 h, para no pasar por alto una hipoglucemia persistente. Confirmá en laboratorio los valores bajos de la tira reactiva sin demorar el tratamiento. Fuentes: Adamkin DH y Committee on Fetus and Newborn (AAP). Pediatrics 2011;127:575–9 · Thornton PS y col. (PES). J Pediatr 2015;167:238–45 · gel de dextrosa 40 %: Harris DL y col. Lancet 2013;382:2077–83.</p>
     </section>
   </div>
 
@@ -495,9 +531,9 @@ const pill = (cls, t) => `<div class="pill ${cls}"><span>${t}</span></div>`;
 const empty = t => `<div class="empty">${t}</div>`;
 
 let modo = 'rcp';
-try { const m = localStorage.getItem('neo_mod'); if (['rcp','bili','tx','sep','sc','seg','exp'].includes(m)) modo = m; } catch (e) {}
+try { const m = localStorage.getItem('neo_mod'); if (['rcp','bili','tx','sep','sc','seg','exp','glu'].includes(m)) modo = m; } catch (e) {}
 function setModo(m){ modo = m; document.querySelectorAll('#modo button,#modo2 button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m));
-  ['rcp','bili','tx','sep','sc','seg','exp'].forEach(k => $('m-' + k).hidden = k !== m); try { localStorage.setItem('neo_mod', m); } catch (e) {} }
+  ['rcp','bili','tx','sep','sc','seg','exp','glu'].forEach(k => $('m-' + k).hidden = k !== m); try { localStorage.setItem('neo_mod', m); } catch (e) {} }
 document.querySelectorAll('#modo button,#modo2 button').forEach(b => b.onclick = () => setModo(b.dataset.v));
 setModo(modo);
 document.querySelectorAll('#m-exp select').forEach(x => x.addEventListener('change', () => calc()));
@@ -562,6 +598,8 @@ function expuesto(w, eg, hs){
    $('rVih').innerHTML = h;}
 }
 
+let APG={},apgM=1;try{APG=JSON.parse(localStorage.getItem('apgar')||'{}')||{}}catch(e){}
+function apgLoad(){const s=APG[apgM]||[0,0,0,0,0];document.querySelectorAll('[data-apg]').forEach((x,i)=>x.value=String(s[i]||0));document.querySelectorAll('#apgMin button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===apgM))}
 function calc(){
   const w = vg('nPeso'), eg = v('nEG'), hs = v('nHoras');
   const pma = isFinite(eg) ? eg + (isFinite(hs) ? hs / 24 / 7 : 0) : NaN;
@@ -639,6 +677,49 @@ function calc(){
   {const t=sc('sil');$('rSil').innerHTML='<div class="tiles">'+tile('Silverman-Andersen',`${t}<small>/10</small>`,t===0?'sin dificultad':t<=3?'dificultad leve':t<=6?'dificultad moderada':'dificultad grave',t>=7?'red':'main')+'</div>';}
   {const t=sc('dow');$('rDow').innerHTML='<div class="tiles">'+tile('Downes',`${t}<small>/10</small>`,t<4?'leve':t<=7?'moderada':'grave: insuficiencia respiratoria inminente',t>7?'red':'main')+'</div>';}
   {const t=sc('snp');$('rSnp').innerHTML='<div class="tiles">'+tile('SNAPPE-II',`${t}`,t<20?'gravedad baja':t<40?'gravedad intermedia':'gravedad alta',t>=40?'red':'main')+'</div>';}
+
+
+  /* ---- Apgar ---- */
+  {if(!APG[apgM])$('rApg').innerHTML=empty(`Marcá los 5 signos del minuto ${apgM}.`);
+  else{const s=APG[apgM];
+   const t=s.reduce((a,b)=>a+b,0),cls=t>=7?'main':t>=4?'':'red',txt=t>=7?'tranquilizador':t>=4?'moderadamente anormal':'bajo';
+   const mins=[1,5,10,15,20].filter(m=>APG[m]);
+   let h='<div class="tiles">'+tile(`Apgar a los ${apgM} min`,`${t}<small>/10</small>`,txt,cls)+'</div>';
+   if(mins.length>1||mins[0]!==apgM)h+=`<div class="tablewrap"><table><thead><tr><th>Minuto</th>${mins.map(m=>`<th class="n">${m}′</th>`).join('')}</tr></thead><tbody><tr><td>Apgar</td>${mins.map(m=>`<td class="n">${APG[m].reduce((a,b)=>a+b,0)}</td>`).join('')}</tr></tbody></table></div>`;
+   const a5=APG[5]?APG[5].reduce((a,b)=>a+b,0):NaN;
+   if(isFinite(a5)&&a5<7){const next=[10,15,20].find(m=>!APG[m]);h+=pill('warn',`Apgar a los 5 min menor de 7: seguir puntuando cada 5 min hasta los 20 min${next?` (falta el de ${next} min)`:''}. Registrá también las maniobras de reanimación.`);}
+   if(apgM>=10&&t<5)h+=pill('crit','Apgar menor de 5 después de los 10 min: evaluá criterios de encefalopatía y de hipotermia terapéutica (pestaña EHI).');
+   $('rApg').innerHTML=h;}}
+
+  /* ---- Glucemia según las horas de vida ---- */
+  {const g=v('gGlu'),sin=$('gSin').value==='si',rep=$('gCtl').value==='rep',rie=$('gRie').value==='si';
+   const r=!isFinite(hs)?-1:hs<4?0:hs<24?1:hs<48?2:3;
+   document.querySelectorAll('#tGlu tbody tr').forEach(x=>x.classList.toggle('sel',+x.dataset.r===r));
+   const bolo=w>0?`<b>${f(2*w,1)} mL</b> de Dx 10 % (2 mL/kg, 200 mg/kg) EV en 5–10 min`:'Dx 10 % 2 mL/kg (200 mg/kg) EV en 5–10 min';
+   const ev=`<b>Glucosa EV:</b> ${bolo} y luego infusión a 5–8 mg/kg/min (pestaña Electrolitos → Glucosa). Control a los 30–60 min.`;
+   const gel=`gel de dextrosa 40 % ${w>0?`<b>${f(0.5*w,1)} mL</b> (0,5 mL/kg, 200 mg/kg)`:'0,5 mL/kg (200 mg/kg)'} en la mucosa yugal, si el protocolo de la unidad lo incluye`;
+   let h='';
+   if(!isFinite(hs))h=empty('Cargá las horas de vida (o la hora de nacimiento en la barra del paciente).');
+   else if(!isFinite(g))h=empty('Cargá la glucemia.');
+   else{
+     const pes=hs<48?50:60, lo=r===0?25:r===1?35:45, hi=r===0?40:r===1?45:45;
+     h='<div class="tiles">'+tile('Glucemia',`${f(g,0)}<small>mg/dL</small>`,`${f(hs,0)} h de vida`,'main')+tile('Tratar si (AAP)',`&lt; ${lo}`,r<2?`zona gris ${lo}–${hi}`:'desde las 24 h')+tile('Objetivo (PES)',`&gt; ${pes}`,hs<48?'primeras 48 h':'después de las 48 h')+'</div>';
+     if(isFinite(eg)&&eg<34)h+=pill('warn','Menos de 34 semanas: el algoritmo de la AAP no aplica. En general se indica glucosa EV desde el ingreso; seguí el protocolo de la unidad.');
+     if(sin&&g<40)h+=pill('crit','<b>Hipoglucemia sintomática.</b> '+ev);
+     else if(sin)h+=pill('warn','Con signos y glucemia ≥ 40 mg/dL: confirmá en laboratorio y buscá otra causa (sepsis, hipotermia, hipocalcemia, EHI). Repetí el control.');
+     else if(r<2){
+       if(g<lo)h+=rep?pill('crit','<b>Sigue por debajo de '+lo+' mg/dL después de alimentar.</b> '+ev):pill('warn',`<b>Menor de ${lo} mg/dL.</b> Alimentar (pecho o fórmula); ${gel}. Repetir la glucemia en 1 h.`);
+       else if(g<hi)h+=rep?pill('warn',`<b>Zona gris (${lo}–${hi} mg/dL) en el control.</b> Volver a alimentar o pasar a glucosa EV según la evolución. Repetir antes de la próxima toma.`):pill('info',`<b>Zona gris (${lo}–${hi} mg/dL).</b> Alimentar y repetir antes de la próxima toma.`);
+       else h+=pill('ok',`≥ ${hi} mg/dL: seguir con alimentación cada 2–3 h y control antes de las tomas${rie?' hasta completar las 24 h (34–36 sem y PEG) o 12 h (HMD y GEG)':''}.`);
+       if(g<pes&&g>=hi)h+=pill('info',`Por debajo del objetivo de la PES (&gt; ${pes} mg/dL): si los valores bajos se repiten, evaluá hipoglucemia persistente.`);
+     }else{
+       if(g<45)h+=pill('crit','<b>Menor de 45 mg/dL después de las 24 h.</b> No es transicional: tratar (alimentación y, si no alcanza, glucosa EV) y evaluar hipoglucemia persistente (hiperinsulinismo, déficit hormonal). Seguir controles antes de cada toma.');
+       else if(g<pes)h+=pill('warn',`Por debajo del objetivo de la PES (&gt; ${pes} mg/dL${hs>=48?' después de las 48 h':''}). Antes del alta, el RN de riesgo debe sostener la glucemia con su esquema de alimentación; si no lo logra, estudiar hipoglucemia persistente.`);
+       else h+=pill('ok',`En objetivo (&gt; ${pes} mg/dL).`);
+     }
+     if(!rie&&!sin)h+=pill('info','Sin factores de riesgo ni síntomas, la AAP no indica pesquisa de rutina en el RN de término sano.');
+   }
+   $('rGlu').innerHTML=h;}
 
   /* ---- Seguimiento ---- */
   const dvS=isFinite(hs)?hs/24:NaN, gN=w>0?w*1000:NaN;
@@ -771,10 +852,15 @@ $('tNice').querySelector('tbody').innerHTML = Array.from({length: 15}, (_, i) =>
 $('tSop').addEventListener('change', calc); document.querySelectorAll('#tOtras input').forEach(x => x.addEventListener('change', calc));
 ['kInc','kGbs','kAtb','kCli','necE','ropRf'].forEach(id => $(id).addEventListener('change', calc));
 document.querySelectorAll('[data-sc]').forEach(x => x.addEventListener('change', calc));
+document.querySelectorAll('[data-apg]').forEach(x => x.addEventListener('change', () => { APG[apgM] = [...document.querySelectorAll('[data-apg]')].map(y => +y.value); try { localStorage.setItem('apgar', JSON.stringify(APG)); } catch (e) {} calc(); }));
+document.querySelectorAll('#apgMin button').forEach(b => b.onclick = () => { apgM = +b.dataset.m; apgLoad(); calc(); });
+$('apgClr').onclick = () => { APG = {}; apgM = 1; try { localStorage.removeItem('apgar'); } catch (e) {} apgLoad(); calc(); };
+$('gGlu').addEventListener('input', calc); ['gSin','gCtl','gRie'].forEach(id => $(id).addEventListener('change', calc));
+{const k=Object.keys(APG).map(Number).filter(m=>[1,5,10,15,20].includes(m));if(k.length)apgM=Math.max(...k);} apgLoad();
 ['rk1','rk2','rk3','rk4'].forEach(id => $(id).addEventListener('change', calc));
 calc();
 window.customSummary = null;
 </script>
-<script src="paciente.js?v=v163"></script>
+<script src="paciente.js?v=v164"></script>
 </body>
 </html>

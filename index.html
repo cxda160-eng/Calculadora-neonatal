@@ -102,6 +102,12 @@ body.fsx .views{position:fixed;inset:0;z-index:9999}
 .mas .go i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 .mas .st{width:42px;height:48px;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .mas .st[aria-pressed="true"]{color:#d99a12}
+.her input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.her .tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.her .tl{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:14px;padding:11px 12px;min-height:70px;font:inherit;cursor:pointer;border-left:4px solid var(--c)}
+.her .tl b{font-size:.92rem;line-height:1.2}.her .tl small{font-size:.76rem;color:var(--muted);line-height:1.25;overflow-wrap:break-word}
+.her .tl:active{background:var(--soft)}.her .nr{font-size:.85rem;color:var(--muted);margin:8px 2px}
+@media (min-width:700px){.her .tg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mas-f{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:6px;font-size:.8rem;color:var(--muted)}
 .mas-f button{font:inherit;font-weight:700;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
 .chiprow{display:flex;gap:6px;max-width:1100px;width:100%;margin:0 auto}
@@ -169,7 +175,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
 .bar{background:var(--bar);border-bottom-color:transparent}
 .seg button[aria-selected="true"]{box-shadow:0 2px 8px -3px var(--c)}
 </style>
-<link rel="stylesheet" href="tema.css?v=v163">
+<link rel="stylesheet" href="tema.css?v=v164">
 </head>
 <body>
 
@@ -177,6 +183,7 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
   <div class="nh-r">
     <h1 id="nhT">Infusiones</h1>
     <div class="nh-b">
+      <button type="button" class="ib" id="nhHer" aria-label="Todas las herramientas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button>
       <button type="button" class="ib" id="nhBus" aria-label="Buscar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
       <button type="button" class="ib" id="nhCopy" aria-label="Copiar resumen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button>
     </div>
@@ -308,9 +315,17 @@ body{background:linear-gradient(180deg,var(--glow) 0,transparent 320px) no-repea
     <button type="button" class="add" id="legOk" style="width:100%;margin-top:10px;border:0;background:var(--accent,#2b7a8c);color:#fff;border-radius:14px;font:inherit;font-weight:700;min-height:50px">Entendido, soy profesional de la salud</button>
   </div>
 </div>
+<div class="mas" id="herr" hidden role="dialog" aria-label="Herramientas">
+  <div class="mas-in her">
+    <div class="mas-h"><h2>Elegí una herramienta</h2><button type="button" class="ib" id="herX" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <input id="herQ" type="search" placeholder="Filtrar: sodio, Apgar, QTc, catéter…" autocomplete="off" aria-label="Filtrar herramientas">
+    <div id="herG"></div>
+  </div>
+</div>
 <div class="mas" id="mas" hidden role="dialog" aria-label="Todas las pestañas">
   <div class="mas-in">
     <div class="mas-h"><h2>Todas las pestañas</h2><button type="button" class="ib" id="masX" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <button type="button" class="add" id="masHer" style="width:100%;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:14px;font:inherit;font-weight:700;min-height:50px;cursor:pointer">▦ Ver todas las herramientas, una por una</button>
     <p class="mas-p">Tocá la estrella para fijar hasta 4 pestañas en la barra de abajo.</p>
     <div id="masG"></div>
     <button type="button" class="add" id="resAll" style="margin-top:8px;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:14px;font:inherit;font-weight:700;min-height:50px;cursor:pointer">📋 Resumen completo del paciente</button>
@@ -485,7 +500,7 @@ for(const k in TABS)document.getElementById(TABS[k][1]).addEventListener("click"
 /* ---- Varios pacientes (camas) ---- */
 (function(){
   const $=id=>document.getElementById(id);
-  const PK=/^(pac|vafo|vent|balance|balLog|ehi_.*|wat1Log|finneganLog|crec_sex|crec_hist|bili_pre|xa_lo|atb_ren|np_presc|nbs|php|en_cap|frm_.*|nut_mod|par_tipo|np_pk|np_modo|np_sub|neo_mod|infAct|hojaNota|hojaNut|hojaBal)$/;
+  const PK=/^(pac|vafo|vent|balance|balLog|ehi_.*|wat1Log|finneganLog|crec_sex|crec_hist|bili_pre|apgar|xa_lo|atb_ren|np_presc|nbs|php|en_cap|frm_.*|nut_mod|par_tipo|np_pk|np_modo|np_sub|neo_mod|infAct|hojaNota|hojaNut|hojaBal)$/;
   const get=()=>{try{return JSON.parse(localStorage.getItem("camas")||"null")}catch(e){return null}};
   const put=c=>{try{localStorage.setItem("camas",JSON.stringify(c))}catch(e){toast("No hay espacio para guardar más pacientes")}};
   let C=get();
@@ -620,7 +635,7 @@ for(const k in TABS)document.getElementById(TABS[k][1]).addEventListener("click"
   const $=id=>document.getElementById(id);
   const norm=t=>String(t||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[«»"“”]/g,"").replace(/\s+/g," ").trim();
   // sinónimos y siglas de guardia → texto que existe en la app
-  const SYN={hppn:"hemodinamia",htpp:"hemodinamia",shock:"hemodinamia","bajo gasto":"hemodinamia",sifilis:"sifilis",vdrl:"sifilis",chagas:"chagas",vih:"vih",azt:"vih",hbsag:"hepatitis b",lumen:"organizador de vias",vias:"organizador de vias",picc:"organizador de vias","en y":"compatibilidad","y":"compatibilidad",incompatibilidad:"compatibilidad",incompatible:"compatibilidad",vancocinemia:"vancocinemia","niveles de vancomicina":"vancocinemia",fenobarbitalemia:"fenobarbitalemia","niveles de fenobarbital":"fenobarbitalemia",ductus:"ductus",pda:"ductus",dap:"ductus",ibuprofeno:"ibuprofeno",indometacina:"indometacina",gir:"glucosa",vig:"glucosa","flujo de glucosa":"glucosa",fototerapia:"bilirrubina",luminoterapia:"bilirrubina",ictericia:"bilirrubina",bili:"bilirrubina",ta:"tension arterial",tension:"tension arterial",presion:"tension arterial","presion arterial":"tension arterial",hipotension:"tension arterial",p3:"tension arterial",percentil:"tension arterial",tubo:"via aerea",tet:"via aerea",intubar:"via aerea",cateter:"via aerea",umbilical:"via aerea",adrenalina:"adrenalina",rcp:"reanimacion",reanimacion:"reanimacion",vafo:"vafo",hfo:"vafo",oscilatoria:"vafo",simv:"simv",cpap:"cpap",nippv:"nippv","ca/p":"calcio y fosforo","percentil 3":"tension arterial","tubo endotraqueal":"via aerea",dart:"dexametasona",kaiser:"sepsis precoz",eos:"sepsis precoz",corioamnionitis:"sepsis precoz",nec:"enterocolitis",ecn:"enterocolitis",bell:"enterocolitis",rop:"retinopatia",fondo:"retinopatia","fondo de ojo":"retinopatia",vsr:"inmunizaciones",bcg:"inmunizaciones",vacunas:"inmunizaciones",nirsevimab:"inmunizaciones",palivizumab:"inmunizaciones",tsh:"tiroidea",tiroides:"tiroidea",calostro:"lactancia",hiv:"vih","eco cerebral":"ecografia cerebral",papile:"ecografia cerebral",otoemisiones:"pesquisas",oximetria:"pesquisas",snappe:"snappe","vthf no alcanzado":"alarma",alarma:"alarma",dexa:"dexametasona",corticoides:"dexametasona",displasia:"dexametasona",dbp:"dexametasona",fosforo:"calcio y fosforo",np:"parenteral",npt:"parenteral",hidratacion:"parenteral",transfusion:"globulos rojos",plaquetas:"plaquetas",tsv:"taquicardia",arritmia:"taquicardia",ecg:"ecg",eco:"eco",hipotermia:"encefalopatia",ehi:"encefalopatia",abstinencia:"finnegan",sindrome:"finnegan",vanco:"vancomicina",genta:"gentamicina",ampi:"ampicilina"};
+  const SYN={apgar:"apgar",hipoglucemia:"glucemia",glucemia:"glucemia",dextrostix:"glucemia","tira reactiva":"glucemia",herramientas:"herramientas",hppn:"hemodinamia",htpp:"hemodinamia",shock:"hemodinamia","bajo gasto":"hemodinamia",sifilis:"sifilis",vdrl:"sifilis",chagas:"chagas",vih:"vih",azt:"vih",hbsag:"hepatitis b",lumen:"organizador de vias",vias:"organizador de vias",picc:"organizador de vias","en y":"compatibilidad","y":"compatibilidad",incompatibilidad:"compatibilidad",incompatible:"compatibilidad",vancocinemia:"vancocinemia","niveles de vancomicina":"vancocinemia",fenobarbitalemia:"fenobarbitalemia","niveles de fenobarbital":"fenobarbitalemia",ductus:"ductus",pda:"ductus",dap:"ductus",ibuprofeno:"ibuprofeno",indometacina:"indometacina",gir:"glucosa",vig:"glucosa","flujo de glucosa":"glucosa",fototerapia:"bilirrubina",luminoterapia:"bilirrubina",ictericia:"bilirrubina",bili:"bilirrubina",ta:"tension arterial",tension:"tension arterial",presion:"tension arterial","presion arterial":"tension arterial",hipotension:"tension arterial",p3:"tension arterial",percentil:"tension arterial",tubo:"via aerea",tet:"via aerea",intubar:"via aerea",cateter:"via aerea",umbilical:"via aerea",adrenalina:"adrenalina",rcp:"reanimacion",reanimacion:"reanimacion",vafo:"vafo",hfo:"vafo",oscilatoria:"vafo",simv:"simv",cpap:"cpap",nippv:"nippv","ca/p":"calcio y fosforo","percentil 3":"tension arterial","tubo endotraqueal":"via aerea",dart:"dexametasona",kaiser:"sepsis precoz",eos:"sepsis precoz",corioamnionitis:"sepsis precoz",nec:"enterocolitis",ecn:"enterocolitis",bell:"enterocolitis",rop:"retinopatia",fondo:"retinopatia","fondo de ojo":"retinopatia",vsr:"inmunizaciones",bcg:"inmunizaciones",vacunas:"inmunizaciones",nirsevimab:"inmunizaciones",palivizumab:"inmunizaciones",tsh:"tiroidea",tiroides:"tiroidea",calostro:"lactancia",hiv:"vih","eco cerebral":"ecografia cerebral",papile:"ecografia cerebral",otoemisiones:"pesquisas",oximetria:"pesquisas",snappe:"snappe","vthf no alcanzado":"alarma",alarma:"alarma",dexa:"dexametasona",corticoides:"dexametasona",displasia:"dexametasona",dbp:"dexametasona",fosforo:"calcio y fosforo",np:"parenteral",npt:"parenteral",hidratacion:"parenteral",transfusion:"globulos rojos",plaquetas:"plaquetas",tsv:"taquicardia",arritmia:"taquicardia",ecg:"ecg",eco:"eco",hipotermia:"encefalopatia",ehi:"encefalopatia",abstinencia:"finnegan",sindrome:"finnegan",vanco:"vancomicina",genta:"gentamicina",ampi:"ampicilina"};
   const NAMES={};for(const k in TABS){const b=$(TABS[k][1]);NAMES[k]={n:(b.querySelector(".l")||b).textContent.trim(),st:b.getAttribute("style")||""}}
   const STOP=/^(calcular |copiar |guardar |ver )|^(borrar|calcular|copiar|guardar|nuevo|reiniciar|pausa|seguir|listo|ahora|cerrar|ver|mas|menos|si|no|ok|—|-|\+|−|g|kg|ml|h|min)$/;
   let IDX=null;
@@ -639,13 +654,45 @@ for(const k in TABS)document.getElementById(TABS[k][1]).addEventListener("click"
   function reveal(d,el){
     for(let a=el;a&&a!==d.body;a=a.parentElement){
       if(a.tagName==="DETAILS")a.open=true;
-      if(a.hidden&&a.id&&/^view/i.test(a.id)){const v=a.id.replace(/^view/i,"").toLowerCase();const b=[...d.querySelectorAll("button[data-v]")].find(x=>x.dataset.v.toLowerCase()===v);if(b)b.click()}
+      if((a.hidden||a.classList.contains("hide")||(a.tagName==="SECTION"&&d.defaultView.getComputedStyle(a).display==="none"))&&a.id){const id=a.id,c=new Set([id,id.replace(/^m-/,""),id.replace(/^view/i,""),id.replace(/^mod/i,""),id.replace(/Body$/,"")].map(x=>x.toLowerCase()));
+        const b=[...d.querySelectorAll("button[data-v],button[data-s],button[data-tab]")].find(x=>c.has(String(x.dataset.v||x.dataset.s||x.dataset.tab).toLowerCase()));if(b)b.click()}
     }}
   function go(r){show(r.k);try{localStorage.setItem("tab",r.k)}catch(e){}close();
     setTimeout(()=>{const d=$(TABS[r.k][0]).contentDocument,el=r.el;if(!d||!el)return;reveal(d,el);
       if(r.kind==="opt"){el.value=r.val;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))}
       else if(r.kind==="btn")el.click();
       setTimeout(()=>{el.scrollIntoView({block:"center",behavior:"smooth"});const o=el.style.outline,t=el.style.transition;el.style.transition="outline-color .6s";el.style.outline="3px solid #f0a37c";setTimeout(()=>{el.style.outline=o;el.style.transition=t},1600)},60)},30)}
+  /* ---- v164: grilla «Elegí una herramienta» ---- */
+  const HER=[
+   ["Fármacos e infusiones",[["Goteos","Infusiones continuas y preparación","inf",""],["Compatibilidad en Y","Tabla Garrahan y alertas","inf","h:Compatibilidad en Y"],["Organizador de vías","Qué va por cada lumen","inf","h:Organizador de vías"],["Sedoanalgesia","Dosis y diluciones","sed","h:Calcular dosis"],["Procedimientos","Sedoanalgesia para procedimientos","sed","h:Sedoanalgesia para procedimientos"],["Destete","Opioides, benzodiacepinas y dexmedetomidina","sed","h:Planificador de descenso"],["N-PASS","Dolor, agitación y sedación","sed","h:Score N-PASS"],["Finnegan","Abstinencia neonatal","sed","h:Escala de Finnegan"],["WAT-1","Abstinencia iatrogénica","sed","h:WAT-1"],["Insulina","Infusión y purgado de la guía","ins",""],["Antibióticos","Dosis Garrahan 2026","atb","h:Antimicrobianos · Garrahan"],["Función renal","Schwartz y ajuste de dosis","atb","h:Función renal (Schwartz)"],["Vancocinemia","Niveles y AUC","atb","h:Vancocinemia"],["Profilaxis prequirúrgica","Antibiótico según cirugía","atb","h:Profilaxis antibiótica prequirúrgica"],["NeoFax","Dosis neonatales por fármaco","nfx",""]]],
+   ["Líquidos y medio interno",[["Flujo de glucosa","Dextrosados, preparación y bolo","ele","o:glu"],["Hiponatremia","Déficit y ritmo de corrección","ele","o:hipona"],["Hipernatremia","Agua libre y descenso seguro","ele","o:hiperna"],["Hipokalemia","Corrección de potasio","ele","o:hipok"],["Hiperkalemia","Tratamiento e indicación","ele","o:hiperk"],["Hipocalcemia","Gluconato de calcio","ele","o:hipoca"],["Hipomagnesemia","Sulfato de magnesio","ele","o:hipomg"],["Bicarbonato","Acidosis metabólica","ele","o:hco3"],["NPT","Reparto de volúmenes y osmolaridad","nut","h:¿Qué recibe por vía parenteral?"],["Hidratación parenteral","Plan sin NP","nut","h:Plan de hidratación parenteral"],["Enteral","Leches y suplementos","nut","h:Leches indicadas"],["Balance hídrico","Ingresos, egresos y ritmo diurético","bal",""],["Laboratorio corregido","Calcio, sodio, anión GAP","lab","h:Medio interno"],["Gases","Trastornos mixtos","lab","h:Gases: trastornos mixtos"],["LCR traumático","Corrección de leucocitos","lab","h:LCR: punción traumática"]]],
+   ["Respiratorio",[["Ventilación convencional","Modos, metas y sugerencias","ven",""],["Surfactante y metas","Criterios e índices","ven","h:Metas e índices"],["Destete y extubación","Ventilación convencional","ven","h:Destete y extubación"],["DART","Dexametasona en dosis bajas","ven","h:Dexametasona en dosis bajas"],["VAFO","DCO₂ y sugerencias","vaf",""],["Oxigenación","IO, OSI, iNO y ECMO","vaf","h:Índices de oxigenación"],["Salida de VAFO","Destete de la alta frecuencia","vaf","h:Destete y salida de VAFO"]]],
+   ["Neonatología",[["Apgar","Puntaje a 1, 5 y hasta 20 min","neo","h:Apgar"],["Glucemia","Umbrales según las horas de vida","neo","h:Glucemia según las horas de vida"],["Reanimación","Fármacos y saturación objetivo","neo","h:Fármacos de reanimación"],["Catéteres umbilicales","Longitud de inserción","neo","h:Catéteres umbilicales"],["Fototerapia","Umbrales de luminoterapia","neo","h:Bilirrubina total sérica"],["Exanguinotransfusión","Volumen y umbrales","neo","h:Exanguinotransfusión"],["Transfusión","Umbral de Hb y Hto","neo","h:¿Corresponde transfundir"],["Plaquetas y plasma","Hemoderivados","neo","h:Plaquetas, plasma"],["Sepsis precoz","Calculadora de Kaiser","neo","h:Riesgo de sepsis precoz"],["NEC","Bell modificado","neo","h:Enterocolitis necrotizante"],["Silverman y Downes","Dificultad respiratoria","neo","h:Silverman-Andersen"],["SNAPPE-II","Gravedad al ingreso","neo","h:SNAPPE-II"],["RN expuesto","Sífilis, hepatitis B, Chagas y VIH","neo","h:Sífilis"],["ROP","Pesquisa de retinopatía","neo","h:Pesquisa de retinopatía"],["Eco cerebral","Pesquisa en el prematuro","neo","h:Ecografía cerebral"],["Vacunas","Inmunizaciones del RN","neo","h:Inmunizaciones del recién nacido"],["Tiroides","TSH en el prematuro","neo","h:Función tiroidea en el prematuro"],["Crecimiento","Percentilos INTERGROWTH-21st","cre","h:Percentilos"],["Ballard","Edad gestacional","cre","h:Edad gestacional · New Ballard"]]],
+   ["Encefalopatía",[["Hipotermia","Criterios de ingreso y ventana","ehi","h:1 · ¿Es candidato a hipotermia?"],["Sarnat","Clínica neurológica","ehi","h:2 · Clínica neurológica"],["aEEG","Monitor de función cerebral","ehi","h:aEEG"],["Fenobarbitalemia","Niveles de fenobarbital","ehi","h:Fenobarbitalemia"],["Cronograma de hipotermia","Recalentamiento y laboratorio","ehi","h:Cronograma de hipotermia"]]],
+   ["Cardiología",[["Tensión arterial","Percentiles por EG y por día","ecg","h:Tensión arterial neonatal"],["TA pediátrica","Percentiles por edad y talla","ecg","h:Tensión arterial pediátrica"],["VIS","Score vasoactivo-inotrópico","ecg","h:Score vasoactivo-inotrópico"],["Anticoagulación","Heparina y enoxaparina","ecg","h:Anticoagulación"],["Z-scores","Superficie corporal y eco","ecg","h:Superficie corporal y z-scores"],["Función del VI","Fracción de eyección y acortamiento","ecg","h:Función sistólica del VI"],["Presión pulmonar","Gradientes por Doppler","ecg","h:Doppler: gradientes"],["Trazados Doppler","Dónde y cómo se mide","ecg","h:Trazados Doppler"],["Informe del eco","Reporte para copiar","ecg","h:Informe del eco"],["ECG por edad","Normales de Davignon","ecg","h:ECG normal por edad"],["QT corregido","Bazett y Schwartz","ecg","h:Medición y QTc"],["Taquicardia","Enfoque de la arritmia","ecg","h:Enfoque de la taquicardia"],["Antiarrítmicos","Dosis pediátricas","ecg","h:Antiarrítmicos pediátricos"],["Ductus","Cierre farmacológico","duc",""],["Hemodinamia","PHP, shock y posoperatorio","hem",""]]],
+   ["Paciente",[["Hoja del día","Resumen de indicaciones","hoj",""],["Fuentes","Bibliografía y versiones","fue",""]]]];
+  function herGo(k,q){$("herr").hidden=true;show(k);try{localStorage.setItem("tab",k)}catch(e){}
+    if(!q)return;let n=0;
+    const tick=()=>{let d;try{d=$(TABS[k][0]).contentDocument}catch(e){}
+      if(!d||d.readyState!=="complete"||!d.body||!d.body.children.length){if(++n<60)setTimeout(tick,100);return}
+      let el=null;
+      if(q.startsWith("o:")){const val=q.slice(2);el=[...d.querySelectorAll("select")].find(s=>[...s.options].some(o=>o.value===val));
+        if(el){el.value=val;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))}}
+      else{const w=norm(q.slice(2));el=[...d.querySelectorAll("h1,h2,h3,summary,legend")].find(e=>norm(e.textContent).startsWith(w))}
+      if(!el){if(++n<60)setTimeout(tick,100);return}
+      reveal(d,el);
+      setTimeout(()=>{el.scrollIntoView({block:"start",behavior:"smooth"});const o=el.style.outline;el.style.outline="3px solid #f0a37c";setTimeout(()=>{el.style.outline=o},1600)},80)};
+    setTimeout(tick,60)}
+  function herPaint(){const q=norm($("herQ").value||"");let h="";
+    HER.forEach(([g,L])=>{const M=L.filter(([a,b])=>!q||norm(a+" "+b+" "+g).includes(q));
+      if(M.length)h+=`<h3>${g}</h3><div class="tg">${M.map(([a,b,k,x])=>`<button type="button" class="tl" style="${NAMES[k].st}" data-k="${k}" data-q="${x}"><b>${a}</b><small>${b}</small></button>`).join("")}</div>`});
+    $("herG").innerHTML=h||`<p class="nr">Sin herramientas para «${$("herQ").value.replace(/</g,"&lt;")}». Probá con la lupa, que busca dentro de cada pestaña.</p>`;
+    $("herG").querySelectorAll(".tl").forEach(b=>b.onclick=()=>herGo(b.dataset.k,b.dataset.q))}
+  function herOpen(){$("mas").hidden=true;$("herQ").value="";herPaint();$("herr").hidden=false;$("herG").scrollTop=0}
+  $("nhHer").onclick=herOpen;$("masHer").onclick=herOpen;$("herX").onclick=()=>$("herr").hidden=true;
+  $("herr").addEventListener("click",e=>{if(e.target.id==="herr")$("herr").hidden=true});
+  $("herQ").addEventListener("input",herPaint);
+  window.CalcHer={list:HER,go:herGo};
   function run(){const q=norm($("busQ").value),R=$("busR");if(!q){R.innerHTML=`<p>Escribí un fármaco (vanco, adrenalina), un cálculo (MAP, GIR, QTc, DCO₂) o una sección (Sarnat, balance).</p>`;return}
     if(!IDX)build();
     const score=(r,qq)=>{const w=qq.split(" "),tk=r.n.split(/[^a-z0-9]+/);if(!w.every(x=>r.n.includes(x)))return null;
